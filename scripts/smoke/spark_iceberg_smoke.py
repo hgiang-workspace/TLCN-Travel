@@ -48,6 +48,7 @@ def build_spark() -> SparkSession:
             "spark.sql.catalog.travel.s3.secret-access-key",
             required_env("MINIO_ROOT_PASSWORD"),
         )
+        .config("spark.sql.session.timeZone", "UTC")
         .config("spark.ui.enabled", "false")
         .getOrCreate()
     )

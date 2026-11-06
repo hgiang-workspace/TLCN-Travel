@@ -10,6 +10,7 @@ from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
 from travel_intelligence.api.routes.coverage import router as coverage_router
 from travel_intelligence.api.routes.health import router as health_router
 from travel_intelligence.api.routes.market import router as market_router
+from travel_intelligence.api.routes.places import router as places_router
 
 
 def create_app(
@@ -34,6 +35,7 @@ def create_app(
     app.include_router(health_router)
     app.include_router(market_router)
     app.include_router(coverage_router)
+    app.include_router(places_router)
     return app
 
 

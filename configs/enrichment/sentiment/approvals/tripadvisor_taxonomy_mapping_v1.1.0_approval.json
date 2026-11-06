@@ -1,0 +1,14 @@
+{
+  "approval_record_version": "taxonomy-approval-v1",
+  "artifact_path": "configs/enrichment/sentiment/taxonomy_mapping_v1.1.0.json",
+  "approved_artifact_fingerprint": "sha256:1cd9522440a574b2e94faa9491801db26c8890f0c5bf8634cc461b069c351cc2",
+  "approved_mapping_fingerprint": "sha256:77374a24e7f0a1f89300cc4d8178138d9be4f6a0f08f151d0e28f44665d38b16",
+  "target_taxonomy_version": "1.1.0",
+  "approval_scope": "tripadvisor_enrichment_reuse_only",
+  "allowed_source_id": "tripadvisor",
+  "approval_status": "approved",
+  "approved_at_utc": "2026-11-03T08:10:39Z",
+  "approving_authority": "project_owner",
+  "approval_source": "explicit_user_authorization",
+  "historical_taxonomy_verified": false
+}

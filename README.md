@@ -117,3 +117,34 @@ curl http://localhost:8000/ready
 Open `http://localhost:8000/docs` in a browser. Trino connection, CORS, and
 release settings are documented in `.env.example`. The API is read-only and
 does not publish or activate the configured candidate release.
+
+## FastAPI + React Compose demo
+
+The application services extend the existing lakehouse Compose project; they
+do not initialize or mutate lakehouse data. Copy `.env.example` to `.env`, keep
+the approved TripAdvisor build/snapshot pins, then run:
+
+```bash
+docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.app.yaml \
+  up -d --build api frontend
+```
+
+Open the UI at `http://localhost:5173`, API documentation at
+`http://localhost:8000/docs`, and liveness at `http://localhost:8000/health`.
+Stop only the application containers with:
+
+```bash
+docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.app.yaml \
+  stop frontend api
+```
+
+Use `docker compose ... logs -f api frontend` for troubleshooting. The API must
+use `TRINO_HOST=trino` inside Compose, while `VITE_API_BASE_URL` must remain a
+browser-accessible host URL such as `http://localhost:8000`. If local ports are
+occupied, change `API_PORT`, `UI_PORT`, `VITE_API_BASE_URL`, and `CORS_ORIGINS`
+together. Client-side route refreshes are served by the Vite development
+server in this local/demo setup.

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import sys
+
 from travel_intelligence.common.spark import configure_spark_builder
 
 
@@ -32,3 +34,16 @@ def test_standalone_configures_reachable_driver(monkeypatch) -> None:
     assert builder.values["spark.driver.port"] == "37001"
     assert builder.values["spark.blockManager.port"] == "37002"
     assert builder.values["spark.executor.instances"] == "1"
+    assert builder.values["spark.pyspark.python"] == sys.executable
+    assert builder.values["spark.pyspark.driver.python"] == sys.executable
+
+
+def test_standalone_honors_explicit_python_runtime(monkeypatch) -> None:
+    monkeypatch.setenv("SPARK_MASTER_URL", "spark://spark-master:7077")
+    monkeypatch.setenv("PYSPARK_PYTHON", "/usr/local/bin/python3.11")
+    monkeypatch.setenv("PYSPARK_DRIVER_PYTHON", "/usr/local/bin/python3.11")
+    builder = configure_spark_builder(Builder())
+    assert builder.values["spark.pyspark.python"] == "/usr/local/bin/python3.11"
+    assert builder.values["spark.pyspark.driver.python"] == (
+        "/usr/local/bin/python3.11"
+    )

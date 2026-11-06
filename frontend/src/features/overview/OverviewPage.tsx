@@ -1,102 +1,42 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { getDataCoverage, getMarketOverview } from '../../api/analytics'
-import { provinceName } from '../../data/provinces'
+import { getTripAdvisorAspects, getTripAdvisorOverview } from '../../api/tripadvisor'
 import { KpiCard, PageIntro, PanelTitle, StateView } from '../../shared/components/UI'
-import { useAppContext } from '../../shared/context/AppContext'
 import { formatCount, formatPercent } from '../../shared/format'
 
 const domains = [
-  ['Điểm đến', 'Địa điểm tham quan', 'destination'],
-  ['Lưu trú', 'Chưa có dữ liệu domain', 'stay'],
-  ['Ẩm thực', 'Nhà hàng, quán ăn', 'food'],
-  ['Di chuyển', 'Nhà xe, tuyến vận tải', 'transport'],
+  ['Điểm đến', 'Chờ domain chuẩn hóa', 'destination'],
+  ['Lưu trú', 'Chờ domain chuẩn hóa', 'stay'],
+  ['Ẩm thực', 'Chờ domain chuẩn hóa', 'food'],
+  ['Di chuyển', 'Chờ domain chuẩn hóa', 'transport'],
 ]
 
 export function OverviewPage() {
-  const { geo } = useAppContext()
-  const overview = useQuery({
-    queryKey: ['market-overview'],
-    queryFn: getMarketOverview,
-  })
-  const coverage = useQuery({
-    queryKey: ['data-coverage', geo.provinceId],
-    queryFn: () => getDataCoverage([geo.provinceId]),
-  })
-  const loading = overview.isPending || coverage.isPending
-  const error = overview.isError || coverage.isError
-  const retry = () => {
-    void overview.refetch()
-    void coverage.refetch()
-  }
-  if (loading || error) {
-    return (
-      <div>
-        <PageIntro title="Tổng quan" subtitle="Dữ liệu Gold có giới hạn và có thể kiểm chứng" page="01" />
-        <div className="mt-10">
-          <StateView state={loading ? 'loading' : 'error'} onRetry={retry} />
-        </div>
-      </div>
-    )
-  }
+  const overview = useQuery({ queryKey: ['tripadvisor-overview'], queryFn: () => getTripAdvisorOverview() })
+  const aspects = useQuery({ queryKey: ['tripadvisor-aspects'], queryFn: () => getTripAdvisorAspects() })
+  const loading = overview.isPending || aspects.isPending
+  const error = overview.isError || aspects.isError
+  const retry = () => { void overview.refetch(); void aspects.refetch() }
+  if (loading || error) return <div><PageIntro title="Tổng quan" subtitle="Dữ liệu TripAdvisor Gold có giới hạn và có thể kiểm chứng" page="01" /><div className="mt-10"><StateView state={loading ? 'loading' : 'error'} onRetry={retry} /></div></div>
   if (!overview.data) return <StateView state="empty" />
   const data = overview.data
-  const provinceCoverage = coverage.data?.[0]
   const kpis = [
-    { label: 'Thực thể đã thu thập', value: formatCount(data.collected_entity_count), note: 'TripAdvisor · dữ liệu quan sát' },
-    { label: 'Đã ánh xạ lĩnh vực', value: formatCount(data.mapped_entity_count), note: formatPercent(data.mapping_coverage_ratio) },
-    { label: 'Review có bằng chứng', value: formatCount(data.review_evidence_count), note: 'Không phải hoạt động thị trường hiện tại' },
-    { label: 'Lượt đề cập khía cạnh', value: formatCount(data.aspect_mention_count), note: 'Không phải số review riêng biệt' },
+    { label: 'Địa điểm', value: formatCount(data.total_places), note: 'TripAdvisor · dữ liệu quan sát' },
+    { label: 'Có review đủ điều kiện', value: formatCount(data.places_with_eligible_reviews), note: `${formatPercent(data.total_places ? data.places_with_eligible_reviews / data.total_places : null)} địa điểm` },
+    { label: 'Lượt review đủ điều kiện', value: formatCount(data.total_eligible_review_occurrences), note: 'Không phải người dùng duy nhất' },
+    { label: 'Rating nguồn trung bình', value: data.average_source_rating?.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) ?? '—', note: `${formatCount(data.places_with_source_rating)} địa điểm có rating` },
   ]
-  const coverageRows = [
-    ['Đã thu thập', provinceCoverage?.collected_entity_count ?? null],
-    ['Đã ánh xạ', provinceCoverage?.mapped_entity_count ?? null],
-    ['Bị loại trừ', provinceCoverage?.excluded_entity_count ?? null],
-    ['Chưa đánh giá', provinceCoverage?.unreviewed_entity_count ?? null],
-    ['Có sentiment', provinceCoverage?.entity_count_with_sentiment_evidence ?? null],
-    ['Có khía cạnh', provinceCoverage?.entity_count_with_aspect_evidence ?? null],
-  ] as const
-  return (
-    <div>
-      <PageIntro title="Tổng quan" subtitle="Dữ liệu Gold có giới hạn và có thể kiểm chứng" page="01" />
-      <div className="mt-10">
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {kpis.map((item) => <KpiCard item={item} key={item.label} />)}
-        </section>
-        <section className="mt-4 grid gap-4 lg:grid-cols-[1.8fr_1fr]">
-          <div className="panel p-[18px]">
-            <PanelTitle title="Các lĩnh vực du lịch" subtitle="Chuyển sang khám phá hoặc phân tích theo domain" />
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              {domains.map(([title, description, id], index) => (
-                <article className={`rounded-xl p-4 ${index === 0 ? 'bg-brand-soft' : 'bg-canvas'}`} key={id}>
-                  <h3 className="text-[17px] font-semibold">{title}</h3>
-                  <p className="mt-2 text-xs text-muted">{description}</p>
-                  <Link className="mt-2 block text-right text-[11px] font-medium text-brand" to={`/explore?domain=${id}`}>Khám phá ↗</Link>
-                </article>
-              ))}
-            </div>
-          </div>
-          <div className="panel p-[18px]">
-            <PanelTitle title={`Độ phủ · ${provinceName(geo.provinceId)}`} subtitle="Độ phủ dữ liệu ≠ đại diện thị trường" />
-            {provinceCoverage?.support_status === 'no_data' ? <div className="mt-5"><StateView state="empty" /></div> : (
-              <div className="mt-6 space-y-3 text-xs">
-                {coverageRows.map(([label, value]) => <div className="flex justify-between" key={label}><span className="text-muted">{label}</span><strong>{formatCount(value)}</strong></div>)}
-                <div className="border-t border-line pt-3"><span className="text-muted">Tỷ lệ ánh xạ</span><strong className="float-right text-brand">{formatPercent(provinceCoverage?.mapping_coverage_ratio ?? null)}</strong></div>
-              </div>
-            )}
-          </div>
-        </section>
-        <section className="panel mt-4 p-5">
-          <PanelTitle title="Minh bạch dữ liệu" subtitle="Dữ liệu quan sát từ TripAdvisor; chưa đủ cơ sở để đại diện cho toàn thị trường." />
-          <div className="mt-4 grid gap-2 text-xs text-muted sm:grid-cols-2">
-            <span>Chưa ánh xạ: {formatCount(data.unreviewed_entity_count)}</span>
-            <span>Loại trừ: {formatCount(data.excluded_entity_count)}</span>
-            <span>Thực thể có sentiment: {formatCount(data.entity_count_with_sentiment_evidence)}</span>
-            <span>Thực thể có khía cạnh: {formatCount(data.entity_count_with_aspect_evidence)}</span>
-          </div>
-        </section>
-      </div>
-      <p className="mt-7 text-[10px] text-muted">Nguồn Gold · Trạng thái hỗ trợ: chưa đủ dữ liệu</p>
+  const sentimentRows = [['Tích cực', data.positive_review_count, data.positive_review_share], ['Trung lập', data.neutral_review_count, data.neutral_review_share], ['Tiêu cực', data.negative_review_count, data.negative_review_share]] as const
+  return <div>
+    <PageIntro title="Tổng quan" subtitle="Dữ liệu TripAdvisor Gold có giới hạn và có thể kiểm chứng" page="01" />
+    <div className="mt-10">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{kpis.map((item) => <KpiCard item={item} key={item.label} />)}</section>
+      <section className="mt-4 grid gap-4 lg:grid-cols-[1.8fr_1fr]">
+        <div className="panel p-[18px]"><PanelTitle title="Các lĩnh vực du lịch" subtitle="Bộ lọc domain chưa có contract chuẩn hóa trong Gold MVP" /><div className="mt-8 grid gap-3 sm:grid-cols-2">{domains.map(([title, description, id]) => <article className="rounded-xl bg-canvas p-4" key={id}><h3 className="text-[17px] font-semibold">{title}</h3><p className="mt-2 text-xs text-muted">{description}</p><Link className="mt-2 block text-right text-[11px] font-medium text-brand" to={`/explore?domain=${id}`}>Xem trạng thái ↗</Link></article>)}</div></div>
+        <div className="panel p-[18px]"><PanelTitle title="Sentiment tổng quan" subtitle="Mẫu số: lượt review đủ điều kiện" /><div className="mt-6 space-y-3 text-xs">{sentimentRows.map(([label, count, share]) => <div className="flex justify-between" key={label}><span className="text-muted">{label}</span><strong>{formatCount(count)} · {formatPercent(share)}</strong></div>)}</div></div>
+      </section>
+      <section className="panel mt-4 p-5"><PanelTitle title="Khía cạnh được quan sát" subtitle="Lượt mention khác với số review có khía cạnh" /><div className="mt-4 grid gap-2 text-xs text-muted sm:grid-cols-2">{aspects.data?.map((aspect) => <span key={aspect.aspect_code}>{aspect.aspect_code}: {formatCount(aspect.aspect_review_count)} review · {formatCount(aspect.total_mention_count)} mention</span>)}</div></section>
     </div>
-  )
+    <p className="mt-7 text-[10px] text-muted">Nguồn Gold · Không đại diện cho toàn bộ thị trường du lịch Việt Nam</p>
+  </div>
 }

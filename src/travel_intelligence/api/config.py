@@ -30,6 +30,12 @@ class ApiSettings:
     trino_request_timeout_seconds: int
     gold_release_id: str | None
     cors_origins: tuple[str, ...]
+    tripadvisor_gold_build_id: str = (
+        "sha256:8ca113dcb9063b37b8b08372b206111dc0b1f62256397f7396d0072d8e60ba01"
+    )
+    tripadvisor_dim_place_snapshot: int = 1578092392312526617
+    tripadvisor_overview_snapshot: int = 8215182075181260240
+    tripadvisor_aspect_snapshot: int = 1444948982509693857
 
     @classmethod
     def from_env(cls) -> ApiSettings:
@@ -48,11 +54,22 @@ class ApiSettings:
             trino_catalog=os.getenv("TRINO_CATALOG", "travel").strip(),
             trino_schema=os.getenv("TRINO_SCHEMA", "gold").strip(),
             trino_http_scheme=scheme,
-            trino_request_timeout_seconds=_integer(
-                "TRINO_REQUEST_TIMEOUT_SECONDS", 10
-            ),
+            trino_request_timeout_seconds=_integer("TRINO_REQUEST_TIMEOUT_SECONDS", 10),
             gold_release_id=os.getenv("GOLD_RELEASE_ID") or None,
             cors_origins=origins,
+            tripadvisor_gold_build_id=os.getenv(
+                "TRIPADVISOR_GOLD_BUILD_ID",
+                "sha256:8ca113dcb9063b37b8b08372b206111dc0b1f62256397f7396d0072d8e60ba01",
+            ),
+            tripadvisor_dim_place_snapshot=_integer(
+                "TRIPADVISOR_DIM_PLACE_SNAPSHOT", 1578092392312526617
+            ),
+            tripadvisor_overview_snapshot=_integer(
+                "TRIPADVISOR_OVERVIEW_SNAPSHOT", 8215182075181260240
+            ),
+            tripadvisor_aspect_snapshot=_integer(
+                "TRIPADVISOR_ASPECT_SNAPSHOT", 1444948982509693857
+            ),
         )
 
 

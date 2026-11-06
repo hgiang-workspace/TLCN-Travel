@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from typing import Any
 
 
@@ -14,6 +15,8 @@ def configure_spark_builder(builder: Any) -> Any:
         return configured
 
     python_path = os.environ.get("PYTHONPATH", "/workspace/src")
+    worker_python = os.environ.get("PYSPARK_PYTHON", sys.executable)
+    driver_python = os.environ.get("PYSPARK_DRIVER_PYTHON", sys.executable)
     return (
         configured.config(
             "spark.driver.bindAddress",
@@ -39,8 +42,8 @@ def configure_spark_builder(builder: Any) -> Any:
         )
         .config("spark.executor.instances", "1")
         .config("spark.executorEnv.PYTHONPATH", python_path)
-        .config("spark.pyspark.python", "/usr/bin/python3")
-        .config("spark.pyspark.driver.python", "/usr/bin/python3")
+        .config("spark.pyspark.python", worker_python)
+        .config("spark.pyspark.driver.python", driver_python)
     )
 
 

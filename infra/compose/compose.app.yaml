@@ -1,0 +1,54 @@
+services:
+  api:
+    image: travel-intelligence-api:phase5d
+    build:
+      context: ../..
+      dockerfile: infra/api/Dockerfile
+    environment:
+      TRINO_HOST: trino
+      TRINO_PORT: "8080"
+      TRINO_USER: ${TRINO_USER:-travel_api}
+      TRINO_CATALOG: ${TRINO_CATALOG:-travel}
+      TRINO_SCHEMA: ${TRINO_SCHEMA:-gold_v2}
+      TRINO_HTTP_SCHEME: http
+      TRINO_REQUEST_TIMEOUT_SECONDS: ${TRINO_REQUEST_TIMEOUT_SECONDS:-10}
+      GOLD_RELEASE_ID: ${GOLD_RELEASE_ID:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      TRIPADVISOR_GOLD_BUILD_ID: ${TRIPADVISOR_GOLD_BUILD_ID:-sha256:8ca113dcb9063b37b8b08372b206111dc0b1f62256397f7396d0072d8e60ba01}
+      TRIPADVISOR_DIM_PLACE_SNAPSHOT: ${TRIPADVISOR_DIM_PLACE_SNAPSHOT:-1578092392312526617}
+      TRIPADVISOR_OVERVIEW_SNAPSHOT: ${TRIPADVISOR_OVERVIEW_SNAPSHOT:-8215182075181260240}
+      TRIPADVISOR_ASPECT_SNAPSHOT: ${TRIPADVISOR_ASPECT_SNAPSHOT:-1444948982509693857}
+    depends_on:
+      trino:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  frontend:
+    image: travel-intelligence-frontend:phase5d
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:5173/"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "127.0.0.1:${UI_PORT:-5173}:5173"
+    restart: unless-stopped

@@ -1,0 +1,6 @@
+version: "province-place-corrections-v1"
+corrections:
+  "sha256:d67d32b6bf891be31b45c17a99433244a3729dbed5790913ff793dd68a3fc03a":
+    correction_id: "T07C-DA-NANG-001"
+    canonical_province: "Đà Nẵng"
+    rationale: "User-confirmed location for Núi Ngũ Hành Sơn; source province is absent."

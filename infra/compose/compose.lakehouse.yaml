@@ -198,7 +198,8 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
       AWS_REGION: us-east-1
-      PYTHONPATH: /workspace/src
+      PYTHONPATH: /workspace/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
+      PYSPARK_PYTHON: /usr/local/bin/python3.11
     volumes:
       - spark_events:/opt/spark-events
       - ../spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
@@ -243,7 +244,9 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
       AWS_REGION: us-east-1
-      PYTHONPATH: /workspace/src
+      PYTHONPATH: /workspace/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
+      PYSPARK_PYTHON: /usr/local/bin/python3.11
+      PYSPARK_DRIVER_PYTHON: /usr/local/bin/python3.11
       SPARK_MASTER_URL: spark://spark-master:7077
       SPARK_DRIVER_HOST: spark
       SPARK_DRIVER_BIND_ADDRESS: 0.0.0.0

@@ -1,0 +1,36 @@
+{
+  "registry_version": "tripadvisor-enrichment-reuse-reasons-v1",
+  "codes": [
+    {"code":"BRONZE_IDENTITY_MISSING","meaning":"Required Bronze occurrence identity evidence is missing.","stage":"identity_match","severity":"blocking","handling":"Exclude review and record locator evidence.","scope":"review"},
+    {"code":"BRONZE_IDENTITY_AMBIGUOUS","meaning":"More than one Bronze occurrence resolves to the same complete identity.","stage":"identity_match","severity":"blocking","handling":"Exclude all ambiguous candidates; do not choose by order.","scope":"review"},
+    {"code":"PREDICTION_MISSING","meaning":"No legacy prediction matches the complete Bronze identity and text hash.","stage":"identity_match","severity":"blocking","handling":"Exclude review from reuse; preserve Bronze locator.","scope":"review"},
+    {"code":"PREDICTION_DUPLICATE","meaning":"A legacy prediction identity occurs more than once.","stage":"identity_match","severity":"blocking","handling":"Quarantine the review identity for investigation.","scope":"review"},
+    {"code":"TEXT_HASH_MISMATCH","meaning":"Identity fields match but the legacy and Bronze review text hashes differ.","stage":"identity_match","severity":"blocking","handling":"Exclude review; never fuzzy-match text.","scope":"review"},
+    {"code":"RUN_LEDGER_AMBIGUOUS","meaning":"A processing run ID is missing from or duplicated in the run ledger.","stage":"generation_selection","severity":"blocking","handling":"Exclude candidate generation.","scope":"review"},
+    {"code":"RUN_NOT_COMMITTED","meaning":"Prediction belongs to a partial, failed or otherwise non-committed run.","stage":"generation_selection","severity":"blocking","handling":"Exclude candidate before G1 ranking.","scope":"review"},
+    {"code":"RUN_COUNT_MISMATCH","meaning":"Expected and actual run review/aspect counts do not reconcile.","stage":"generation_selection","severity":"blocking","handling":"Exclude the complete run.","scope":"review"},
+    {"code":"RUN_SNAPSHOT_MISSING","meaning":"Required result snapshot reference is absent.","stage":"generation_selection","severity":"blocking","handling":"Exclude run and fail publication readiness.","scope":"review"},
+    {"code":"GENERATION_TIMESTAMP_MISSING","meaning":"Required started or finished timestamp is missing.","stage":"generation_selection","severity":"blocking","handling":"Exclude candidate because G1 ordering is unavailable.","scope":"review"},
+    {"code":"RUN_METADATA_MISMATCH","meaning":"Prediction model/config/source metadata disagrees with its run ledger.","stage":"generation_selection","severity":"blocking","handling":"Exclude candidate generation.","scope":"review"},
+    {"code":"AMBIGUOUS_GENERATION","meaning":"G1 full deterministic key cannot distinguish candidates.","stage":"generation_selection","severity":"blocking","handling":"Exclude review; never use read order.","scope":"review"},
+    {"code":"PREPROCESSING_METADATA_MISSING","meaning":"Current-code preprocessing evidence is incomplete.","stage":"preprocessing","severity":"blocking","handling":"Block reuse publication for the review.","scope":"review"},
+    {"code":"PREPROCESSING_INCOMPATIBLE","meaning":"Legacy and current-code preprocessing/config fingerprints disagree.","stage":"preprocessing","severity":"blocking","handling":"Exclude review from reuse.","scope":"review"},
+    {"code":"TAXONOMY_ARTIFACT_INVALID","meaning":"Taxonomy artifact fingerprint or structure is invalid.","stage":"taxonomy","severity":"blocking","handling":"Reject all mappings from the artifact.","scope":"segment"},
+    {"code":"TAXONOMY_NOT_APPROVED","meaning":"Valid mapping artifact has not received explicit approval.","stage":"taxonomy","severity":"blocking","handling":"Allow audit only; block publication.","scope":"segment"},
+    {"code":"TAXONOMY_UNMAPPED","meaning":"Legacy aspect label has no exact mapping.","stage":"taxonomy","severity":"blocking","handling":"Exclude the segment/aspect group.","scope":"segment"},
+    {"code":"TAXONOMY_AMBIGUOUS","meaning":"Legacy aspect label maps to multiple targets.","stage":"taxonomy","severity":"blocking","handling":"Exclude the segment/aspect group.","scope":"segment"},
+    {"code":"INVALID_CONFIDENCE","meaning":"Confidence is null, NaN, infinite or outside [0,1].","stage":"generation_selection_or_aspect_aggregation","severity":"blocking","handling":"Quarantine the affected review prediction or aspect group.","scope":"review_or_segment"},
+    {"code":"INVALID_SENTIMENT_LABEL","meaning":"Sentiment label is outside the approved three-label vocabulary.","stage":"generation_selection_or_aspect_aggregation","severity":"blocking","handling":"Exclude the affected review prediction or aspect group.","scope":"review_or_segment"},
+    {"code":"ORPHAN_ASPECT","meaning":"Aspect segment has no selected review-sentiment parent.","stage":"aspect_aggregation","severity":"blocking","handling":"Exclude individual segment and retain evidence.","scope":"segment"},
+    {"code":"ASPECT_METADATA_MISMATCH","meaning":"Aspect metadata disagrees with its selected review parent.","stage":"aspect_aggregation","severity":"blocking","handling":"Exclude individual segment and retain evidence.","scope":"segment"},
+    {"code":"DUPLICATE_SEGMENT_IDENTITY","meaning":"Aspect segment identity occurs more than once.","stage":"aspect_aggregation","severity":"blocking","handling":"Quarantine the affected review-aspect group.","scope":"segment"},
+    {"code":"AMBIGUOUS_ASPECT_WINNER","meaning":"The complete G4 tie-break cannot identify one physical winner.","stage":"aspect_aggregation","severity":"blocking","handling":"Exclude review-aspect aggregate.","scope":"segment"},
+    {"code":"SNAPSHOT_CONSISTENCY_FAILURE","meaning":"Pinned object hash or Iceberg snapshot cannot be verified/queryable.","stage":"snapshot_validation","severity":"blocking","handling":"Abort the complete reuse build; never fall back to latest.","scope":"build"}
+  ],
+  "compatibility": {
+    "implemented_and_compatible": ["BRONZE_IDENTITY_AMBIGUOUS","PREDICTION_MISSING","PREDICTION_DUPLICATE","TEXT_HASH_MISMATCH","RUN_LEDGER_AMBIGUOUS","RUN_NOT_COMMITTED","RUN_COUNT_MISMATCH","RUN_SNAPSHOT_MISSING","GENERATION_TIMESTAMP_MISSING","RUN_METADATA_MISMATCH","AMBIGUOUS_GENERATION","PREPROCESSING_METADATA_MISSING","PREPROCESSING_INCOMPATIBLE","TAXONOMY_ARTIFACT_INVALID","TAXONOMY_NOT_APPROVED","TAXONOMY_UNMAPPED","TAXONOMY_AMBIGUOUS","INVALID_CONFIDENCE","INVALID_SENTIMENT_LABEL","ORPHAN_ASPECT","ASPECT_METADATA_MISMATCH","DUPLICATE_SEGMENT_IDENTITY","AMBIGUOUS_ASPECT_WINNER"],
+    "future_validation_only": ["BRONZE_IDENTITY_MISSING","SNAPSHOT_CONSISTENCY_FAILURE"],
+    "implemented_but_semantically_inconsistent": [],
+    "obsolete_or_duplicate": []
+  }
+}

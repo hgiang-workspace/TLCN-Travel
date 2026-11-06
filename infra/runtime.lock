@@ -2,6 +2,10 @@
 # Update only after rerunning the complete G01 gate.
 
 SPARK_IMAGE=apache/spark:3.5.9-scala2.12-java17-python3-ubuntu
+SPARK_PYTHON_VERSION=3.11.18
+SPARK_PYTHON_SOURCE_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290
+SPARK_PYTHON_EXECUTABLE=/usr/local/bin/python3.11
+SPARK_PYTHONPATH=/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
 ICEBERG_VERSION=1.12.0
 ICEBERG_SPARK_RUNTIME_ARTIFACT=org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.12.0
 ICEBERG_SPARK_RUNTIME_SHA256=8dd8c90e54ed1a20f2461309d047a255ee56382eb7c0a46162b27a4936fd86dc

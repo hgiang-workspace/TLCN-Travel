@@ -1,0 +1,28 @@
+{
+  "canonicalization": "UTF-8 JSON; object keys sorted lexicographically; no insignificant whitespace; arrays retain declared order",
+  "canonical_payload": {
+    "artifact_version": "tripadvisor-aspect-taxonomy-mapping-v1",
+    "historical_taxonomy_verified": false,
+    "mappings": [
+      {"evidence_refs": ["docs/tasks/TripAdvisor_Enrichment_Reuse_Contract_Draft.md#g3--assign-current-taxonomy", "docs/tasks/TripAdvisor_Enrichment_Reuse_Phase2_Report.md#reconciliation", "configs/enrichment/sentiment/aspect_keywords.yaml"], "legacy_label": "ambiance", "mapped_label": "ambiance", "rationale": "Exact verified label identity; no semantic conversion."},
+      {"evidence_refs": ["docs/tasks/TripAdvisor_Enrichment_Reuse_Contract_Draft.md#g3--assign-current-taxonomy", "docs/tasks/TripAdvisor_Enrichment_Reuse_Phase2_Report.md#reconciliation", "configs/enrichment/sentiment/aspect_keywords.yaml"], "legacy_label": "cleanliness", "mapped_label": "cleanliness", "rationale": "Exact verified label identity; no semantic conversion."},
+      {"evidence_refs": ["docs/tasks/TripAdvisor_Enrichment_Reuse_Contract_Draft.md#g3--assign-current-taxonomy", "docs/tasks/TripAdvisor_Enrichment_Reuse_Phase2_Report.md#reconciliation", "configs/enrichment/sentiment/aspect_keywords.yaml"], "legacy_label": "food", "mapped_label": "food", "rationale": "Exact verified label identity; no semantic conversion."},
+      {"evidence_refs": ["docs/tasks/TripAdvisor_Enrichment_Reuse_Contract_Draft.md#g3--assign-current-taxonomy", "docs/tasks/TripAdvisor_Enrichment_Reuse_Phase2_Report.md#reconciliation", "configs/enrichment/sentiment/aspect_keywords.yaml"], "legacy_label": "location", "mapped_label": "location", "rationale": "Exact verified label identity; no semantic conversion."},
+      {"evidence_refs": ["docs/tasks/TripAdvisor_Enrichment_Reuse_Contract_Draft.md#g3--assign-current-taxonomy", "docs/tasks/TripAdvisor_Enrichment_Reuse_Phase2_Report.md#reconciliation", "configs/enrichment/sentiment/aspect_keywords.yaml"], "legacy_label": "price", "mapped_label": "price", "rationale": "Exact verified label identity; no semantic conversion."},
+      {"evidence_refs": ["docs/tasks/TripAdvisor_Enrichment_Reuse_Contract_Draft.md#g3--assign-current-taxonomy", "docs/tasks/TripAdvisor_Enrichment_Reuse_Phase2_Report.md#reconciliation", "configs/enrichment/sentiment/aspect_keywords.yaml"], "legacy_label": "service", "mapped_label": "service", "rationale": "Exact verified label identity; no semantic conversion."},
+      {"evidence_refs": ["docs/tasks/TripAdvisor_Enrichment_Reuse_Contract_Draft.md#g3--assign-current-taxonomy", "docs/tasks/TripAdvisor_Enrichment_Reuse_Phase2_Report.md#reconciliation", "configs/enrichment/sentiment/aspect_keywords.yaml"], "legacy_label": "speed", "mapped_label": "speed", "rationale": "Exact verified label identity; no semantic conversion."}
+    ],
+    "target_taxonomy_version": "1.1.0",
+    "target_taxonomy_config_fingerprint": "sha256:7f7b87ece60f2376bdfb9eb1cc1735f3d70531d19c93c2f2e64e025c25134f2f",
+    "verified_legacy_labels": ["ambiance", "cleanliness", "food", "location", "price", "service", "speed"],
+    "taxonomy_provenance": "ASSIGNED_CURRENT_TAXONOMY"
+  },
+  "declared_artifact_fingerprint": "sha256:1cd9522440a574b2e94faa9491801db26c8890f0c5bf8634cc461b069c351cc2",
+  "declared_mappings_array_fingerprint": "sha256:66344dca3c12fceef2e6d6a564e1a0d352cb7d1f1a483aa3a1d66876b223b814",
+  "declared_mapping_fingerprint": "sha256:77374a24e7f0a1f89300cc4d8178138d9be4f6a0f08f151d0e28f44665d38b16",
+  "approval": {
+    "approved_at_utc": null,
+    "approved_by": null,
+    "status": "pending_explicit_approval"
+  }
+}

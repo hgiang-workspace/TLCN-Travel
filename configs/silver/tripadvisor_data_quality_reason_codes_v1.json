@@ -1,0 +1,14 @@
+{
+  "registry_version": "tripadvisor-silver-v2-dq-v1",
+  "codes": [
+    {"code": "INVALID_REQUIRED_VALUE", "severity": "blocking", "meaning": "A required Silver v2 value is null or empty."},
+    {"code": "INVALID_UTC_TIMESTAMP", "severity": "blocking", "meaning": "A required timestamp is missing, naive or not normalized to UTC."},
+    {"code": "DUPLICATE_LOGICAL_KEY", "severity": "blocking", "meaning": "A table contains the same logical key more than once."},
+    {"code": "BROKEN_REFERENCE", "severity": "blocking", "meaning": "A Silver v2 child row does not resolve to its required candidate parent."},
+    {"code": "SCD2_OVERLAP", "severity": "blocking", "meaning": "Source-place validity intervals overlap or have more than one current row."},
+    {"code": "SCD2_SAME_TIME_CONFLICT", "severity": "blocking", "meaning": "Different source-place attributes share the same effective timestamp."},
+    {"code": "UNKNOWN_RATING_SCALE", "severity": "warning", "meaning": "Raw rating is retained while its source scale remains null."},
+    {"code": "UNKNOWN_PRICE_SEMANTICS", "severity": "warning", "meaning": "Raw price is retained with unknown currency or unit left null."},
+    {"code": "EMPTY_SNAPSHOT_UNSUPPORTED", "severity": "blocking", "meaning": "The engine cannot prove a candidate-owned snapshot for a measured-zero table."}
+  ]
+}

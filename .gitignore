@@ -15,3 +15,5 @@ docs/*
 scripts/g01
 data/
 *.safetensors
+.*
+!.env.example

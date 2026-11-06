@@ -1,75 +1,53 @@
-# React + TypeScript + Vite
+# Travel Intelligence frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + TypeScript + Vite UI for the TripAdvisor Gold MVP. The browser reads
+data only through FastAPI; it does not connect to Trino or Iceberg directly.
 
-Currently, two official plugins are available:
+## Local startup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the read-only API from the repository root:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+TRINO_HOST=localhost uv run uvicorn travel_intelligence.api.main:app \
+  --host 127.0.0.1 --port 8000
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Then start the existing UI:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
 ```
+
+`VITE_API_BASE_URL` controls the API origin and defaults to
+`http://localhost:8000`. FastAPI must allow the Vite origin through
+`CORS_ORIGINS` (default: `http://localhost:5173`).
+
+## Checks
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+The UI uses the six `/api/v1` TripAdvisor endpoints. Domain categorization,
+resolved geography filters, raw review evidence, semantic search, coordinates
+and temporal trends remain visibly unsupported rather than being synthesized.
+
+## Compose demo
+
+From the repository root, build and start the existing lakehouse plus the two
+application services:
+
+```bash
+docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.app.yaml \
+  up -d --build api frontend
+```
+
+The browser uses `VITE_API_BASE_URL`; it must be a host URL, not the internal
+Compose service name. The API uses the internal `trino:8080` address.
