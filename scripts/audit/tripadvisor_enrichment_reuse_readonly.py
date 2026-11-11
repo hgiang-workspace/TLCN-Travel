@@ -79,6 +79,10 @@ def _artifact_hashes(paths: list[Path]) -> dict[str, str]:
 
 
 def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest-key", action="append", required=True)
     parser.add_argument("--review-snapshot", type=int, required=True)
@@ -94,9 +98,7 @@ def main() -> None:
         secret_key=_required("MINIO_ROOT_PASSWORD"),
         secure=os.getenv("MINIO_SECURE", "false").lower() == "true",
     )
-    store = MinioObjectStore(
-        client, os.getenv("MINIO_BUCKET", "travel-lakehouse")
-    )
+    store = MinioObjectStore(client, os.getenv("MINIO_BUCKET", "travel-lakehouse"))
     bronze_pins = _bronze_pins(store, args.manifest_key)
     bronze_reader = BronzeSnapshotReader(store)
     verification = list(bronze_reader.verify(bronze_pins))
@@ -104,9 +106,7 @@ def main() -> None:
     database = TrinoDatabase(ApiSettings.from_env())
     silver = TrinoSnapshotReader(database, page_size=args.page_size)
     review_pin = IcebergSnapshotPin("review_sentiment", args.review_snapshot)
-    aspect_pin = IcebergSnapshotPin(
-        "review_aspect_sentiment", args.aspect_snapshot
-    )
+    aspect_pin = IcebergSnapshotPin("review_aspect_sentiment", args.aspect_snapshot)
     run_pin = IcebergSnapshotPin("review_enrichment_run", args.run_snapshot)
     verification.extend(silver.verify(pin) for pin in (review_pin, aspect_pin, run_pin))
 
@@ -119,9 +119,7 @@ def main() -> None:
         f"{pipeline_fp}|{aspect_fp}".encode()
     ).hexdigest()
     mappings = {str(label): str(label) for label in aspect_config["aspects"]}
-    taxonomy_fp = taxonomy_artifact_fingerprint(
-        str(aspect_config["version"]), mappings
-    )
+    taxonomy_fp = taxonomy_artifact_fingerprint(str(aspect_config["version"]), mappings)
     taxonomy = TaxonomyArtifact(
         str(aspect_config["version"]),
         mappings,

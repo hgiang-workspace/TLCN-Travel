@@ -12,15 +12,34 @@ services:
       TRINO_SCHEMA: ${TRINO_SCHEMA:-gold_v2}
       TRINO_HTTP_SCHEME: http
       TRINO_REQUEST_TIMEOUT_SECONDS: ${TRINO_REQUEST_TIMEOUT_SECONDS:-10}
-      GOLD_RELEASE_ID: ${GOLD_RELEASE_ID:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      SEMANTIC_SEARCH_ENABLED: ${SEMANTIC_SEARCH_ENABLED:-true}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_REQUEST_TIMEOUT_SECONDS: ${QDRANT_REQUEST_TIMEOUT_SECONDS:-5}
+      MINILM_MODEL_PATH: ${MINILM_CONTAINER_MODEL_PATH:-/var/lib/travel-qdrant/models/minilm}
+      QDRANT_GENERATION_STATE: ${QDRANT_CONTAINER_STATE_PATH:-/var/lib/travel-qdrant/generations.json}
+      EMBEDDING_CONFIG: /app/configs/models/embedding.yaml
+      QDRANT_CONFIG: /app/configs/serving/qdrant.yaml
+      OMP_NUM_THREADS: ${SEMANTIC_CPU_THREADS:-4}
+      MKL_NUM_THREADS: ${SEMANTIC_CPU_THREADS:-4}
       TRIPADVISOR_GOLD_BUILD_ID: ${TRIPADVISOR_GOLD_BUILD_ID:-sha256:8ca113dcb9063b37b8b08372b206111dc0b1f62256397f7396d0072d8e60ba01}
-      TRIPADVISOR_DIM_PLACE_SNAPSHOT: ${TRIPADVISOR_DIM_PLACE_SNAPSHOT:-1578092392312526617}
+      TRIPADVISOR_SOURCE_RECORD_SNAPSHOT: ${TRIPADVISOR_SOURCE_RECORD_SNAPSHOT:?Set the pinned TripAdvisor source_record snapshot}
+      TRIPADVISOR_DIM_PLACE_SNAPSHOT: ${TRIPADVISOR_DIM_PLACE_SNAPSHOT:-5814860274851739024}
+      TRIPADVISOR_DIM_GEOGRAPHY_SNAPSHOT: ${TRIPADVISOR_DIM_GEOGRAPHY_SNAPSHOT:-6609882308270622690}
       TRIPADVISOR_OVERVIEW_SNAPSHOT: ${TRIPADVISOR_OVERVIEW_SNAPSHOT:-8215182075181260240}
       TRIPADVISOR_ASPECT_SNAPSHOT: ${TRIPADVISOR_ASPECT_SNAPSHOT:-1444948982509693857}
     depends_on:
+      qdrant-state-init:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_started
       trino:
         condition: service_healthy
+    group_add:
+      - "185"
+    volumes:
+      - qdrant_generation_state:/var/lib/travel-qdrant:ro
     healthcheck:
       test:
         - CMD

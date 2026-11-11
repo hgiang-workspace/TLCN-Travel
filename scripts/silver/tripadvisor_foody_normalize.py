@@ -536,6 +536,10 @@ def _existing_run(spark: SparkSession, batch_id: str) -> dict[str, Any] | None:
 
 
 def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest-key", required=True)
     parser.add_argument("--bucket", default="travel-lakehouse")

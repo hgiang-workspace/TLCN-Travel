@@ -20,6 +20,7 @@ from travel_intelligence.sentiment.contracts import (
 
 class SparkIcebergEnrichmentStore:
     def __init__(self, spark: Any) -> None:
+        raise RuntimeError("RETIRED: use native Silver v2 candidate preparation")
         self.spark = spark
         self.review_table = "travel.silver.review_sentiment"
         self.aspect_table = "travel.silver.review_aspect_sentiment"

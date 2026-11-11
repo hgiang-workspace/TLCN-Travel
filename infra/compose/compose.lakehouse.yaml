@@ -222,12 +222,32 @@ services:
       - "127.0.0.1:8089:8081"
     restart: unless-stopped
 
+  qdrant-state-init:
+    image: alpine:3.22.1
+    user: "0:0"
+    volumes:
+      - qdrant_generation_state:/var/lib/travel-qdrant
+    environment:
+      QDRANT_GENERATION_STATE: ${QDRANT_CONTAINER_STATE_PATH:-/var/lib/travel-qdrant/generations.json}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mkdir -p /var/lib/travel-qdrant/models
+        chown 185:185 /var/lib/travel-qdrant /var/lib/travel-qdrant/models
+        if [ -f "$${QDRANT_GENERATION_STATE}" ]; then
+          chgrp 185 "$${QDRANT_GENERATION_STATE}"
+          chmod 640 "$${QDRANT_GENERATION_STATE}"
+        fi
+
   spark:
     image: travel-lakehouse-g01-spark:latest
     build:
       context: ../..
       dockerfile: infra/spark/Dockerfile
     depends_on:
+      qdrant-state-init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       minio-bootstrap:
@@ -249,6 +269,9 @@ services:
       PYSPARK_DRIVER_PYTHON: /usr/local/bin/python3.11
       SPARK_MASTER_URL: spark://spark-master:7077
       SPARK_DRIVER_HOST: spark
+      MINILM_MODEL_PATH: ${MINILM_CONTAINER_MODEL_PATH:-/var/lib/travel-qdrant/models/minilm}
+      QDRANT_GENERATION_STATE: ${QDRANT_CONTAINER_STATE_PATH:-/var/lib/travel-qdrant/generations.json}
+      SILVER_READY_MANIFEST: ${SILVER_READY_MANIFEST_PATH:-/var/lib/travel-qdrant/inputs/silver_ready.json}
       SPARK_DRIVER_BIND_ADDRESS: 0.0.0.0
       SPARK_DRIVER_PORT: "37001"
       SPARK_BLOCK_MANAGER_PORT: "37002"
@@ -259,6 +282,7 @@ services:
       - spark_events:/opt/spark-events
       - ../spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ../..:/workspace:ro
+      - qdrant_generation_state:/var/lib/travel-qdrant
     expose:
       - "37001"
       - "37002"
@@ -276,3 +300,4 @@ volumes:
   postgres_data:
   spark_events:
   qdrant_data:
+  qdrant_generation_state:

@@ -11,6 +11,8 @@ from travel_intelligence.api.database import GoldReadinessError
 from travel_intelligence.api.schemas import (
     AspectAnalyticsItem,
     CompareItem,
+    GeographyItem,
+    GeographyListResponse,
     PlaceAspect,
     PlaceListResponse,
     PlaceOverview,
@@ -36,8 +38,8 @@ _SORT_COLUMNS = {
     "negative_review_share": "o.negative_review_share",
 }
 _PLACE_COLUMNS = """
-    d.place_id, d.place_name, d.place_type_raw, d.address_raw, d.province_raw,
-    d.district_raw, d.resolved_geo_id, o.source_rating, o.source_rating_scale,
+    d.place_id, d.place_name, d.place_type_raw, d.address_raw, d.geo_id,
+    d.geo_name, d.geo_kind, o.source_rating, o.source_rating_scale,
     o.source_review_count, o.eligible_review_count, o.positive_review_count,
     o.neutral_review_count, o.negative_review_count, o.positive_review_share,
     o.neutral_review_share, o.negative_review_share
@@ -53,8 +55,10 @@ def _base_cte(request: Request) -> tuple[str, list[Any]]:
     return (
         """
         WITH d AS (
-          SELECT * FROM travel.gold_v2.dim_place FOR VERSION AS OF ?
-          WHERE gold_build_id = ?
+          SELECT p.*, g.geo_name, g.geo_kind
+          FROM travel.gold_v2.dim_place FOR VERSION AS OF ? p
+          LEFT JOIN travel.gold_v2.dim_geography FOR VERSION AS OF ? g
+            ON p.geo_id = g.geo_id AND g.is_current
         ), o AS (
           SELECT * FROM travel.gold_v2.fact_place_overview FOR VERSION AS OF ?
           WHERE gold_build_id = ?
@@ -62,7 +66,7 @@ def _base_cte(request: Request) -> tuple[str, list[Any]]:
         """,
         [
             settings.tripadvisor_dim_place_snapshot,
-            settings.tripadvisor_gold_build_id,
+            settings.tripadvisor_dim_geography_snapshot,
             settings.tripadvisor_overview_snapshot,
             settings.tripadvisor_gold_build_id,
         ],
@@ -73,24 +77,20 @@ def _filters(
     *,
     q: str | None,
     place_type: str | None,
-    province: str | None,
-    district: str | None,
-    resolved_geo_id: str | None,
+    geo_ids: list[str],
 ) -> tuple[str, list[Any]]:
     clauses = []
     values: list[Any] = []
     if q:
         clauses.append("lower(d.place_name) LIKE lower(?)")
         values.append(f"%{q}%")
-    for column, value in (
-        ("d.place_type_raw", place_type),
-        ("d.province_raw", province),
-        ("d.district_raw", district),
-        ("d.resolved_geo_id", resolved_geo_id),
-    ):
+    for column, value in (("d.place_type_raw", place_type),):
         if value is not None:
             clauses.append(f"{column} = ?")
             values.append(value)
+    if geo_ids:
+        clauses.append(f"d.geo_id IN ({', '.join('?' for _ in geo_ids)})")
+        values.extend(geo_ids)
     return (" AND ".join(clauses) if clauses else "TRUE"), values
 
 
@@ -151,9 +151,7 @@ def list_places(
     request: Request,
     q: Annotated[str | None, Query(max_length=160)] = None,
     place_type: Annotated[str | None, Query(max_length=100)] = None,
-    province: Annotated[str | None, Query(max_length=120)] = None,
-    district: Annotated[str | None, Query(max_length=120)] = None,
-    resolved_geo_id: Annotated[str | None, Query(max_length=160)] = None,
+    geo_id: Annotated[list[str], Query(max_length=160)] = [],
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
     sort_by: SortBy = "eligible_review_count",
@@ -163,9 +161,7 @@ def list_places(
     where, filter_values = _filters(
         q=q,
         place_type=place_type,
-        province=province,
-        district=district,
-        resolved_geo_id=resolved_geo_id,
+        geo_ids=geo_id,
     )
     count_rows = _fetch(
         request,
@@ -184,6 +180,42 @@ def list_places(
     )
     return PlaceListResponse(
         items=[_place(row) for row in rows], total=total, limit=limit, offset=offset
+    )
+
+
+@router.get("/geographies", response_model=GeographyListResponse)
+def list_geographies(
+    request: Request,
+    q: Annotated[str | None, Query(max_length=120)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 64,
+) -> GeographyListResponse:
+    settings = _settings(request)
+    where = "TRUE" if not q else "lower(g.geo_name) LIKE lower(?)"
+    values: list[Any] = [
+        settings.tripadvisor_dim_geography_snapshot,
+        settings.tripadvisor_dim_place_snapshot,
+    ]
+    if q:
+        values.append(f"%{q}%")
+    values.append(limit)
+    rows = _fetch(
+        request,
+        f"""SELECT g.geo_id, g.geo_name, g.geo_kind,
+                   count(p.place_id) AS place_count
+            FROM travel.gold_v2.dim_geography FOR VERSION AS OF ? g
+            LEFT JOIN travel.gold_v2.dim_place FOR VERSION AS OF ? p
+              ON p.geo_id = g.geo_id
+            WHERE g.is_current AND {where}
+            GROUP BY g.geo_id, g.geo_name, g.geo_kind
+            ORDER BY place_count DESC, g.geo_name ASC
+            LIMIT ?""",
+        values,
+    )
+    return GeographyListResponse(
+        items=[
+            GeographyItem(**{**row, "place_count": int(row["place_count"])})
+            for row in rows
+        ]
     )
 
 
@@ -230,17 +262,13 @@ def get_place_aspects(request: Request, place_id: str) -> list[PlaceAspect]:
 def analytics_overview(
     request: Request,
     place_type: Annotated[str | None, Query(max_length=100)] = None,
-    province: Annotated[str | None, Query(max_length=120)] = None,
-    district: Annotated[str | None, Query(max_length=120)] = None,
-    resolved_geo_id: Annotated[str | None, Query(max_length=160)] = None,
+    geo_id: Annotated[list[str], Query(max_length=160)] = [],
 ) -> TripAdvisorOverviewResponse:
     cte, parameters = _base_cte(request)
     where, values = _filters(
         q=None,
         place_type=place_type,
-        province=province,
-        district=district,
-        resolved_geo_id=resolved_geo_id,
+        geo_ids=geo_id,
     )
     rows = _fetch(
         request,
@@ -289,24 +317,19 @@ def analytics_overview(
 def analytics_aspects(
     request: Request,
     place_type: Annotated[str | None, Query(max_length=100)] = None,
-    province: Annotated[str | None, Query(max_length=120)] = None,
-    district: Annotated[str | None, Query(max_length=120)] = None,
-    resolved_geo_id: Annotated[str | None, Query(max_length=160)] = None,
+    geo_id: Annotated[list[str], Query(max_length=160)] = [],
 ) -> list[AspectAnalyticsItem]:
     settings = _settings(request)
     filters, values = _filters(
         q=None,
         place_type=place_type,
-        province=province,
-        district=district,
-        resolved_geo_id=resolved_geo_id,
+        geo_ids=geo_id,
     )
     rows = _fetch(
         request,
         f"""
         WITH d AS (
           SELECT * FROM travel.gold_v2.dim_place FOR VERSION AS OF ?
-          WHERE gold_build_id = ?
         ), a AS (
           SELECT * FROM travel.gold_v2.fact_place_aspect FOR VERSION AS OF ?
           WHERE gold_build_id = ?
@@ -321,7 +344,6 @@ def analytics_aspects(
         """,
         [
             settings.tripadvisor_dim_place_snapshot,
-            settings.tripadvisor_gold_build_id,
             settings.tripadvisor_aspect_snapshot,
             settings.tripadvisor_gold_build_id,
             *values,

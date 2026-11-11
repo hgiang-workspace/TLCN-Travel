@@ -1,0 +1,6 @@
+# Disposable server: no production collections, volume or exposed host ports.
+services:
+  qdrant-integration:
+    image: qdrant/qdrant:v1.14.1
+    tmpfs:
+      - /qdrant/storage

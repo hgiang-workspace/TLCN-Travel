@@ -11,6 +11,7 @@ vector_config: "configs/models/embedding.yaml"
 
 payload_indexes:
   reviews:
+    text_basis: "keyword"
     source_id: "keyword"
     review_id: "keyword"
     source_record_sk: "keyword"
@@ -20,6 +21,7 @@ payload_indexes:
     source_release_id: "keyword"
     index_generation: "keyword"
   review_aspects:
+    text_basis: "keyword"
     source_id: "keyword"
     review_id: "keyword"
     review_sentiment_id: "keyword"

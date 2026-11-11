@@ -14,22 +14,25 @@ export class ApiError extends Error {
 export async function getJson<T>(
   path: string,
   params?: URLSearchParams,
+  signal?: AbortSignal,
 ): Promise<T> {
   const query = params?.size ? `?${params.toString()}` : ''
   let response: Response
   try {
     response = await fetch(`${API_BASE_URL}${path}${query}`, {
       headers: { Accept: 'application/json' },
+      signal,
     })
-  } catch {
-    throw new ApiError('Không thể kết nối tới API phân tích.')
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new ApiError('Không thể kết nối tới API.')
   }
   if (!response.ok) {
     throw new ApiError(
       response.status === 404
         ? 'Không tìm thấy địa điểm.'
         : response.status === 503
-          ? 'Dịch vụ phân tích tạm thời chưa sẵn sàng.'
+          ? 'Dịch vụ dữ liệu tạm thời chưa sẵn sàng.'
           : 'Yêu cầu dữ liệu không hợp lệ.',
       response.status,
     )

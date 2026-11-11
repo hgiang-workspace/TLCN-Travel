@@ -20,17 +20,20 @@ def required(name: str) -> str:
 
 def build_spark() -> SparkSession:
     return (
-        configure_spark_builder(
-            SparkSession.builder.appName("t03b-silver-foundation")
-        )
+        configure_spark_builder(SparkSession.builder.appName("t03b-silver-foundation"))
         .config(
             "spark.sql.extensions",
             "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
         )
         .config("spark.sql.catalog.travel", "org.apache.iceberg.spark.SparkCatalog")
         .config("spark.sql.catalog.travel.type", "jdbc")
-        .config("spark.sql.catalog.travel.uri", "jdbc:postgresql://postgres:5432/iceberg_catalog")
-        .config("spark.sql.catalog.travel.warehouse", "s3://travel-lakehouse/warehouse/")
+        .config(
+            "spark.sql.catalog.travel.uri",
+            "jdbc:postgresql://postgres:5432/iceberg_catalog",
+        )
+        .config(
+            "spark.sql.catalog.travel.warehouse", "s3://travel-lakehouse/warehouse/"
+        )
         .config("spark.sql.catalog.travel.jdbc.user", required("ICEBERG_DB_USER"))
         .config(
             "spark.sql.catalog.travel.jdbc.password",
@@ -58,6 +61,10 @@ def build_spark() -> SparkSession:
 
 
 def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     spark = build_spark()
     spark.sparkContext.setLogLevel("WARN")
     try:

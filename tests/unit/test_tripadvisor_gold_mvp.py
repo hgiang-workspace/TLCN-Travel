@@ -13,6 +13,19 @@ from travel_intelligence.gold.tripadvisor_mvp import (
 )
 from travel_intelligence.silver.tripadvisor_v2 import SILVER_TABLES
 
+
+def test_dim_place_contract_has_exactly_eight_business_columns():
+    assert GOLD_COLUMNS["dim_place"] == (
+        "place_id",
+        "source_id",
+        "place_name",
+        "place_type_raw",
+        "address_raw",
+        "latitude",
+        "longitude",
+        "geo_id",
+    )
+
 BUILD_ID = "sha256:" + "a" * 64
 
 
@@ -38,7 +51,7 @@ class FakeFrame:
 
 def frames(build_id=BUILD_ID):
     return {
-        "dim_place": FakeFrame([{"place_id": "p1", "gold_build_id": build_id}]),
+        "dim_place": FakeFrame([{"place_id": "p1", "geo_id": "geo-1"}]),
         "fact_place_overview": FakeFrame(
             [
                 {

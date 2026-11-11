@@ -4,7 +4,7 @@ import { travelDataService, UnsupportedDomainFilterError } from './travelDataSer
 
 vi.mock('../api/tripadvisor', () => ({ comparePlaces: vi.fn(), getPlace: vi.fn(), getPlaceAspects: vi.fn(), getPlaces: vi.fn() }))
 
-const overview = { place_id: 'p1', place_name: 'Alpha', place_type_raw: 'Spa', address_raw: null, province_raw: 'Hanoi', district_raw: null, resolved_geo_id: null, source_rating: 5, source_rating_scale: null, source_review_count: 12, eligible_review_count: 4, positive_review_count: 2, neutral_review_count: 1, negative_review_count: 1, positive_review_share: 0.5, neutral_review_share: 0.25, negative_review_share: 0.25 }
+const overview = { place_id: 'p1', place_name: 'Alpha', place_type_raw: 'Spa', address_raw: null, geo_id: 'vn-travel-geo:ha-noi', geo_name: 'Hà Nội', geo_kind: 'city_destination', source_rating: 5, source_rating_scale: null, source_review_count: 12, eligible_review_count: 4, positive_review_count: 2, neutral_review_count: 1, negative_review_count: 1, positive_review_share: 0.5, neutral_review_share: 0.25, negative_review_share: 0.25 }
 const aspect = { aspect_code: 'service', aspect_review_count: 2, positive_review_count: 1, neutral_review_count: 0, negative_review_count: 1, total_mention_count: 3, positive_review_share: 0.5, negative_review_share: 0.5 }
 
 describe('travelDataService', () => {

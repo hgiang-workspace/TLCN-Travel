@@ -15,6 +15,7 @@ from travel_intelligence.sentiment.enrichment import (
     AspectSegmenter,
     EnrichmentError,
     SentimentPrediction,
+    TextChunk,
     enrich_reviews,
     publish_enrichment,
     token_aware_chunks,
@@ -103,6 +104,19 @@ def test_token_aware_chunking_is_deterministic_and_does_not_truncate():
     assert [(item.token_start, item.token_end) for item in first] == [(0, 2), (2, 4), (4, 5)]
     with pytest.raises(EnrichmentError):
         token_aware_chunks(" ", FakeTokenizer(), max_length=4)
+
+
+def test_token_aware_chunking_preserves_short_text_without_decode_roundtrip():
+    class EmptyDecodeTokenizer(FakeTokenizer):
+        def encode(self, text, *, add_special_tokens, truncation):
+            return [99]
+
+        def decode(self, token_ids, skip_special_tokens=True):
+            return ""
+
+    assert token_aware_chunks(
+        "🙂", EmptyDecodeTokenizer(), max_length=4
+    ) == (TextChunk(0, "🙂", 0, 1),)
 
 
 def test_segmenter_preserves_same_text_for_distinct_aspects_and_negation_metadata():

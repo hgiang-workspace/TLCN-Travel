@@ -150,6 +150,10 @@ def _markdown_report(workflow: dict) -> str:
 
 
 def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--inventory",

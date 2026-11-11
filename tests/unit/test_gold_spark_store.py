@@ -51,20 +51,11 @@ class _Spark:
         self.statements.append(statement)
 
 
-def test_repeated_dim_entity_upsert_uses_stable_merge_key_without_append() -> None:
+def test_legacy_gold_store_is_retired_before_any_query() -> None:
+    import pytest
+
     spark = _Spark()
-    store = SparkGoldStore(spark)
-    rows = [{"entity_sk": "entity-release-1-place-1", "release_id": "release-1"}]
-
-    store.upsert("dim_entity", rows)
-    store.upsert("dim_entity", rows)
-
-    assert len(spark.statements) == 2
-    assert spark.statements[0] == spark.statements[1]
-    assert "MERGE INTO travel.gold.dim_entity" in spark.statements[0]
-    assert "ON t.entity_sk=s.entity_sk" in spark.statements[0]
-    assert "WHEN MATCHED THEN UPDATE" in spark.statements[0]
-    assert "WHEN NOT MATCHED THEN INSERT" in spark.statements[0]
-    assert all("APPEND" not in statement.upper() for statement in spark.statements)
-    assert [frame.rows for frame in spark.frames] == [rows, rows]
+    with pytest.raises(RuntimeError, match="RETIRED"):
+        SparkGoldStore(spark)
+    assert spark.statements == []
 

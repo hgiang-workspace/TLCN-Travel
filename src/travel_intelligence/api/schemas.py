@@ -3,8 +3,83 @@
 from __future__ import annotations
 
 from enum import Enum
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat, field_validator
+
+
+class SemanticSearchRequest(BaseModel):
+    q: str = Field(min_length=1)
+    mode: Literal["reviews", "aspects", "both"] = "reviews"
+    top_k: int = Field(default=10, ge=1, le=100)
+
+    @field_validator("q")
+    @classmethod
+    def nonblank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("query must not be blank")
+        return value.strip()
+
+
+class SemanticHit(BaseModel):
+    place_name: str | None = None
+    source_url: str | None = None
+    review_text: str | None = None
+    point_id: str
+    score: FiniteFloat
+    review_id: str
+    place_id: str
+    review_sentiment_id: str
+    aspect_sentiment_id: str | None = None
+    aspect_code: str | None = None
+    source_id: str
+    source_record_sk: str
+    sentiment: str
+    confidence: FiniteFloat
+    chunk_text: str
+    chunk_text_hash: str
+    chunk_index: int = Field(ge=0)
+    chunk_count: int = Field(ge=1)
+    text_basis: Literal["review"]
+
+
+class SemanticMetadata(BaseModel):
+    active_generation: str
+    silver_build_id: str
+    silver_snapshots: dict[str, int]
+    model_id: str
+    model_revision: str
+    model_fingerprint: str
+    config_fingerprint: str
+    declared_revision_verified: Literal[False]
+    text_basis: Literal["review"]
+
+
+class SemanticSearchResponse(SemanticMetadata):
+    mode: Literal["reviews", "aspects", "both"]
+    top_k: int
+    reviews: list[SemanticHit]
+    aspects: list[SemanticHit]
+    latency_ms: dict[str, float]
+
+
+class SemanticStatusResponse(BaseModel):
+    ready: bool
+    reason: str | None = None
+    model_compatible: bool
+    active_generation: str | None = None
+    silver_build_id: str | None = None
+    silver_snapshots: dict[str, int] | None = None
+    model_id: str | None = None
+    model_revision: str | None = None
+    model_fingerprint: str | None = None
+    config_fingerprint: str | None = None
+    declared_revision_verified: Literal[False] | None = None
+    text_basis: Literal["review"] | None = None
+    vector_dimension: int | None = None
+    processing_contract: str | None = None
+    verified_point_counts: dict[str, int] | None = None
+    verification_basis: Literal["persisted_index_verification"] | None = None
 
 
 class SupportStatus(str, Enum):
@@ -71,9 +146,9 @@ class PlaceOverview(BaseModel):
     place_name: str | None = None
     place_type_raw: str | None = None
     address_raw: str | None = None
-    province_raw: str | None = None
-    district_raw: str | None = None
-    resolved_geo_id: str | None = None
+    geo_id: str | None = None
+    geo_name: str | None = None
+    geo_kind: str | None = None
     source_rating: float | None = None
     source_rating_scale: float | None = None
     source_review_count: int | None = None
@@ -91,6 +166,17 @@ class PlaceListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class GeographyItem(BaseModel):
+    geo_id: str
+    geo_name: str
+    geo_kind: str
+    place_count: int
+
+
+class GeographyListResponse(BaseModel):
+    items: list[GeographyItem]
 
 
 class PlaceAspect(BaseModel):
@@ -130,6 +216,10 @@ class CompareItem(BaseModel):
 
 
 __all__ = [
+    "SemanticSearchRequest",
+    "SemanticSearchResponse",
+    "SemanticStatusResponse",
+    "SemanticHit",
     "CoverageItem",
     "DomainAnalyticsItem",
     "MarketOverviewResponse",

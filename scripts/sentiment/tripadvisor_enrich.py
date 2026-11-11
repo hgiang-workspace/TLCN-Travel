@@ -79,6 +79,10 @@ def build_spark():
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--source-release-id",
@@ -98,8 +102,15 @@ def main() -> int:
         "--fail-after", choices=("reviews", "aspects"), help=argparse.SUPPRESS
     )
     args = parser.parse_args()
-    if args.batch_size < 1 or args.chunk_size < 1 or args.partitions < 1 or (args.max_chunks is not None and args.max_chunks < 1):
-        parser.error("--batch-size, --chunk-size, --partitions and --max-chunks must be positive")
+    if (
+        args.batch_size < 1
+        or args.chunk_size < 1
+        or args.partitions < 1
+        or (args.max_chunks is not None and args.max_chunks < 1)
+    ):
+        parser.error(
+            "--batch-size, --chunk-size, --partitions and --max-chunks must be positive"
+        )
 
     paths = default_config_paths()
     pipeline, pipeline_fp = load_validated("pipeline", paths["pipeline"])
@@ -140,9 +151,11 @@ def main() -> int:
                 if run["run_id"] == latest["run_id"]
             }
         batch_ids = tuple(committed)
-        review_frame = spark.sql(TRIPADVISOR_REVIEW_SQL).where(
-            F.col("batch_id").isin(*batch_ids)
-        ).repartition(args.partitions)
+        review_frame = (
+            spark.sql(TRIPADVISOR_REVIEW_SQL)
+            .where(F.col("batch_id").isin(*batch_ids))
+            .repartition(args.partitions)
+        )
         occurrences = select_tripadvisor_reviews(
             (row.asDict(recursive=True) for row in review_frame.toLocalIterator()),
             committed,
@@ -183,9 +196,13 @@ def main() -> int:
             for row in spark.table("travel.silver.review_enrichment_run").collect()
         }
         chunk_count = (len(occurrences) + args.chunk_size - 1) // args.chunk_size
-        chunks_to_run = min(chunk_count, args.max_chunks) if args.max_chunks else chunk_count
+        chunks_to_run = (
+            min(chunk_count, args.max_chunks) if args.max_chunks else chunk_count
+        )
         results = []
-        for chunk_index, start in enumerate(range(0, len(occurrences), args.chunk_size), start=1):
+        for chunk_index, start in enumerate(
+            range(0, len(occurrences), args.chunk_size), start=1
+        ):
             if chunk_index > chunks_to_run:
                 break
             chunk = occurrences[start : start + args.chunk_size]
@@ -193,9 +210,13 @@ def main() -> int:
                 segmenter.segment(item.review_text) for item in chunk
             )
             expected_aspects = sum(len(segments) for segments in chunk_segments)
-            run_id = args.processing_run_id if args.processing_run_id and chunk_count == 1 else hashlib.sha256(
-                f"{chunk[0].source_release_id}|{classifier.model_fingerprint}|{pipeline_fp}|{aspect_fp}|chunk:{chunk_index}:{chunk_count}".encode()
-            ).hexdigest()
+            run_id = (
+                args.processing_run_id
+                if args.processing_run_id and chunk_count == 1
+                else hashlib.sha256(
+                    f"{chunk[0].source_release_id}|{classifier.model_fingerprint}|{pipeline_fp}|{aspect_fp}|chunk:{chunk_index}:{chunk_count}".encode()
+                ).hexdigest()
+            )
             prior = prior_runs.get(run_id)
             if (
                 prior
@@ -245,13 +266,32 @@ def main() -> int:
                 ):
                     raise EnrichmentError("enrichment result reconciliation failed")
                 store.commit(run, reconciliation)
-                result = {**run, **reconciliation, "status": "committed", "chunk_index": chunk_index, "chunk_count": chunk_count, "excluded_count": exclusions, "replayed": False}
+                result = {
+                    **run,
+                    **reconciliation,
+                    "status": "committed",
+                    "chunk_index": chunk_index,
+                    "chunk_count": chunk_count,
+                    "excluded_count": exclusions,
+                    "replayed": False,
+                }
                 results.append(result)
                 print(json.dumps(result, default=str), flush=True)
             except Exception as error:
                 store.fail(run, str(error))
                 raise
-        print(json.dumps({"source_release_id": occurrences[0].source_release_id, "chunk_count": chunk_count, "processed_chunks": chunks_to_run, "committed_chunks": len(results)}, default=str), flush=True)
+        print(
+            json.dumps(
+                {
+                    "source_release_id": occurrences[0].source_release_id,
+                    "chunk_count": chunk_count,
+                    "processed_chunks": chunks_to_run,
+                    "committed_chunks": len(results),
+                },
+                default=str,
+            ),
+            flush=True,
+        )
         return 0
     finally:
         spark.stop()

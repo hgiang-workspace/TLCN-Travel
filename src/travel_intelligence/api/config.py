@@ -28,14 +28,17 @@ class ApiSettings:
     trino_schema: str
     trino_http_scheme: str
     trino_request_timeout_seconds: int
-    gold_release_id: str | None
     cors_origins: tuple[str, ...]
     tripadvisor_gold_build_id: str = (
         "sha256:8ca113dcb9063b37b8b08372b206111dc0b1f62256397f7396d0072d8e60ba01"
     )
-    tripadvisor_dim_place_snapshot: int = 1578092392312526617
+    tripadvisor_dim_place_snapshot: int = 5814860274851739024
+    tripadvisor_dim_geography_snapshot: int = 6609882308270622690
     tripadvisor_overview_snapshot: int = 8215182075181260240
     tripadvisor_aspect_snapshot: int = 1444948982509693857
+    semantic_enabled: bool = False
+    qdrant_request_timeout_seconds: int = 5
+    tripadvisor_source_record_snapshot: int | None = None
 
     @classmethod
     def from_env(cls) -> ApiSettings:
@@ -48,21 +51,33 @@ class ApiSettings:
         if scheme not in {"http", "https"}:
             raise ValueError("TRINO_HTTP_SCHEME must be http or https")
         return cls(
+            tripadvisor_source_record_snapshot=(
+                _integer("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT", 1)
+                if os.getenv("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT")
+                else None
+            ),
+            semantic_enabled=os.getenv("SEMANTIC_SEARCH_ENABLED", "false").lower()
+            in {"true", "1"},
+            qdrant_request_timeout_seconds=_integer(
+                "QDRANT_REQUEST_TIMEOUT_SECONDS", 5
+            ),
             trino_host=os.getenv("TRINO_HOST", "localhost").strip(),
             trino_port=_integer("TRINO_PORT", 8080),
             trino_user=os.getenv("TRINO_USER", "travel_api").strip(),
             trino_catalog=os.getenv("TRINO_CATALOG", "travel").strip(),
-            trino_schema=os.getenv("TRINO_SCHEMA", "gold").strip(),
+            trino_schema=os.getenv("TRINO_SCHEMA", "gold_v2").strip(),
             trino_http_scheme=scheme,
             trino_request_timeout_seconds=_integer("TRINO_REQUEST_TIMEOUT_SECONDS", 10),
-            gold_release_id=os.getenv("GOLD_RELEASE_ID") or None,
             cors_origins=origins,
             tripadvisor_gold_build_id=os.getenv(
                 "TRIPADVISOR_GOLD_BUILD_ID",
                 "sha256:8ca113dcb9063b37b8b08372b206111dc0b1f62256397f7396d0072d8e60ba01",
             ),
             tripadvisor_dim_place_snapshot=_integer(
-                "TRIPADVISOR_DIM_PLACE_SNAPSHOT", 1578092392312526617
+                "TRIPADVISOR_DIM_PLACE_SNAPSHOT", 5814860274851739024
+            ),
+            tripadvisor_dim_geography_snapshot=_integer(
+                "TRIPADVISOR_DIM_GEOGRAPHY_SNAPSHOT", 6609882308270622690
             ),
             tripadvisor_overview_snapshot=_integer(
                 "TRIPADVISOR_OVERVIEW_SNAPSHOT", 8215182075181260240

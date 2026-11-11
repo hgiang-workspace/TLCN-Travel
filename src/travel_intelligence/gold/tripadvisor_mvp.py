@@ -10,6 +10,10 @@ from datetime import date, datetime, timezone
 from typing import Any, Mapping, Sequence
 
 from travel_intelligence.sentiment.reuse_config import sha256_fingerprint
+from travel_intelligence.silver.province import (
+    load_travel_geography_taxonomy,
+    normalize_province,
+)
 
 GOLD_TABLES = (
     "dim_place",
@@ -45,14 +49,9 @@ GOLD_COLUMNS = {
         "place_name",
         "place_type_raw",
         "address_raw",
-        "province_raw",
-        "district_raw",
         "latitude",
         "longitude",
-        "resolved_geo_id",
-        "geo_mapping_status",
-        "silver_source_place_snapshot_id",
-        "gold_build_id",
+        "geo_id",
     ),
     "fact_place_overview": (
         "place_id",
@@ -132,6 +131,38 @@ def _silver_frame(spark: Any, table: str, snapshot_id: int, build_id: str) -> An
     return frame.filter(frame.silver_build_id == build_id)
 
 
+def build_dim_place_geo_projection(
+    spark: Any,
+    *,
+    source_place_snapshot_id: int,
+    silver_build_id: str,
+) -> Any:
+    """Project approved travel ``geo_id`` values from a pinned Silver snapshot.
+
+    This is deliberately a stage-one projection: it adds a canonical Gold
+    geography key without mutating Silver or guessing unresolved locations.
+    """
+    from pyspark.sql import functions as F
+
+    places = _silver_frame(
+        spark, "source_place", source_place_snapshot_id, silver_build_id
+    ).filter(F.col("is_current"))
+    taxonomy = load_travel_geography_taxonomy()
+    by_name = {item.geo_name: item.geo_id for item in taxonomy.geographies}
+    raw_values = [
+        row.province_raw for row in places.select("province_raw").distinct().collect()
+    ]
+    lookup_rows = []
+    for raw in raw_values:
+        normalized = normalize_province(raw)
+        canonical = normalized["province_canonical"]
+        geo_id = by_name.get(canonical) if canonical is not None else None
+        lookup_rows.append((raw, geo_id))
+    lookup_schema = "province_raw STRING, geo_id STRING"
+    lookup = spark.createDataFrame(lookup_rows, lookup_schema)
+    return places.join(lookup, "province_raw", "left").select("place_id", "geo_id")
+
+
 def build_gold_frames(
     spark: Any, snapshot_ids: Mapping[str, int], silver_build_id: str
 ) -> tuple[str, Mapping[str, Any]]:
@@ -146,23 +177,20 @@ def build_gold_frames(
     }
 
     current_places = silver["source_place"].filter(F.col("is_current"))
+    geo_projection = build_dim_place_geo_projection(
+        spark,
+        source_place_snapshot_id=snapshot_ids["source_place"],
+        silver_build_id=silver_build_id,
+    )
     dim_place = current_places.select(
         "place_id",
         "source_id",
         "place_name",
         "place_type_raw",
         "address_raw",
-        "province_raw",
-        "district_raw",
         "latitude",
         "longitude",
-        "resolved_geo_id",
-        "geo_mapping_status",
-        F.lit(snapshot_ids["source_place"])
-        .cast("long")
-        .alias("silver_source_place_snapshot_id"),
-        F.lit(build_id).alias("gold_build_id"),
-    )
+    ).join(geo_projection, "place_id", "left")
 
     source_records = silver["source_record"].select(
         "source_record_sk", "ingested_at_utc"
@@ -387,7 +415,9 @@ def validate_and_collect(build_id: str, frames: Mapping[str, Any]) -> GoldBuildR
         distinct_keys = {tuple(row[key] for key in keys) for row in rows}
         if len(distinct_keys) != len(rows):
             raise ValueError(f"duplicate Gold logical key in {table}")
-        if any(row.get("gold_build_id") != build_id for row in rows):
+        if table != "dim_place" and any(
+            row.get("gold_build_id") != build_id for row in rows
+        ):
             raise ValueError(f"Gold build ownership mismatch in {table}")
         counts[table] = len(rows)
         hashes[table] = payload_hash(rows, keys)
@@ -396,6 +426,11 @@ def validate_and_collect(build_id: str, frames: Mapping[str, Any]) -> GoldBuildR
             "distinct_keys": len(distinct_keys),
         }
     place_ids = {row["place_id"] for row in collected["dim_place"]}
+    if any(
+        row["geo_id"] is not None and not isinstance(row["geo_id"], str)
+        for row in collected["dim_place"]
+    ):
+        raise ValueError("dim_place geo_id must be a string or NULL")
     for table in GOLD_TABLES[1:]:
         if any(row["place_id"] not in place_ids for row in collected[table]):
             raise ValueError(f"Gold place FK mismatch in {table}")
@@ -460,6 +495,7 @@ __all__ = [
     "GOLD_TABLES",
     "GoldBuildResult",
     "build_gold_frames",
+    "build_dim_place_geo_projection",
     "gold_build_id",
     "payload_hash",
     "validate_and_collect",

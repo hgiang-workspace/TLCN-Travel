@@ -203,6 +203,10 @@ def occurrence_argument(occurrence: Any) -> str:
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture-root", type=Path, default=Path("tests/fixtures"))
     parser.add_argument("--json-out", type=Path)

@@ -5,7 +5,7 @@ model:
   revision: "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
   status: "configured"
   local_artifact_path: "models/embeddings/paraphrase-multilingual-MiniLM-L12-v2"
-  fingerprint_generation: "model_revision_and_config_hash"
+  fingerprint_generation: "minilm-local-artifacts-v1"
 
 vector:
   dimension: 384

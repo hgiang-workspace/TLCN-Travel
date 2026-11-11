@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { MapPin, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { getGeographies } from '../../api/tripadvisor'
 import { travelDataService, UnsupportedDomainFilterError } from '../../services/travelDataService'
 import { useAppContext } from '../../shared/context/AppContext'
 import { PageIntro, PanelTitle, StateView } from '../../shared/components/UI'
@@ -13,19 +14,30 @@ export function ExplorePage() {
   const [params] = useSearchParams()
   const [query, setQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
+  const [geoQuery, setGeoQuery] = useState('')
+  const [selectedGeoIds, setSelectedGeoIds] = useState<string[]>([])
   const [domain, setDomain] = useState<DomainId>((params.get('domain') as DomainId) || 'all')
   const { comparison, toggleComparison } = useAppContext()
-  const search = useQuery({ queryKey: ['tripadvisor-places', submittedQuery, domain], queryFn: () => travelDataService.searchPlaces(submittedQuery, domain), retry: false })
+  const geographies = useQuery({ queryKey: ['tripadvisor-geographies'], queryFn: () => getGeographies(), retry: false })
+  const search = useQuery({ queryKey: ['tripadvisor-places', submittedQuery, domain, selectedGeoIds], queryFn: () => travelDataService.searchPlaces(submittedQuery, domain, selectedGeoIds), retry: false })
   const results = search.data ?? []
   const state = search.isPending ? 'loading' : search.isError ? (search.error instanceof UnsupportedDomainFilterError ? 'insufficient' : 'error') : results.length ? 'ready' : 'empty'
 
   return <div>
     <PageIntro title="Khám phá" subtitle="Tìm kiếm địa điểm TripAdvisor theo tên" page="03" />
-    <form onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query.trim()) }} className="panel mt-10 flex h-[66px] items-center gap-4 px-5">
+    <form onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query.trim()) }} className="panel mt-10 flex min-h-[66px] flex-wrap items-center gap-4 px-5 py-3">
       <Search className="size-5 text-brand" />
       <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm theo tên địa điểm…" />
       <button className="h-11 rounded-lg bg-brand px-6 text-xs font-semibold text-white">Tìm kiếm</button>
     </form>
+    <details className="panel mt-3 p-4">
+      <summary className="cursor-pointer text-xs font-semibold text-brand">Khu vực{selectedGeoIds.length ? ` (${selectedGeoIds.length})` : ''}</summary>
+      <input className="mt-3 w-full rounded-lg border border-line px-3 py-2 text-xs" value={geoQuery} onChange={(event) => setGeoQuery(event.target.value)} placeholder="Tìm khu vực…" />
+      <div className="mt-3 max-h-56 space-y-2 overflow-y-auto text-xs">
+        {(geographies.data?.items ?? []).filter((geo) => geo.geo_name.toLocaleLowerCase('vi').includes(geoQuery.toLocaleLowerCase('vi'))).map((geo) => <label key={geo.geo_id} className="flex cursor-pointer items-center justify-between gap-3"><span><input className="mr-2" type="checkbox" checked={selectedGeoIds.includes(geo.geo_id)} onChange={() => setSelectedGeoIds((current) => current.includes(geo.geo_id) ? current.filter((id) => id !== geo.geo_id) : [...current, geo.geo_id])} />{geo.geo_name} · {geo.geo_kind}</span><span className="text-muted">{geo.place_count} điểm</span></label>)}
+      </div>
+      {selectedGeoIds.length ? <button type="button" onClick={() => setSelectedGeoIds([])} className="mt-3 text-xs text-muted">Xóa bộ lọc</button> : null}
+    </details>
     <div className="scrollbar-none mt-5 flex gap-2 overflow-x-auto">
       {filters.map(([id, label]) => <button key={id} onClick={() => setDomain(id)} className={`chip shrink-0 ${domain === id ? 'chip-active' : ''}`}>{label}</button>)}
     </div>

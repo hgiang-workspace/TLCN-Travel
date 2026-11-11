@@ -41,6 +41,20 @@ class ProvinceRules:
 
 
 @dataclass(frozen=True)
+class TravelGeography:
+    geo_id: str
+    geo_name: str
+    geo_kind: str
+
+
+@dataclass(frozen=True)
+class TravelGeographyTaxonomy:
+    version: str
+    fingerprint: str
+    geographies: tuple[TravelGeography, ...]
+
+
+@dataclass(frozen=True)
 class PlaceCorrection:
     correction_id: str
     canonical_province: str
@@ -87,6 +101,54 @@ def load_province_rules(path: str | Path = PROVINCE_RULE_PATH) -> ProvinceRules:
         fingerprint=configuration_fingerprint(value),
         lookup=lookup,
         geo_ids=geo_ids,
+    )
+
+
+def load_travel_geography_taxonomy(
+    path: str | Path = PROVINCE_RULE_PATH,
+) -> TravelGeographyTaxonomy:
+    """Load the product taxonomy without changing legacy Silver geo IDs."""
+    value = load_yaml(path)
+    rules = load_province_rules(path)
+    version = value.get("travel_taxonomy_version")
+    rows = value.get("geographies")
+    allowed_kinds = {
+        "province_like",
+        "city_destination",
+        "island_destination",
+        "market_area",
+    }
+    if not isinstance(version, str) or not version:
+        raise ValueError("travel geography taxonomy requires a version")
+    if not isinstance(rows, list) or len(rows) != len(rules.geo_ids):
+        raise ValueError("travel geography taxonomy must cover canonical names")
+    geographies: list[TravelGeography] = []
+    seen_ids: set[str] = set()
+    seen_names: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("travel geography entries must be mappings")
+        geo_id = row.get("geo_id")
+        geo_name = row.get("geo_name")
+        geo_kind = row.get("geo_kind")
+        if not all(
+            isinstance(item, str) and item.strip() for item in (geo_id, geo_name)
+        ):
+            raise ValueError("travel geography ID and name must be non-empty strings")
+        if geo_kind not in allowed_kinds:
+            raise ValueError("travel geography kind is not approved")
+        if geo_id in seen_ids or geo_name in seen_names:
+            raise ValueError("travel geography IDs and names must be unique")
+        seen_ids.add(geo_id)
+        seen_names.add(geo_name)
+        geographies.append(TravelGeography(geo_id, geo_name, geo_kind))
+    canonical_names = set(rules.geo_ids)
+    if seen_names != canonical_names:
+        raise ValueError("travel geographies must match canonical names exactly")
+    return TravelGeographyTaxonomy(
+        version=version,
+        fingerprint=configuration_fingerprint(value),
+        geographies=tuple(sorted(geographies, key=lambda item: item.geo_id)),
     )
 
 
@@ -183,7 +245,10 @@ __all__ = [
     "PlaceCorrection",
     "PROVINCE_RULES",
     "ProvinceRules",
+    "TravelGeography",
+    "TravelGeographyTaxonomy",
     "load_province_rules",
+    "load_travel_geography_taxonomy",
     "normalize_province",
     "normalize_place_province",
 ]

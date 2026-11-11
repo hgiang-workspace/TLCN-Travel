@@ -33,6 +33,10 @@ def _manifest(client: Any, uri: str) -> dict[str, Any]:
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     spark = build_spark()
     try:
         ledger_rows = _rows(

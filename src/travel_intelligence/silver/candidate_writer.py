@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+import os
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Any, Mapping, Protocol, Sequence
 
+from travel_intelligence.common.atomic_json import write_json
 from travel_intelligence.sentiment.reuse_config import sha256_fingerprint
 from travel_intelligence.silver.tripadvisor_v2 import (
     KEYS,
@@ -168,7 +170,6 @@ REQUIRED = {
     "review_sentiment": (
         "review_sk",
         "enrichment_generation_id",
-        "legacy_review_sentiment_id",
         "sentiment_label",
         "input_text_hash",
         "model_id",
@@ -182,7 +183,6 @@ REQUIRED = {
         "review_sk",
         "enrichment_generation_id",
         "aspect_code",
-        "legacy_aspect_sentiment_id",
         "sentiment_label",
         "confidence",
         "mention_count",
@@ -199,6 +199,14 @@ REQUIRED = {
         "reason_code",
         "severity",
         "silver_build_id",
+    ),
+}
+
+PREDICTION_ID_COLUMNS = {
+    "review_sentiment": ("review_sentiment_id", "legacy_review_sentiment_id"),
+    "review_aspect_sentiment": (
+        "aspect_sentiment_id",
+        "legacy_aspect_sentiment_id",
     ),
 }
 
@@ -253,6 +261,11 @@ def validate_integrity(
             for field in REQUIRED[table]
             for value in (row.get(field),)
         )
+        if table in PREDICTION_ID_COLUMNS:
+            generic, legacy = PREDICTION_ID_COLUMNS[table]
+            nulls += sum(
+                bool(row.get(generic)) == bool(row.get(legacy)) for row in values
+            )
         temporal = 0
         for row in values:
             for field in ("ingested_at_utc", "effective_from_utc", "decided_at_utc"):
@@ -427,6 +440,8 @@ def mark_ready(build: CandidateBuild) -> tuple[CandidateBuild, ReadyCandidateMan
     ready_manifest = ReadyCandidateManifest(
         **payload, manifest_hash=sha256_fingerprint(payload)
     )
+    if path := os.getenv("SILVER_READY_MANIFEST"):
+        write_json(path, asdict(ready_manifest))
     return replace(build, state=CandidateState.READY), ready_manifest
 
 
@@ -450,10 +465,17 @@ def normalize_rows_for_spark(
     if table not in SILVER_TABLES:
         raise CandidateWriteError("table is not in the Silver v2 allowlist")
     output = []
+    prediction_columns = PREDICTION_ID_COLUMNS.get(table)
     for row in rows:
         normalized: dict[str, Any] = {}
         for field in schema.fields:
             value = row.get(field.name)
+            if value is None and prediction_columns:
+                generic, legacy = prediction_columns
+                if field.name == generic:
+                    value = row.get(legacy)
+                elif field.name == legacy:
+                    value = row.get(generic)
             if value is None:
                 if not field.nullable:
                     raise CandidateWriteError(
@@ -579,9 +601,10 @@ class SparkIcebergCandidateAdapter:
                 f"SELECT summary FROM {qualified}.snapshots "
                 f"WHERE snapshot_id = {int(snapshot_id)}"
             ).collect()
-            if len(snapshots) != 1 or snapshots[0].summary.get(
-                "silver.build-id"
-            ) != build_id:
+            if (
+                len(snapshots) != 1
+                or snapshots[0].summary.get("silver.build-id") != build_id
+            ):
                 return False
         candidate = frame.filter(frame.silver_build_id == build_id)
         if candidate.count() != row_count:

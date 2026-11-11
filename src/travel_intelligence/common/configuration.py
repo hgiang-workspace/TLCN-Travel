@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,13 @@ import yaml
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 CONFIG_ROOT = REPOSITORY_ROOT / "configs"
 REQUIRED_ASPECTS = (
-    "food", "service", "ambiance", "cleanliness", "price", "location", "speed",
+    "food",
+    "service",
+    "ambiance",
+    "cleanliness",
+    "price",
+    "location",
+    "speed",
 )
 
 
@@ -68,13 +75,21 @@ def validate_pipeline_config(value: dict[str, Any], path: Path | None = None) ->
     for key in ("lowercase", "use_underthesea", "use_clause_split", "min_clause_len"):
         _required(text, key, Path(name))
     for key in (
-        "strategy", "window_before", "window_after", "include_keyword",
-        "dedupe_by_hash", "max_aspects_per_sentence",
+        "strategy",
+        "window_before",
+        "window_after",
+        "include_keyword",
+        "dedupe_by_hash",
+        "max_aspects_per_sentence",
     ):
         _required(segmentation, key, Path(name))
     for key in (
-        "min_score", "max_score", "min_sentence_len", "max_sentence_len",
-        "required_labels", "label_distribution_min_pct",
+        "min_score",
+        "max_score",
+        "min_sentence_len",
+        "max_sentence_len",
+        "required_labels",
+        "label_distribution_min_pct",
     ):
         _required(quality, key, Path(name))
     for key in ("model", "aspect_keywords"):
@@ -157,7 +172,8 @@ def validate_qdrant_config(value: dict[str, Any], path: Path | None = None) -> N
     collections = value["collections"]
     indexes = value["payload_indexes"]
     if not isinstance(collections, dict) or set(collections) != {
-        "reviews", "review_aspects"
+        "reviews",
+        "review_aspects",
     }:
         raise ConfigurationError(f"{name}: exactly two Qdrant collections are required")
     if not all(isinstance(item, str) and item for item in collections.values()):
@@ -220,6 +236,10 @@ def default_config_paths() -> dict[str, Path]:
         "pipeline": CONFIG_ROOT / "enrichment/sentiment/pipeline.yaml",
         "aspect_keywords": CONFIG_ROOT / "enrichment/sentiment/aspect_keywords.yaml",
         "visobert": CONFIG_ROOT / "models/visobert.yaml",
-        "embedding": CONFIG_ROOT / "models/embedding.yaml",
-        "qdrant": CONFIG_ROOT / "serving/qdrant.yaml",
+        "embedding": Path(
+            os.getenv("EMBEDDING_CONFIG", str(CONFIG_ROOT / "models/embedding.yaml"))
+        ),
+        "qdrant": Path(
+            os.getenv("QDRANT_CONFIG", str(CONFIG_ROOT / "serving/qdrant.yaml"))
+        ),
     }

@@ -7,14 +7,9 @@ CREATE TABLE travel.gold_v2.dim_place (
   place_name STRING,
   place_type_raw STRING,
   address_raw STRING,
-  province_raw STRING,
-  district_raw STRING,
   latitude DOUBLE,
   longitude DOUBLE,
-  resolved_geo_id STRING,
-  geo_mapping_status STRING NOT NULL,
-  silver_source_place_snapshot_id BIGINT NOT NULL,
-  gold_build_id STRING NOT NULL
+  geo_id STRING
 ) USING iceberg; -- logical PK: place_id
 
 CREATE TABLE travel.gold_v2.fact_place_overview (

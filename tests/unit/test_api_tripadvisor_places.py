@@ -16,6 +16,7 @@ from travel_intelligence.api.routes.places import (
     compare_places,
     get_place,
     get_place_aspects,
+    list_geographies,
     list_places,
 )
 
@@ -29,7 +30,6 @@ def settings() -> ApiSettings:
         trino_schema="gold_v2",
         trino_http_scheme="http",
         trino_request_timeout_seconds=10,
-        gold_release_id=None,
         cors_origins=("http://localhost:5173",),
     )
 
@@ -39,9 +39,9 @@ PLACE = {
     "place_name": "Alpha Place",
     "place_type_raw": "hotel",
     "address_raw": None,
-    "province_raw": "Hanoi",
-    "district_raw": None,
-    "resolved_geo_id": None,
+    "geo_id": "vn-travel-geo:ha-noi",
+    "geo_name": "Hà Nội",
+    "geo_kind": "city_destination",
     "source_rating": 4.5,
     "source_rating_scale": None,
     "source_review_count": 12,
@@ -88,6 +88,15 @@ class FakeDatabase:
                     "average_source_rating": 4.5,
                 }
             ]
+        if "FROM travel.gold_v2.dim_geography" in sql:
+            return [
+                {
+                    "geo_id": "vn-travel-geo:ha-noi",
+                    "geo_name": "Hà Nội",
+                    "geo_kind": "city_destination",
+                    "place_count": 1,
+                }
+            ]
         if "GROUP BY a.aspect_code" in sql or "fact_place_aspect FOR VERSION" in sql:
             return [dict(ASPECT)]
         if "count(*) AS total" in sql:
@@ -124,7 +133,7 @@ def test_list_filters_pagination_sorting_and_parameter_safety():
     result = list_places(
         request(database),
         q="x' OR 1=1 --",
-        province="Hanoi",
+        geo_id=["vn-travel-geo:ha-noi", "x' OR 1=1"],
         limit=1,
         offset=0,
         sort_by="source_rating",
@@ -134,9 +143,10 @@ def test_list_filters_pagination_sorting_and_parameter_safety():
     sql, parameters = database.calls[-1]
     assert "ORDER BY o.source_rating ASC" in sql
     assert "x' OR" not in sql and "%x' OR 1=1 --%" in parameters
-    assert _filters(
-        q=None, place_type=None, province=None, district=None, resolved_geo_id=None
-    ) == ("TRUE", [])
+    assert "d.geo_id IN (?, ?)" in sql
+    assert "x' OR" not in sql and "%x' OR 1=1 --%" in parameters
+    assert _filters(q=None, place_type=None, geo_ids=[]) == ("TRUE", [])
+    assert list_geographies(request()).items[0].place_count == 1
 
 
 def test_detail_aspects_analytics_and_compare_order():

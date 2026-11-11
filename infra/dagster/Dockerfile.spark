@@ -1,0 +1,27 @@
+# Reuse the verified engine/JAR/Python distribution; no unrelated Spark download.
+ARG SPARK_BASE_IMAGE=travel-lakehouse-g01-spark:latest
+FROM ${SPARK_BASE_IMAGE}
+USER root
+ENV DAGSTER_HOME=/opt/dagster/home \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /opt/dagster/app
+COPY infra/dagster/requirements.txt /tmp/dagster-requirements.txt
+RUN /usr/local/bin/python3.11 -m venv /opt/dagster/venv \
+    && /opt/dagster/venv/bin/pip install --no-cache-dir --require-hashes -r /tmp/dagster-requirements.txt \
+    && /opt/dagster/venv/bin/pip check \
+    && mkdir -p /opt/dagster/home/compute_logs \
+    && chown -R 185:185 /opt/dagster/home
+ENV PATH=/opt/dagster/venv/bin:/opt/spark/bin:${PATH} \
+    PYTHONPATH=/workspace/src:/opt/dagster/app:/opt/dagster/app/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip \
+    PYSPARK_PYTHON=/usr/local/bin/python3.11 \
+    PYSPARK_DRIVER_PYTHON=/opt/dagster/venv/bin/python
+COPY src/travel_intelligence ./src/travel_intelligence
+COPY orchestration ./orchestration
+COPY scripts ./scripts
+COPY configs ./configs
+COPY infra/dagster/dagster.yaml infra/dagster/workspace.yaml /opt/dagster/home/
+COPY infra/dagster/init_metadata.py infra/dagster/init_home.py ./
+RUN /opt/dagster/venv/bin/python -c "import sys,pyspark; assert sys.version_info[:2] == (3,11); assert pyspark.__version__ == '3.5.9'"
+USER 185:185
+ENTRYPOINT []

@@ -104,89 +104,25 @@ def _validate_table(table: str) -> None:
 
 
 class TrinoSnapshotReader:
-    """Page through three allowlisted Silver tables at explicit snapshots."""
+    """Retired Silver v1 database adapter."""
 
-    def __init__(self, database: ReadOnlyQuery, *, page_size: int = 2_000) -> None:
-        if page_size < 1:
-            raise ValueError("page_size must be positive")
-        self.database = database
-        self.page_size = page_size
-
-    def verify(self, pin: IcebergSnapshotPin) -> SnapshotVerification:
-        _validate_table(pin.table)
-        rows = self.database.fetch_all(
-            f'SELECT snapshot_id FROM travel.silver."{pin.table}$snapshots" '
-            "WHERE snapshot_id = ?",
-            (pin.snapshot_id,),
-        )
-        if len(rows) != 1 or int(rows[0]["snapshot_id"]) != pin.snapshot_id:
-            raise SnapshotConsistencyError(
-                f"requested snapshot is unavailable: {pin.table}@{pin.snapshot_id}"
-            )
-        # A metadata row alone is insufficient: force a pinned table scan.
-        probe = self.database.fetch_all(
-            f"SELECT count(*) AS row_count FROM travel.silver.{pin.table} "
-            "FOR VERSION AS OF ?",
-            (pin.snapshot_id,),
-        )
-        if len(probe) != 1 or int(probe[0]["row_count"]) < 0:
-            raise SnapshotConsistencyError(
-                f"requested snapshot is not queryable: {pin.table}@{pin.snapshot_id}"
-            )
-        return SnapshotVerification(pin.table, str(pin.snapshot_id), True)
-
-    def _pages(
-        self, pin: IcebergSnapshotPin, key: str, columns: str
-    ) -> Iterator[dict[str, Any]]:
-        self.verify(pin)
-        last_key = ""
-        while True:
-            rows = self.database.fetch_all(
-                f"SELECT {columns} FROM travel.silver.{pin.table} "
-                "FOR VERSION AS OF ? "
-                f"WHERE {key} > ? ORDER BY {key} LIMIT ?",
-                (pin.snapshot_id, last_key, self.page_size),
-            )
-            if not rows:
-                return
-            for row in rows:
-                current = str(row.get(key) or "")
-                if not current or current <= last_key:
-                    raise SnapshotConsistencyError(
-                        f"non-monotonic pagination key in {pin.table}"
-                    )
-                last_key = current
-                yield row
-            if len(rows) < self.page_size:
-                return
-
-    def sentiments(self, pin: IcebergSnapshotPin) -> Iterator[LegacySentiment]:
-        if pin.table != "review_sentiment":
-            raise ValueError("review_sentiment snapshot pin is required")
-        columns = ", ".join(LegacySentiment.__dataclass_fields__)
-        for row in self._pages(pin, "review_sentiment_id", columns):
-            yield LegacySentiment(**{name: row.get(name) for name in row})
-
-    def aspects(self, pin: IcebergSnapshotPin) -> Iterator[LegacyAspectSegment]:
-        if pin.table != "review_aspect_sentiment":
-            raise ValueError("review_aspect_sentiment snapshot pin is required")
-        columns = ", ".join(LegacyAspectSegment.__dataclass_fields__)
-        for row in self._pages(pin, "aspect_sentiment_id", columns):
-            yield LegacyAspectSegment(**{name: row.get(name) for name in row})
-
-    def runs(self, pin: IcebergSnapshotPin) -> Iterator[EnrichmentRun]:
-        if pin.table != "review_enrichment_run":
-            raise ValueError("review_enrichment_run snapshot pin is required")
-        columns = ", ".join(EnrichmentRun.__dataclass_fields__)
-        for row in self._pages(pin, "processing_run_id", columns):
-            yield EnrichmentRun(**{name: row.get(name) for name in row})
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("RETIRED: Silver v1 prediction reads are disabled")
 
 
 class BronzeSnapshotReader:
     """Read explicitly hash-pinned immutable Bronze manifests and Parquet."""
 
-    def __init__(self, store: ObjectStore) -> None:
+    def __init__(
+        self,
+        store: ObjectStore,
+        *,
+        allowed_sources: Iterable[str] = ("tripadvisor",),
+    ) -> None:
         self.store = store
+        self.allowed_sources = frozenset(allowed_sources)
+        if not self.allowed_sources:
+            raise ValueError("at least one allowed Bronze source is required")
 
     def _load(self, pin: BronzeObjectPin) -> tuple[dict[str, Any], bytes]:
         manifest_bytes = self.store.get(pin.manifest_key)
@@ -204,7 +140,7 @@ class BronzeSnapshotReader:
             manifest.get("status") != "success"
             or manifest.get("contract_version") != "bronze-contract-v2"
             or manifest.get("schema_version") != "bronze-v2"
-            or manifest.get("source_id") != "tripadvisor"
+            or manifest.get("source_id") not in self.allowed_sources
             or manifest.get("parquet_key") != pin.parquet_key
         ):
             raise SnapshotConsistencyError("Bronze manifest is ineligible")
@@ -285,9 +221,30 @@ class BronzeSnapshotReader:
             manifest, parquet_bytes = self._load(pin)
             parquet = pq.ParquetFile(BytesIO(parquet_bytes))
             observed_rows = 0
+            observed_indices: set[int] = set()
+            observed_hashes: list[str] = []
             for batch in parquet.iter_batches(batch_size=512):
                 for row in batch.to_pylist():
                     observed_rows += 1
+                    if (
+                        row.get("source_id") != manifest["source_id"]
+                        or row.get("batch_id") != manifest["batch_id"]
+                    ):
+                        raise SnapshotConsistencyError(
+                            "Bronze row source/batch identity mismatch"
+                        )
+                    index = row.get("source_row_index")
+                    if (
+                        isinstance(index, bool)
+                        or not isinstance(index, int)
+                        or index < 0
+                        or index in observed_indices
+                    ):
+                        raise SnapshotConsistencyError(
+                            "Bronze source_row_index is invalid or duplicated"
+                        )
+                    observed_indices.add(index)
+                    observed_hashes.append(str(row.get("payload_hash") or ""))
                     yield {
                         **row,
                         "bronze_object_uri": f"s3://{pin.parquet_key}",
@@ -296,6 +253,8 @@ class BronzeSnapshotReader:
                     }
             if observed_rows != int(manifest["row_count"]):
                 raise SnapshotConsistencyError("Bronze row count mismatch")
+            if observed_hashes != list(manifest.get("payload_hashes") or ()):
+                raise SnapshotConsistencyError("Bronze payload hash list mismatch")
 
 
 def reconcile_reuse(

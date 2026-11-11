@@ -29,9 +29,7 @@ def _candidate_rows(
     spark: Any,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     ledger_rows = _rows(
-        spark.table("travel.gold.gold_build_run").where(
-            f"release_id = '{RELEASE_ID}'"
-        )
+        spark.table("travel.gold.gold_build_run").where(f"release_id = '{RELEASE_ID}'")
     )
     if len(ledger_rows) != 1 or ledger_rows[0]["status"] != "partial":
         raise RuntimeError("candidate ledger is not one partial release")
@@ -71,6 +69,10 @@ def _post_write_checks(spark: Any) -> dict[str, int]:
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="write after preflight")
     parser.add_argument("--project-root", type=Path, default=Path("."))

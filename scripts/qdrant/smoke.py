@@ -41,12 +41,8 @@ def main() -> int:
         qdrant, embedding, fingerprint = load_provisioning_configs()
         client = build_http_client(qdrant)
         client.health()
-        first = provision(
-            client, qdrant_config=qdrant, embedding_config=embedding
-        )
-        second = provision(
-            client, qdrant_config=qdrant, embedding_config=embedding
-        )
+        first = provision(client, qdrant_config=qdrant, embedding_config=embedding)
+        second = provision(client, qdrant_config=qdrant, embedding_config=embedding)
         if any(summary.created for summary in second):
             raise QdrantProvisioningError(
                 "Provisioning replay created a production collection"

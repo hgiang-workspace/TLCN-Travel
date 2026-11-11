@@ -148,7 +148,10 @@ def main() -> None:
             if (
                 len(rows) != result.row_counts[table]
                 or actual_hash != result.payload_hashes[table]
-                or any(row["gold_build_id"] != build_id for row in rows)
+                or (
+                    table != "dim_place"
+                    and any(row["gold_build_id"] != build_id for row in rows)
+                )
             ):
                 raise RuntimeError(f"Spark snapshot verification failed for {table}")
             spark_verified[table] = {
@@ -159,10 +162,18 @@ def main() -> None:
         database = TrinoDatabase(ApiSettings.from_env())
         trino_verified = {}
         for table in TABLES:
+            ownership = (
+                "count(*)" if table == "dim_place" else "count_if(gold_build_id = ?)"
+            )
+            parameters = (
+                (committed[table],)
+                if table == "dim_place"
+                else (build_id, committed[table])
+            )
             rows = database.fetch_all(
-                f"SELECT count(*) row_count, count_if(gold_build_id = ?) owned_rows "
+                f"SELECT count(*) row_count, {ownership} owned_rows "
                 f"FROM travel.gold_v2.{table} FOR VERSION AS OF ?",
-                (build_id, committed[table]),
+                parameters,
             )
             if (
                 len(rows) != 1

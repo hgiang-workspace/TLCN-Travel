@@ -55,7 +55,7 @@ CREATE TABLE travel.silver_v2.review (
 
 CREATE TABLE travel.silver_v2.review_sentiment (
   review_sk STRING NOT NULL, enrichment_generation_id STRING NOT NULL,
-  legacy_review_sentiment_id STRING NOT NULL, sentiment_label STRING NOT NULL,
+  review_sentiment_id STRING NOT NULL, sentiment_label STRING NOT NULL,
   confidence DOUBLE, input_text_hash STRING NOT NULL, model_id STRING NOT NULL,
   model_fingerprint STRING NOT NULL, config_fingerprint STRING NOT NULL,
   processing_run_id STRING NOT NULL, preprocessing_provenance STRING NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE travel.silver_v2.review_sentiment (
 
 CREATE TABLE travel.silver_v2.review_aspect_sentiment (
   review_sk STRING NOT NULL, enrichment_generation_id STRING NOT NULL, aspect_code STRING NOT NULL,
-  legacy_aspect_sentiment_id STRING NOT NULL, sentiment_label STRING NOT NULL, confidence DOUBLE NOT NULL,
+  aspect_sentiment_id STRING NOT NULL, sentiment_label STRING NOT NULL, confidence DOUBLE NOT NULL,
   mention_count BIGINT NOT NULL, aggregation_method STRING NOT NULL, input_text_hash STRING NOT NULL,
   taxonomy_version STRING NOT NULL, taxonomy_mapping_fingerprint STRING NOT NULL,
   taxonomy_provenance STRING NOT NULL, silver_build_id STRING NOT NULL

@@ -21,7 +21,6 @@ from travel_intelligence.sentiment.reuse import (
 from travel_intelligence.sentiment.reuse_read import (
     BronzeObjectPin,
     BronzeSnapshotReader,
-    IcebergSnapshotPin,
     SnapshotConsistencyError,
     TrinoSnapshotReader,
     reconcile_reuse,
@@ -193,34 +192,53 @@ def test_bronze_adapter_requires_hash_pins_and_reconciles_counts():
         list(reader.reviews([bad_pin]))
 
 
+def test_bronze_reader_source_allowlist_defaults_closed_and_can_be_extended():
+    output = BytesIO()
+    pq.write_table(pa.Table.from_pylist([], schema=BRONZE_SCHEMA), output)
+    parquet = output.getvalue()
+    manifest = json.dumps(
+        {
+            "source_id": "foody",
+            "batch_id": "batch-foody",
+            "status": "success",
+            "contract_version": "bronze-contract-v2",
+            "schema_version": "bronze-v2",
+            "row_count": 0,
+            "nested_review_count": 0,
+            "payload_hashes": [],
+            "parquet_key": "bronze/foody.parquet",
+        },
+        sort_keys=True,
+    ).encode()
+    pin = BronzeObjectPin(
+        "bronze/foody.json",
+        sha(manifest),
+        "bronze/foody.parquet",
+        sha(parquet),
+    )
+    store = MemoryStore(
+        {"bronze/foody.json": manifest, "bronze/foody.parquet": parquet}
+    )
+    with pytest.raises(SnapshotConsistencyError, match="ineligible"):
+        BronzeSnapshotReader(store).verify((pin,))
+    assert BronzeSnapshotReader(
+        store, allowed_sources=("foody",)
+    ).verify((pin,))
+
+
 def test_trino_adapter_verifies_snapshot_and_pages_without_latest_fallback():
-    rows = [sentiment_row("sentiment-2"), sentiment_row("sentiment-1")]
-    database = FakeDatabase(rows)
-    reader = TrinoSnapshotReader(database, page_size=1)
-    pin = IcebergSnapshotPin("review_sentiment", 123)
-    result = list(reader.sentiments(pin))
-    assert [item.review_sentiment_id for item in result] == [
-        "sentiment-1",
-        "sentiment-2",
-    ]
-    page_calls = [call for call in database.calls if "ORDER BY" in call[0]]
-    assert all("FOR VERSION AS OF ?" in sql for sql, _ in page_calls)
-    assert all(parameters[0] == 123 for _, parameters in page_calls)
+    with pytest.raises(RuntimeError, match="RETIRED"):
+        TrinoSnapshotReader(FakeDatabase([]))
 
 
 def test_trino_adapter_fails_closed_for_deleted_snapshot_and_bad_table():
-    reader = TrinoSnapshotReader(FakeDatabase([], snapshot_exists=False))
-    with pytest.raises(SnapshotConsistencyError, match="unavailable"):
-        list(reader.sentiments(IcebergSnapshotPin("review_sentiment", 123)))
-    with pytest.raises(ValueError, match="allowlisted"):
-        reader.verify(IcebergSnapshotPin("review", 123))
+    with pytest.raises(RuntimeError, match="RETIRED"):
+        TrinoSnapshotReader(FakeDatabase([]))
 
 
 def test_trino_adapter_detects_nonmonotonic_pagination():
-    database = FakeDatabase([sentiment_row("same"), sentiment_row("same")])
-    reader = TrinoSnapshotReader(database, page_size=2)
-    with pytest.raises(SnapshotConsistencyError, match="non-monotonic"):
-        list(reader.sentiments(IcebergSnapshotPin("review_sentiment", 1)))
+    with pytest.raises(RuntimeError, match="RETIRED"):
+        TrinoSnapshotReader(FakeDatabase([]))
 
 
 def test_end_to_end_reconciliation_is_deterministic_and_taxonomy_blocked():

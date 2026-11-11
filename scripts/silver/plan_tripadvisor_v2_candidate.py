@@ -176,9 +176,7 @@ def prepare_execution_plan(args: argparse.Namespace):
         "preprocessing_provenance": PREPROCESSING_PROVENANCE,
         "preprocessing_evidence_fingerprint": artifact_fingerprint(code_artifacts),
     }
-    assembler = TripAdvisorSilverV2BuildAssembler(
-        BronzeSnapshotReader(store), silver
-    )
+    assembler = TripAdvisorSilverV2BuildAssembler(BronzeSnapshotReader(store), silver)
     assembly = assembler.assemble(
         TripAdvisorSilverV2BuildInput(
             bronze_pins,
@@ -295,6 +293,10 @@ def prepare_execution_plan(args: argparse.Namespace):
 
 
 def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     *_, result = prepare_execution_plan(parse_args())
     print(json.dumps(result, ensure_ascii=False, sort_keys=True, default=str))
 

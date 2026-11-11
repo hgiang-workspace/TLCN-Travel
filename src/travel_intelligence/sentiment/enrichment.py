@@ -91,6 +91,11 @@ def token_aware_chunks(
         raise EnrichmentError("tokenizer special-token budget exceeds max_length")
     if not token_ids:
         raise EnrichmentError("tokenizer produced no content tokens")
+    # Preserve the exact validated Bronze text when it already fits. Besides
+    # avoiding needless normalization, this prevents SentencePiece decode
+    # from turning valid emoji/unknown-token-only reviews into an empty string.
+    if len(token_ids) <= budget:
+        return (TextChunk(0, value, 0, len(token_ids)),)
     chunks = []
     for ordinal, start in enumerate(range(0, len(token_ids), budget)):
         end = min(start + budget, len(token_ids))

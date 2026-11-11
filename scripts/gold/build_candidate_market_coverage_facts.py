@@ -17,8 +17,12 @@ from travel_intelligence.gold.domain_mapping import load_domain_mapping_contract
 from travel_intelligence.gold.market_facts import derive_market_and_coverage_facts
 from travel_intelligence.gold.spark_store import SparkGoldStore
 
-RELEASE_ID = "gold-release-9bfd00eeae2748684dbc34e34aab27620f6babed6c8ad8ecfbf8f8fb558c6854"
-MAPPING_FINGERPRINT = "sha256:c9433a33b2b188d18bd7db0a4242c9b47b5d59ac7ebf0c023370a7efd55331aa"
+RELEASE_ID = (
+    "gold-release-9bfd00eeae2748684dbc34e34aab27620f6babed6c8ad8ecfbf8f8fb558c6854"
+)
+MAPPING_FINGERPRINT = (
+    "sha256:c9433a33b2b188d18bd7db0a4242c9b47b5d59ac7ebf0c023370a7efd55331aa"
+)
 SCHEMA_ADDITIONS = {
     "fact_market_summary": "source_sk STRING, source_id STRING",
     "fact_data_coverage": "mapped_entity_count BIGINT, excluded_entity_count BIGINT, unreviewed_or_unmapped_entity_count BIGINT, mapped_entity_ratio DECIMAL(9,4), entity_count_with_sentiment_evidence BIGINT, entity_count_with_aspect_evidence BIGINT",
@@ -26,7 +30,9 @@ SCHEMA_ADDITIONS = {
 
 
 def _rows_for_release(spark: Any, table: str) -> list[dict[str, Any]]:
-    return _rows(spark.table(f"travel.gold.{table}").where(f"release_id = '{RELEASE_ID}'"))
+    return _rows(
+        spark.table(f"travel.gold.{table}").where(f"release_id = '{RELEASE_ID}'")
+    )
 
 
 def _derive(spark: Any, root: Path):
@@ -44,21 +50,27 @@ def _derive(spark: Any, root: Path):
     geographies = _rows_for_release(spark, "dim_geography")
     domains = _rows_for_release(spark, "dim_domain")
     context = {
-        "release_id": RELEASE_ID, "gold_run_id": ledger["gold_run_id"],
+        "release_id": RELEASE_ID,
+        "gold_run_id": ledger["gold_run_id"],
         "contract_version": ledger["contract_version"],
         "config_fingerprint": ledger["config_fingerprint"],
-        "source_release_id": ledger["source_release_id"], "built_at": ledger["started_at"],
-        "source_id": "tripadvisor", "source_sk": source_rows[0]["source_sk"],
+        "source_release_id": ledger["source_release_id"],
+        "built_at": ledger["started_at"],
+        "source_id": "tripadvisor",
+        "source_sk": source_rows[0]["source_sk"],
         "reporting_period": ledger["source_release_id"],
         "processed_at": ledger["finished_at"] or ledger["started_at"],
         "domain_sks": {row["domain_id"]: row["domain_sk"] for row in domains},
         "geography_sks": {row["geo_id"]: row["geography_sk"] for row in geographies},
     }
     facts = derive_market_and_coverage_facts(
-        entities, _rows_for_release(spark, "bridge_entity_source"),
+        entities,
+        _rows_for_release(spark, "bridge_entity_source"),
         _rows_for_release(spark, "bridge_entity_geography"),
         _rows_for_release(spark, "fact_entity_sentiment_summary"),
-        _rows_for_release(spark, "fact_entity_aspect_summary"), contract, context=context,
+        _rows_for_release(spark, "fact_entity_aspect_summary"),
+        contract,
+        context=context,
     )
     coverage = facts["fact_data_coverage"]
     market = facts["fact_market_summary"]
@@ -83,9 +95,13 @@ def _derive(spark: Any, root: Path):
 def _ensure_schema(spark: Any) -> None:
     for table, additions in SCHEMA_ADDITIONS.items():
         existing = {field.name for field in spark.table(f"travel.gold.{table}").schema}
-        needed = [item for item in additions.split(", ") if item.split()[0] not in existing]
+        needed = [
+            item for item in additions.split(", ") if item.split()[0] not in existing
+        ]
         if needed:
-            spark.sql(f"ALTER TABLE travel.gold.{table} ADD COLUMNS ({', '.join(needed)})")
+            spark.sql(
+                f"ALTER TABLE travel.gold.{table} ADD COLUMNS ({', '.join(needed)})"
+            )
 
 
 def _same_rows(existing, expected, key: str) -> bool:
@@ -114,6 +130,10 @@ def _canonical_value(value: Any) -> str:
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--project-root", type=Path, default=Path("."))
@@ -124,16 +144,23 @@ def main() -> int:
         report = {
             "coverage_rows": len(facts["fact_data_coverage"]),
             "market_rows": len(facts["fact_market_summary"]),
-            "coverage_entities": sum(row["observed_entity_count"] for row in facts["fact_data_coverage"]),
+            "coverage_entities": sum(
+                row["observed_entity_count"] for row in facts["fact_data_coverage"]
+            ),
         }
         if not args.apply:
-            print(json.dumps({"mode": "dry_run", **report}, sort_keys=True, default=str))
+            print(
+                json.dumps({"mode": "dry_run", **report}, sort_keys=True, default=str)
+            )
             return 0
         _ensure_schema(spark)
         store = SparkGoldStore(spark)
         snapshots = dict(ledger["output_snapshot_refs"] or {})
         changed = {}
-        for table, key in (("fact_data_coverage", "data_coverage_fact_sk"), ("fact_market_summary", "market_summary_fact_sk")):
+        for table, key in (
+            ("fact_data_coverage", "data_coverage_fact_sk"),
+            ("fact_market_summary", "market_summary_fact_sk"),
+        ):
             expected = facts[table]
             existing = _rows_for_release(spark, table)
             if not _same_rows(existing, expected, key):
@@ -141,8 +168,16 @@ def main() -> int:
                 snapshots[table] = store.snapshot_id(table)
                 changed[table] = len(expected)
         if changed:
-            store.upsert("gold_build_run", [{**ledger, "output_snapshot_refs": snapshots}])
-        print(json.dumps({"mode": "apply", **report, "changed": changed, "snapshots": snapshots}, sort_keys=True, default=str))
+            store.upsert(
+                "gold_build_run", [{**ledger, "output_snapshot_refs": snapshots}]
+            )
+        print(
+            json.dumps(
+                {"mode": "apply", **report, "changed": changed, "snapshots": snapshots},
+                sort_keys=True,
+                default=str,
+            )
+        )
     finally:
         spark.stop()
     return 0

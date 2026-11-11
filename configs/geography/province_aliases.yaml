@@ -1,4 +1,73 @@
 version: "province-rules-v1.2"
+travel_taxonomy_version: "travel-geography-v1"
+
+# Product-defined travel geography taxonomy. These nodes intentionally model
+# familiar travel areas, not a governmental administrative registry.
+geographies:
+  - {geo_id: "vn-travel-geo:an-giang", geo_name: "An Giang", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:bac-giang", geo_name: "Bắc Giang", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:bac-kan", geo_name: "Bắc Kạn", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:bac-ninh", geo_name: "Bắc Ninh", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:bac-lieu", geo_name: "Bạc Liêu", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ben-tre", geo_name: "Bến Tre", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:binh-duong", geo_name: "Bình Dương", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:binh-dinh", geo_name: "Bình Định", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:binh-phuoc", geo_name: "Bình Phước", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:binh-thuan", geo_name: "Bình Thuận", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ca-mau", geo_name: "Cà Mau", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:can-tho", geo_name: "Cần Thơ", geo_kind: "city_destination"}
+  - {geo_id: "vn-travel-geo:cao-bang", geo_name: "Cao Bằng", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:da-nang", geo_name: "Đà Nẵng", geo_kind: "city_destination"}
+  - {geo_id: "vn-travel-geo:dak-lak", geo_name: "Đắk Lắk", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:dak-nong", geo_name: "Đắk Nông", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:dien-bien", geo_name: "Điện Biên", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:dong-nai", geo_name: "Đồng Nai", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:dong-thap", geo_name: "Đồng Tháp", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:gia-lai", geo_name: "Gia Lai", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ha-giang", geo_name: "Hà Giang", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ha-nam", geo_name: "Hà Nam", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ha-noi", geo_name: "Hà Nội", geo_kind: "city_destination"}
+  - {geo_id: "vn-travel-geo:ha-tinh", geo_name: "Hà Tĩnh", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:hai-duong", geo_name: "Hải Dương", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:hai-phong", geo_name: "Hải Phòng", geo_kind: "city_destination"}
+  - {geo_id: "vn-travel-geo:hau-giang", geo_name: "Hậu Giang", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:hoa-binh", geo_name: "Hòa Bình", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ho-chi-minh", geo_name: "Hồ Chí Minh", geo_kind: "city_destination"}
+  - {geo_id: "vn-travel-geo:hung-yen", geo_name: "Hưng Yên", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:khanh-hoa", geo_name: "Khánh Hòa", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:kien-giang", geo_name: "Kiên Giang", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:kon-tum", geo_name: "Kon Tum", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:lai-chau", geo_name: "Lai Châu", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:lang-son", geo_name: "Lạng Sơn", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:lao-cai", geo_name: "Lào Cai", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:lam-dong", geo_name: "Lâm Đồng", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:long-an", geo_name: "Long An", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:nam-dinh", geo_name: "Nam Định", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:nghe-an", geo_name: "Nghệ An", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ninh-binh", geo_name: "Ninh Bình", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:ninh-thuan", geo_name: "Ninh Thuận", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:phu-quoc", geo_name: "Phú Quốc", geo_kind: "island_destination"}
+  - {geo_id: "vn-travel-geo:phu-tho", geo_name: "Phú Thọ", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:phu-yen", geo_name: "Phú Yên", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:quang-binh", geo_name: "Quảng Bình", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:quang-nam", geo_name: "Quảng Nam", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:quang-ngai", geo_name: "Quảng Ngãi", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:quang-ninh", geo_name: "Quảng Ninh", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:quang-tri", geo_name: "Quảng Trị", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:soc-trang", geo_name: "Sóc Trăng", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:son-la", geo_name: "Sơn La", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:tay-ninh", geo_name: "Tây Ninh", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:thai-binh", geo_name: "Thái Bình", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:thai-nguyen", geo_name: "Thái Nguyên", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:thanh-hoa", geo_name: "Thanh Hóa", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:thua-thien-hue", geo_name: "Thừa Thiên Huế", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:tien-giang", geo_name: "Tiền Giang", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:tra-vinh", geo_name: "Trà Vinh", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:tuyen-quang", geo_name: "Tuyên Quang", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:vinh-long", geo_name: "Vĩnh Long", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:vinh-phuc", geo_name: "Vĩnh Phúc", geo_kind: "province_like"}
+  - {geo_id: "vn-travel-geo:vung-tau", geo_name: "Vũng Tàu", geo_kind: "city_destination"}
+  - {geo_id: "vn-travel-geo:yen-bai", geo_name: "Yên Bái", geo_kind: "province_like"}
 
 # Canonical display names are deliberately explicit.  The normalizer never
 # infers a province from coordinates, address text, or fuzzy similarity.

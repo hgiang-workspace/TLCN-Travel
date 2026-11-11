@@ -224,6 +224,40 @@ class QdrantHttpClient:
             "POST", f"/collections/{collection}/points/search", body
         ).get("result", [])
 
+    def retrieve_points(self, name: str, ids: list[str]) -> list[dict[str, Any]]:
+        return self._request(
+            "POST",
+            f"/collections/{quote(name, safe='')}/points",
+            {"ids": ids, "with_payload": True, "with_vector": True},
+        )["result"]
+
+    def scroll_generation(self, name: str, generation: str, *, batch_size: int = 256):
+        offset = None
+        seen_offsets = set()
+        while True:
+            body = {
+                "filter": {
+                    "must": [
+                        {"key": "index_generation", "match": {"value": generation}}
+                    ]
+                },
+                "limit": batch_size,
+                "with_payload": True,
+                "with_vector": True,
+            }
+            if offset is not None:
+                body["offset"] = offset
+            result = self._request(
+                "POST", f"/collections/{quote(name, safe='')}/points/scroll", body
+            )["result"]
+            yield from result["points"]
+            offset = result.get("next_page_offset")
+            if offset is None:
+                return
+            if str(offset) in seen_offsets:
+                raise QdrantProvisioningError("non-progressing generation scroll")
+            seen_offsets.add(str(offset))
+
 
 def _response_detail(error: HTTPError) -> str:
     try:
@@ -288,9 +322,11 @@ def _validate_vector(
             f"expected size={expected_size}, distance={expected['distance']}. "
             "It will not be deleted or recreated."
         )
-    if "datatype" in expected and actual.get("datatype", "float32").lower() != str(
-        expected["datatype"]
-    ).lower():
+    if (
+        "datatype" in expected
+        and actual.get("datatype", "float32").lower()
+        != str(expected["datatype"]).lower()
+    ):
         raise QdrantProvisioningError(
             f"Collection {collection_name!r} has incompatible vector datatype; "
             "it will not be deleted or recreated."
@@ -362,7 +398,9 @@ def provision(
 def load_provisioning_configs() -> tuple[dict[str, Any], dict[str, Any], str]:
     paths = default_config_paths()
     qdrant, _ = load_validated("qdrant", paths["qdrant"])
-    embedding_path = resolve_config_path(qdrant["vector_config"])
+    embedding_path = resolve_config_path(
+        os.getenv("EMBEDDING_CONFIG", qdrant["vector_config"])
+    )
     embedding, fingerprint = load_validated("embedding", embedding_path)
     return qdrant, embedding, fingerprint
 

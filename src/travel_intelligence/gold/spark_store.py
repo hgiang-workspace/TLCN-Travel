@@ -28,6 +28,7 @@ class SparkGoldStore:
     """MERGE candidate rows deterministically; never activates a Gold release."""
 
     def __init__(self, spark: Any) -> None:
+        raise RuntimeError("RETIRED: use Gold v2 builders")
         self.spark = spark
 
     def create_contract_tables(self) -> None:

@@ -9,10 +9,7 @@ from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from travel_intelligence.api.database import (
-    GoldReadinessError,
-    resolve_gold_candidate,
-)
+from travel_intelligence.api.database import GoldReadinessError, verify_tripadvisor_gold
 
 LOGGER = logging.getLogger(__name__)
 router = APIRouter(tags=["health"])
@@ -46,7 +43,7 @@ def health() -> HealthResponse:
 )
 def ready(request: Request) -> ReadinessResponse | JSONResponse:
     try:
-        resolve_gold_candidate(request.app.state.database, request.app.state.settings)
+        verify_tripadvisor_gold(request.app.state.database, request.app.state.settings)
     except GoldReadinessError:
         LOGGER.exception("Gold readiness check failed")
         body = ReadinessErrorResponse(

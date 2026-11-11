@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import math
+import os
 import time
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Protocol
 
 from travel_intelligence.common.configuration import configuration_fingerprint
@@ -22,6 +23,44 @@ class IndexingError(RuntimeError):
 
 def sha256_text(value: str) -> str:
     return "sha256:" + hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def local_model_fingerprint(path: str | Path) -> str:
+    """Hash actual inference artifacts; declared remote revision is reference only."""
+    root = Path(path)
+    if not root.is_dir():
+        raise IndexingError(f"local MiniLM artifacts are missing: {root}")
+    files = sorted(
+        item
+        for item in root.rglob("*")
+        if item.is_file()
+        and item.name != "README.md"
+        and not any(part.startswith(".") for part in item.relative_to(root).parts)
+    )
+    if not files:
+        raise IndexingError("local MiniLM artifact directory is empty")
+    digest = hashlib.sha256(b"minilm-local-artifacts-v1\0")
+    for item in files:
+        relative = item.relative_to(root).as_posix().encode("utf-8")
+        digest.update(len(relative).to_bytes(8, "big"))
+        digest.update(relative)
+        size = item.stat().st_size
+        digest.update(size.to_bytes(8, "big"))
+        observed = 0
+        with item.open("rb") as source:
+            while block := source.read(1024 * 1024):
+                digest.update(block)
+                observed += len(block)
+        if observed != size:
+            raise IndexingError("model artifact changed while hashing")
+    return "sha256:" + digest.hexdigest()
+
+
+def local_model_path(config: Mapping[str, Any], root: Path) -> Path:
+    """Operational path override; generation identity follows actual content."""
+    return root / os.environ.get(
+        "MINILM_MODEL_PATH", str(config["model"]["local_artifact_path"])
+    )
 
 
 def generation_id(
@@ -76,21 +115,18 @@ class MiniLMEmbedder:
         self.batch_size = int(inference["batch_size"])
         self.max_seq_length = int(inference["max_seq_length"])
         self.config_fingerprint = config_fingerprint
-        self.model_fingerprint = sha256_text(
-            json.dumps(
-                {"id": self.model_id, "revision": self.revision},
-                sort_keys=True,
-                separators=(",", ":"),
-            )
-        )
-        local_path = root / str(model_config["local_artifact_path"])
+        local_path = local_model_path(config, Path(root))
+        self.model_fingerprint = local_model_fingerprint(local_path)
         from sentence_transformers import SentenceTransformer
 
-        source = str(local_path) if local_path.exists() else self.model_id
-        kwargs: dict[str, Any] = {"device": self._device(inference.get("device"))}
-        if source == self.model_id:
-            kwargs["revision"] = self.revision
-        self.model = SentenceTransformer(source, **kwargs)
+        self.model = SentenceTransformer(
+            str(local_path),
+            device=self._device(inference.get("device")),
+            local_files_only=True,
+        )
+        self.model.eval()
+        if local_model_fingerprint(local_path) != self.model_fingerprint:
+            raise IndexingError("model artifacts changed during loading")
         self.model.max_seq_length = self.max_seq_length
         tokenizer = self.model.tokenizer
         if tokenizer is None:
@@ -182,9 +218,59 @@ class MiniLMEmbedder:
             convert_to_numpy=True,
             show_progress_bar=False,
         )
-        return tuple(
+        result = tuple(
             validate_vector(vector.tolist(), self.dimension) for vector in vectors
         )
+        if self.normalize and any(
+            not math.isclose(
+                math.sqrt(sum(v * v for v in vector)), 1.0, rel_tol=1e-4, abs_tol=1e-5
+            )
+            for vector in result
+        ):
+            raise IndexingError("embedding is not L2 normalized")
+        return result
+
+
+def preflight_embeddings(
+    embedder: MiniLMEmbedder, texts: Sequence[str]
+) -> dict[str, Any]:
+    """Small functional check; no corpus indexing and no remote checksum gate."""
+    if embedder.dimension != 384 or not embedder.normalize or not texts:
+        raise IndexingError(
+            "MiniLM preflight requires dimension 384 and L2 normalization"
+        )
+    chunks = tuple(chunk for text in texts for chunk in embedder.chunks(text))
+    first, second = embedder.encode(chunks), embedder.encode(chunks)
+    if len(first) != len(chunks) or len(second) != len(chunks):
+        raise IndexingError("embedding count differs from input chunks")
+    max_delta, max_norm_error = 0.0, 0.0
+    for left, right in zip(first, second, strict=True):
+        for vector in (left, right):
+            values = validate_vector(vector, 384)
+            error = abs(math.sqrt(sum(value * value for value in values)) - 1.0)
+            max_norm_error = max(max_norm_error, error)
+            if error > 1e-4:
+                raise IndexingError("embedding is not L2 normalized")
+        for a, b in zip(left, right, strict=True):
+            max_delta = max(max_delta, abs(a - b))
+            if not math.isclose(a, b, rel_tol=1e-4, abs_tol=1e-5):
+                raise IndexingError(
+                    "repeated embeddings differ beyond float32 tolerance"
+                )
+    return {
+        "status": "PASS",
+        "model_fingerprint": embedder.model_fingerprint,
+        "declared_revision": embedder.revision,
+        "declared_revision_verified": False,
+        "model_provenance": "LOCAL_ARTIFACT_CONTENT",
+        "dimension": 384,
+        "sample_inputs": len(texts),
+        "sample_chunks": len(chunks),
+        "max_repeat_absolute_delta": max_delta,
+        "max_l2_norm_error": max_norm_error,
+        "relative_tolerance": 1e-4,
+        "absolute_tolerance": 1e-5,
+    }
 
 
 def _finite_confidence(value: Any) -> float:
@@ -201,9 +287,7 @@ def _province_payload(row: Mapping[str, Any]) -> dict[str, Any]:
         "province_normalized": row.get("province_normalized"),
         "province_geo_id": row.get("province_geo_id"),
         "province_canonical": row.get("province_canonical"),
-        "province_resolution_status": row.get(
-            "province_resolution_status", "unknown"
-        ),
+        "province_resolution_status": row.get("province_resolution_status", "unknown"),
         "province_match_method": row.get("province_match_method"),
         "province_rule_version": row.get("province_rule_version"),
     }
@@ -263,10 +347,14 @@ def build_review_points(
             "embedding_model_id": embedder.model_id,
             "embedding_model_revision": embedder.revision,
             "embedding_model_fingerprint": embedder.model_fingerprint,
+            "embedding_model_provenance": "LOCAL_ARTIFACT_CONTENT",
+            "embedding_declared_revision_verified": False,
             "embedding_config_fingerprint": embedder.config_fingerprint,
             "index_generation": generation,
         }
         payload.update(_province_payload(row))
+        if row.get("text_basis") == "review":
+            payload["text_basis"] = "review"
         pending.extend((identity, chunk, payload) for chunk in chunks)
         if len(pending) >= embedding_batch_size:
             flush()
@@ -298,6 +386,20 @@ def build_aspect_points(
                 "segment_text": chunk.text,
                 "segment_chunk_text_hash": chunk.text_hash,
             }
+            if payload.get("text_basis") == "review":
+                for field in (
+                    "segment_chunk_index",
+                    "segment_chunk_count",
+                    "segment_text",
+                    "segment_chunk_text_hash",
+                ):
+                    complete_payload.pop(field)
+                complete_payload.update(
+                    chunk_index=chunk.index,
+                    chunk_count=chunk.count,
+                    chunk_text=chunk.text,
+                    chunk_text_hash=chunk.text_hash,
+                )
             points.append(
                 (
                     point_id(generation, "aspect", identity, chunk.index),
@@ -309,21 +411,24 @@ def build_aspect_points(
 
     for row in rows:
         parent = reviews_by_id[str(row["review_sentiment_id"])]
-        chunks = embedder.chunks(str(row["segment_text"]))
+        review_basis = row.get("text_basis") == "review"
+        chunks = embedder.chunks(
+            str(parent["review_text"] if review_basis else row["segment_text"])
+        )
         identity = str(row["aspect_sentiment_id"])
         payload = {
             "aspect_sentiment_id": identity,
             "review_sentiment_id": str(row["review_sentiment_id"]),
             "review_id": str(row["review_id"]),
-            "segment_index": int(row["segment_ordinal"]),
-            "segment_text_hash": str(row["segment_text_hash"]),
+            "segment_index": row.get("segment_ordinal"),
+            "segment_text_hash": row.get("segment_text_hash"),
             "segment_start_char": row.get("segment_start_char"),
             "segment_end_char": row.get("segment_end_char"),
             "sentence_index": row.get("sentence_ordinal"),
             "clause_index": row.get("clause_ordinal"),
             "aspect": str(row["aspect"]),
             "aspect_keyword": row.get("matched_keyword"),
-            "aspect_negated": bool(row["negation_detected"]),
+            "aspect_negated": row.get("negation_detected"),
             "negation_metadata": row.get("negation_metadata"),
             "place_id": parent.get("place_id"),
             "source_id": str(row["source_id"]),
@@ -339,10 +444,26 @@ def build_aspect_points(
             "embedding_model_id": embedder.model_id,
             "embedding_model_revision": embedder.revision,
             "embedding_model_fingerprint": embedder.model_fingerprint,
+            "embedding_model_provenance": "LOCAL_ARTIFACT_CONTENT",
+            "embedding_declared_revision_verified": False,
             "embedding_config_fingerprint": embedder.config_fingerprint,
             "index_generation": generation,
         }
         payload.update(_province_payload(parent))
+        if review_basis:
+            payload["text_basis"] = "review"
+            for field in (
+                "segment_index",
+                "segment_text_hash",
+                "segment_start_char",
+                "segment_end_char",
+                "sentence_index",
+                "clause_index",
+                "aspect_keyword",
+                "aspect_negated",
+                "negation_metadata",
+            ):
+                payload.pop(field, None)
         pending.extend((identity, chunk, payload) for chunk in chunks)
         if len(pending) >= embedding_batch_size:
             flush()
@@ -368,8 +489,7 @@ def upsert_with_retry(
     for start in range(0, len(points), batch_size):
         batch = points[start : start + batch_size]
         body = [
-            {"id": item[0], "vector": item[1], "payload": item[2]}
-            for item in batch
+            {"id": item[0], "vector": item[1], "payload": item[2]} for item in batch
         ]
         for attempt in range(retries + 1):
             try:
@@ -401,6 +521,8 @@ def now_utc() -> datetime:
 __all__ = [
     "IndexingError",
     "MiniLMEmbedder",
+    "local_model_fingerprint",
+    "preflight_embeddings",
     "TextChunk",
     "build_aspect_points",
     "build_review_points",
@@ -450,6 +572,7 @@ class SparkIndexRunLedger:
     """Durable Iceberg publication gate for the two non-atomic Qdrant writes."""
 
     def __init__(self, spark: Any):
+        raise RuntimeError("RETIRED: use explicit Silver v2 snapshot indexing")
         self.spark = spark
         self.table = "travel.silver.review_index_run"
 

@@ -2,29 +2,51 @@
 
 from __future__ import annotations
 
+import logging
+from contextlib import asynccontextmanager
+from typing import Any
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
-from travel_intelligence.api.routes.coverage import router as coverage_router
 from travel_intelligence.api.routes.health import router as health_router
-from travel_intelligence.api.routes.market import router as market_router
 from travel_intelligence.api.routes.places import router as places_router
+from travel_intelligence.api.routes.search import router as search_router
 
 
 def create_app(
     settings: ApiSettings | None = None,
     database: ReadOnlyDatabase | None = None,
+    semantic_service: Any = None,
 ) -> FastAPI:
     resolved_settings = settings or ApiSettings.from_env()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        if semantic_service is None and resolved_settings.semantic_enabled:
+            from travel_intelligence.qdrant.search import SemanticSearchService
+
+            try:
+                app.state.semantic_search = SemanticSearchService.from_environment(
+                    timeout=resolved_settings.qdrant_request_timeout_seconds
+                )
+            except Exception:
+                logging.getLogger(__name__).warning(
+                    "Semantic initialization unavailable"
+                )
+        yield
+
     app = FastAPI(
         title="Travel Intelligence API",
         version="0.1.0",
-        description="Read-only API for the Travel Intelligence Gold layer.",
+        description="Read-only Gold analytics and ACTIVE Silver v2 semantic search.",
+        lifespan=lifespan,
     )
     app.state.settings = resolved_settings
     app.state.database = database or TrinoDatabase(resolved_settings)
+    app.state.semantic_search = semantic_service
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.cors_origins),
@@ -33,9 +55,8 @@ def create_app(
         allow_headers=["Accept", "Content-Type"],
     )
     app.include_router(health_router)
-    app.include_router(market_router)
-    app.include_router(coverage_router)
     app.include_router(places_router)
+    app.include_router(search_router)
     return app
 
 

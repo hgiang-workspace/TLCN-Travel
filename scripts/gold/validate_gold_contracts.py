@@ -71,6 +71,10 @@ def build_spark():
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     _, config_fingerprint = load_gold_configuration(
         os.environ.get("PROJECT_ROOT", "/workspace")
     )

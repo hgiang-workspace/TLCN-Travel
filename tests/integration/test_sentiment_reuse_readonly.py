@@ -1,37 +1,14 @@
-"""Opt-in live checks for snapshot-pinned enrichment reads."""
+"""Legacy adapter retirement must fail before database access."""
 
-from __future__ import annotations
-
-import os
+from unittest.mock import Mock
 
 import pytest
 
-from travel_intelligence.api.config import ApiSettings
-from travel_intelligence.api.database import TrinoDatabase
-from travel_intelligence.sentiment.reuse_read import (
-    IcebergSnapshotPin,
-    TrinoSnapshotReader,
-)
+from travel_intelligence.sentiment.reuse_read import TrinoSnapshotReader
 
 
-def _snapshot(name: str) -> int:
-    value = os.getenv(name)
-    if not value:
-        pytest.skip(f"{name} is required for the opt-in live snapshot test")
-    return int(value)
-
-
-def test_explicit_silver_snapshots_are_queryable_read_only():
-    reader = TrinoSnapshotReader(TrinoDatabase(ApiSettings.from_env()))
-    pins = (
-        IcebergSnapshotPin(
-            "review_sentiment", _snapshot("TRAVEL_TEST_REVIEW_SNAPSHOT")
-        ),
-        IcebergSnapshotPin(
-            "review_aspect_sentiment", _snapshot("TRAVEL_TEST_ASPECT_SNAPSHOT")
-        ),
-        IcebergSnapshotPin(
-            "review_enrichment_run", _snapshot("TRAVEL_TEST_RUN_SNAPSHOT")
-        ),
-    )
-    assert all(reader.verify(pin).queryable for pin in pins)
+def test_legacy_prediction_reader_cannot_query_removed_catalog():
+    database = Mock()
+    with pytest.raises(RuntimeError, match="RETIRED"):
+        TrinoSnapshotReader(database)
+    database.fetch_all.assert_not_called()

@@ -137,8 +137,7 @@ def _assert_target_state(
     spark: Any, *, mode: str, resume_snapshots: Mapping[str, int]
 ) -> None:
     observed = {
-        row.tableName
-        for row in spark.sql("SHOW TABLES IN travel.silver_v2").collect()
+        row.tableName for row in spark.sql("SHOW TABLES IN travel.silver_v2").collect()
     }
     if observed != set(SILVER_TABLES):
         raise RuntimeError("Silver v2 target table set changed after approval")
@@ -166,9 +165,10 @@ def _assert_target_state(
 def _assert_evidence_collisions_are_safe(store: MinioEvidenceStore, plan: Any) -> None:
     for item in plan.objects:
         existing = store.get(item.object_key)
-        if existing is not None and (
-            "sha256:" + hashlib.sha256(existing).hexdigest()
-        ) != item.object_sha256:
+        if (
+            existing is not None
+            and ("sha256:" + hashlib.sha256(existing).hexdigest()) != item.object_sha256
+        ):
             raise EvidenceWriteError("immutable evidence object collision")
 
 
@@ -210,9 +210,10 @@ def _verify_trino(candidate: Any, snapshot_ids: dict[str, int]) -> dict[str, Any
             or int(rows[0]["owned_rows"]) != expected
         ):
             raise RuntimeError(f"Trino snapshot verification failed for {table}")
-        if expected == 0 and metadata[0]["summary"].get(
-            "silver.build-id"
-        ) != candidate.build_id:
+        if (
+            expected == 0
+            and metadata[0]["summary"].get("silver.build-id") != candidate.build_id
+        ):
             raise RuntimeError(f"empty snapshot ownership failed for {table}")
         verified[table] = {
             "snapshot_id": snapshot_id,
@@ -223,6 +224,10 @@ def _verify_trino(candidate: Any, snapshot_ids: dict[str, int]) -> dict[str, Any
 
 
 def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     from scripts.smoke.spark_iceberg_smoke import build_spark
 
     args = _args()
@@ -248,9 +253,7 @@ def main() -> None:
         resume_snapshots = _parse_resume_snapshots(args.resume_snapshot)
         build = validate_candidate(plan_candidate(assembly.rows, candidate))
         adapter.validate_physical_rows(assembly.rows)
-        _assert_target_state(
-            spark, mode=args.mode, resume_snapshots=resume_snapshots
-        )
+        _assert_target_state(spark, mode=args.mode, resume_snapshots=resume_snapshots)
         if args.mode == "RESUME":
             build = prepare_resume(build, adapter, resume_snapshots)
         minio = Minio(

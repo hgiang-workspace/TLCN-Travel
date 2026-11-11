@@ -66,8 +66,13 @@ def build_spark() -> Any:
         )
         .config("spark.sql.catalog.travel", "org.apache.iceberg.spark.SparkCatalog")
         .config("spark.sql.catalog.travel.type", "jdbc")
-        .config("spark.sql.catalog.travel.uri", "jdbc:postgresql://postgres:5432/iceberg_catalog")
-        .config("spark.sql.catalog.travel.warehouse", "s3://travel-lakehouse/warehouse/")
+        .config(
+            "spark.sql.catalog.travel.uri",
+            "jdbc:postgresql://postgres:5432/iceberg_catalog",
+        )
+        .config(
+            "spark.sql.catalog.travel.warehouse", "s3://travel-lakehouse/warehouse/"
+        )
         .config("spark.sql.catalog.travel.jdbc.user", required("ICEBERG_DB_USER"))
         .config(
             "spark.sql.catalog.travel.jdbc.password", required("ICEBERG_DB_PASSWORD")
@@ -121,6 +126,10 @@ def collect_plan(args: argparse.Namespace):
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json-out", type=Path)
     parser.add_argument("--fixture-root", type=Path, default=Path("tests/fixtures"))

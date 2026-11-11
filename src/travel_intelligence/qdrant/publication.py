@@ -664,6 +664,7 @@ class SparkCorpusPublicationLedger:
     """
 
     def __init__(self, spark: Any):
+        raise RuntimeError("RETIRED: legacy corpus ledger is disabled")
         self.spark = spark
         self.run_table = "travel.silver.review_corpus_run"
         self.membership_table = "travel.silver.review_corpus_membership"

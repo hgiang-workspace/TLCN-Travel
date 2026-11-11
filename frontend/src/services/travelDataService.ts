@@ -12,8 +12,8 @@ const aspectLabels:Record<string,string>={ambiance:'Không gian',cleanliness:'V�
 export class UnsupportedDomainFilterError extends Error {}
 
 function locationOf(place:PlaceOverview):string{
-  const values=[place.address_raw,place.district_raw,place.province_raw].filter((value):value is string=>Boolean(value))
-  return [...new Set(values)].join(' · ')||'Chưa có địa chỉ'
+  const values=[place.address_raw,place.geo_name].filter((value):value is string=>Boolean(value))
+  return [...new Set(values)].join(' · ')||'Chưa có địa chỉ/khu vực'
 }
 
 function mapPlace(place:PlaceOverview,aspects:PlaceAspect[]=[]):Place{
@@ -36,16 +36,16 @@ function mapPlace(place:PlaceOverview,aspects:PlaceAspect[]=[]):Place{
 }
 
 export interface TravelDataService{
-  searchPlaces(query:string,domain:DomainId):Promise<Place[]>
+  searchPlaces(query:string,domain:DomainId,geoIds?:string[]):Promise<Place[]>
   getPlace(id:string):Promise<Place>
   getInitialPlace():Promise<Place|undefined>
   compare(ids:string[]):Promise<Place[]>
 }
 
 class ApiTravelDataService implements TravelDataService{
-  async searchPlaces(query:string,domain:DomainId){
+  async searchPlaces(query:string,domain:DomainId,geoIds:string[]=[]){
     if(domain!=='all')throw new UnsupportedDomainFilterError('Gold chưa có domain chuẩn hóa cho bộ lọc này.')
-    const response=await getPlaces({q:query.trim()||undefined,limit:50,sort_by:'eligible_review_count',direction:'desc'})
+    const response=await getPlaces({q:query.trim()||undefined,geo_id:geoIds,limit:50,sort_by:'eligible_review_count',direction:'desc'})
     return response.items.map((place)=>mapPlace(place))
   }
   async getPlace(id:string){

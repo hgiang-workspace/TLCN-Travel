@@ -70,12 +70,8 @@ def build_export(rows: list[dict[str, object]]) -> dict[str, Any]:
     """Validate the pinned input and render the full category review queue."""
     if len(rows) != 4000:
         raise ValueError(f"expected 4000 candidate entities, found {len(rows)}")
-    if {
-        str(row["release_id"])
-        for row in rows
-    } != {CANDIDATE_RELEASE_ID} or {
-        str(row["source_release_id"])
-        for row in rows
+    if {str(row["release_id"]) for row in rows} != {CANDIDATE_RELEASE_ID} or {
+        str(row["source_release_id"]) for row in rows
     } != {SOURCE_RELEASE_ID}:
         raise ValueError("candidate lineage does not match the pinned release")
     inventory = build_category_inventory(rows, source_id=SOURCE_ID)
@@ -128,6 +124,10 @@ def build_export(rows: list[dict[str, object]]) -> dict[str, Any]:
 
 
 def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trino-url", default="http://127.0.0.1:8080")
     parser.add_argument(

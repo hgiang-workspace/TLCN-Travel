@@ -84,6 +84,10 @@ def ensure_columns(spark: SparkSession) -> None:
 
 
 def main() -> int:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
     spark = build_spark()
     try:
         ensure_columns(spark)

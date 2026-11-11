@@ -13,7 +13,16 @@ RUN pip install --no-cache-dir \
       uvicorn==0.54.0 \
     && useradd --create-home --uid 10001 api
 
+# Same public versions as the tested Spark/project runtime; CPU inference only.
+RUN pip install --no-cache-dir torch==2.12.0 \
+      --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir \
+      sentence-transformers==3.4.1 transformers==4.41.2 \
+      huggingface-hub==0.36.0 safetensors==0.7.0
+
 COPY --chown=api:api src/travel_intelligence /app/src/travel_intelligence
+COPY configs/models/embedding.yaml /app/configs/models/embedding.yaml
+COPY configs/serving/qdrant.yaml /app/configs/serving/qdrant.yaml
 
 USER api
 EXPOSE 8000
