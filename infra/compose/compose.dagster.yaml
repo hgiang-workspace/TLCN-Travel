@@ -57,6 +57,7 @@ services:
       # Reload the existing code location without rebuilding the shared image.
       - ../../orchestration:/opt/dagster/app/orchestration:ro
       - ../../scripts:/opt/dagster/app/scripts:ro
+      - ../spark/sql:/opt/dagster/app/infra/spark/sql:ro
       - ../spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - spark_events:/opt/spark-events
       - qdrant_generation_state:/var/lib/travel-qdrant:ro

@@ -486,6 +486,8 @@ def upsert_with_retry(
     retries: int = 3,
     retry_delay: float = 0.2,
 ) -> None:
+    if isinstance(retries, bool) or not isinstance(retries, int) or retries < 0:
+        raise ValueError("retries must be a nonnegative integer")
     for start in range(0, len(points), batch_size):
         batch = points[start : start + batch_size]
         body = [

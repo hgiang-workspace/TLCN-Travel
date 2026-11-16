@@ -80,8 +80,9 @@ services:
       - "127.0.0.1:6334:6334"
     volumes:
       - qdrant_data:/qdrant/storage
+      - ../qdrant/healthcheck.sh:/qdrant/healthcheck.sh:ro
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:6333/readyz"]
+      test: ["CMD", "/usr/bin/bash", "/qdrant/healthcheck.sh"]
       interval: 5s
       timeout: 5s
       retries: 20

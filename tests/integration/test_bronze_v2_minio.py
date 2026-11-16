@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from io import BytesIO
 from pathlib import Path
+from uuid import uuid4
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -98,9 +99,7 @@ def _verify_final(client, bucket, publication, adapter_result, expected_nested, 
     assert manifest["row_count"] == len(rows) == adapter_result.accepted_records
     assert manifest["nested_review_count"] == expected_nested
     actual_nested = (
-        sum(len(json.loads(row["payload_json"])[field]) for row in rows)
-        if field
-        else 0
+        sum(len(json.loads(row["payload_json"])[field]) for row in rows) if field else 0
     )
     assert actual_nested == manifest["nested_review_count"]
     assert manifest["payload_hashes"] == [row["payload_hash"] for row in rows]
@@ -161,10 +160,11 @@ def test_bronze_v2_identity_and_recovery(minio_context, tmp_path):
     assert v1_batch != duplicate.batch_id
 
     recovery_record = dict(record)
-    recovery_record["record_id"] = "synthetic-recovery-v2"
+    recovery_record["record_id"] = f"synthetic-recovery-v2-{uuid4().hex}"
     recovery_path = tmp_path / "recovery.json"
     recovery_path.write_text(json.dumps([recovery_record]), encoding="utf-8")
-    recovery = adapt_tripadvisor(recovery_path)
+    started = datetime.now(timezone.utc)
+    recovery = adapt_tripadvisor(recovery_path, ingested_at=started)
     store = MinioObjectStore(client, bucket)
     ingest_date = date.today()
     with pytest.raises(RuntimeError, match="simulated failure"):
@@ -176,8 +176,35 @@ def test_bronze_v2_identity_and_recovery(minio_context, tmp_path):
         f"/batch_id={recovery.batch_id}/_staging/part-00000.parquet"
     )
     assert store.get(staging) is not None
-    retry = publish_bronze(store, recovery, ingest_date=ingest_date)
+    staged_bytes = store.get(staging)
+    rebuilt = adapt_tripadvisor(recovery_path, ingested_at=started + timedelta(days=1))
+    retry = publish_bronze(store, rebuilt, ingest_date=ingest_date)
+    assert store.get(retry.parquet_key) == staged_bytes
     assert retry.status == "published"
     assert publish_bronze(store, recovery, ingest_date=ingest_date).status == (
         "already_published"
     )
+
+
+def test_real_minio_conditional_creation_prevents_overwrite(minio_context):
+    client, bucket = minio_context
+    store = MinioObjectStore(client, bucket)
+    key = f"bronze/_integration/immutable-{uuid4().hex}.bin"
+    store.put(key, b"first", "application/octet-stream")
+    # A request bypassing the initial GET proves server-side If-None-Match,
+    # independently from the client's own collision precheck.
+    response = store.http.request(
+        "PUT",
+        client.get_presigned_url("PUT", bucket, key),
+        body=b"conflict",
+        headers={"If-None-Match": "*"},
+        retries=False,
+    )
+    try:
+        assert response.status == 412
+    finally:
+        response.release_conn()
+    assert store.get(key) == b"first"
+    with pytest.raises(FileExistsError):
+        store.put(key, b"conflict", "application/octet-stream")
+    assert store.get(key) == b"first"

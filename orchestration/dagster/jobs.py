@@ -64,6 +64,20 @@ def bronze_validation(context):
     return summary
 
 
+def resolve_gold_config(config):
+    """Explicit pins stay supported; omitted pins are resolved once from catalog."""
+    build, pins = config.get("silver_build_id"), config.get("snapshots")
+    if bool(build) != bool(pins):
+        raise ValueError("Supply both Silver build and snapshot map, or omit both")
+    if not pins:
+        from travel_intelligence.api.config import ApiSettings
+        from travel_intelligence.api.database import TrinoDatabase
+        from travel_intelligence.gold.inputs import resolve_silver_inputs
+
+        build, pins = resolve_silver_inputs(TrinoDatabase(ApiSettings.from_env()))
+    return {**config, "silver_build_id": build, "snapshots": pins}
+
+
 def gold_plan_command(snapshots: dict, silver_build_id: str) -> list[str]:
     if not silver_build_id.strip():
         raise ValueError("silver_build_id is required")
@@ -132,6 +146,7 @@ def _run_gold_plan(context, command: list[str], timeout: int):
             or parsed.get("table") == GEOGRAPHY_TABLE
             or {"counts", "plan", "writes_authorized"} <= parsed.keys()
             or {"snapshot_ids", "state"} <= parsed.keys()
+            or {"index_generation", "identity", "published"} <= parsed.keys()
         ):
             summaries.append(line)
 
@@ -181,8 +196,11 @@ def _run_gold_plan(context, command: list[str], timeout: int):
 
 @dg.op(
     config_schema={
-        "silver_build_id": str,
-        "snapshots": {name: int for name in sorted(REQUIRED_SILVER_SNAPSHOTS)},
+        "silver_build_id": dg.Field(str, default_value=""),
+        "snapshots": dg.Field(
+            {name: int for name in sorted(REQUIRED_SILVER_SNAPSHOTS)},
+            is_required=False,
+        ),
         "mode": dg.Field(
             dg.Enum("ReadOnlyGoldMode", [dg.EnumValue("PLAN")]), default_value="PLAN"
         ),
@@ -196,6 +214,7 @@ def gold_planning(context):
     if not 1 <= timeout <= 7200:
         raise dg.Failure("timeout_seconds must be between 1 and 7200")
     try:
+        config = resolve_gold_config(config)
         command = gold_plan_command(config["snapshots"], config["silver_build_id"])
     except (ValueError, RuntimeError) as exc:
         raise dg.Failure(str(exc)) from None
@@ -590,7 +609,7 @@ def plan_tripadvisor_gold():
 def gold_builder_command(config: dict) -> list[str]:
     """Pass the existing builder CLI through the verified Spark submit client."""
     if config["mode"] not in {"INITIAL", "RESUME"}:
-        raise ValueError("Only standalone INITIAL/RESUME preflight is supported")
+        raise ValueError("Only standalone INITIAL/RESUME is supported")
     command = gold_plan_command(config["snapshots"], config["silver_build_id"])
     builder = (
         Path(__file__).resolve().parents[2] / "scripts/gold/build_tripadvisor_gold.py"
@@ -598,13 +617,22 @@ def gold_builder_command(config: dict) -> list[str]:
     if not builder.is_file():
         raise RuntimeError("Standalone Gold builder is unavailable")
     command[1] = str(builder)
-    return [command[0], command[1], f"--mode={config['mode']}", *command[2:]]
+    return [
+        command[0],
+        command[1],
+        f"--mode={config['mode']}",
+        *command[2:],
+        *(["--execute-writes"] if config["execute_writes"] else []),
+    ]
 
 
 @dg.op(
     config_schema={
-        "silver_build_id": str,
-        "snapshots": {name: int for name in sorted(REQUIRED_SILVER_SNAPSHOTS)},
+        "silver_build_id": dg.Field(str, default_value=""),
+        "snapshots": dg.Field(
+            {name: int for name in sorted(REQUIRED_SILVER_SNAPSHOTS)},
+            is_required=False,
+        ),
         "mode": dg.Enum(
             "GoldBuilderMode", [dg.EnumValue("INITIAL"), dg.EnumValue("RESUME")]
         ),
@@ -615,24 +643,41 @@ def gold_builder_command(config: dict) -> list[str]:
 )
 def tripadvisor_gold_building(context):
     config = context.op_config
-    if config["execute_writes"]:
-        raise dg.Failure(
-            "BLOCKED INITIAL/RESUME: standalone commit-before-ID failure reporting "
-            "is incomplete; RESUME also lacks a current-snapshot recovery contract. "
-            "Use execute_writes=false; approval alone does not fix these gaps."
-        )
+    if config["execute_writes"] and config["mode"] != "RESUME":
+        raise dg.Failure("BLOCKED: INITIAL production integration remains unverified")
     if not 1 <= config["timeout_seconds"] <= 7200:
         raise dg.Failure("timeout_seconds must be between 1 and 7200")
     try:
+        config = resolve_gold_config(config)
         command = gold_builder_command(config)
         completed = _run_gold_plan(context, command, config["timeout_seconds"])
     except subprocess.TimeoutExpired:
         raise dg.Failure(
-            "Gold builder preflight timed out; no writes authorized"
+            "Gold builder timed out; inspect actual snapshots before manual rerun",
+            metadata={
+                "completion": dg.MetadataValue.json(
+                    {
+                        "state": "COMMIT_UNKNOWN"
+                        if config["execute_writes"]
+                        else "UNVERIFIED",
+                        "snapshot_ids": None,
+                    }
+                )
+            },
         ) from None
     except (ValueError, RuntimeError, OSError) as exc:
         raise dg.Failure(
-            f"Gold builder preflight failed: {_safe_spark_log(str(exc))}"
+            f"Gold builder invocation failed: {_safe_spark_log(str(exc))}",
+            metadata={
+                "completion": dg.MetadataValue.json(
+                    {
+                        "state": "COMMIT_UNKNOWN"
+                        if config["execute_writes"]
+                        else "UNVERIFIED",
+                        "snapshot_ids": None,
+                    }
+                )
+            },
         ) from None
     reports = []
     for line in completed.stdout.splitlines():
@@ -642,12 +687,21 @@ def tripadvisor_gold_building(context):
             continue
         if isinstance(value, dict):
             reports.append(value)
-    if completed.returncode or any(r.get("state") == "PARTIAL" for r in reports):
+    if completed.returncode or any(
+        r.get("state")
+        in {"PARTIAL", "UNVERIFIED", "COMMIT_UNKNOWN", "PRE_WRITE_FAILED"}
+        for r in reports
+    ):
         native = (
-            reports[-1] if reports else {"state": "UNVERIFIED", "snapshot_ids": None}
+            reports[-1]
+            if reports
+            else {
+                "state": "COMMIT_UNKNOWN" if config["execute_writes"] else "UNVERIFIED",
+                "snapshot_ids": None,
+            }
         )
         raise dg.Failure(
-            f"Standalone Gold preflight exited {completed.returncode}",
+            f"Standalone Gold exited {completed.returncode}",
             metadata={
                 "exit_code": completed.returncode,
                 "diagnostics": completed.stderr,
@@ -655,10 +709,22 @@ def tripadvisor_gold_building(context):
             },
         )
     if len(reports) != 1:
-        raise dg.Failure("Gold builder returned no unique preflight report")
+        raise dg.Failure(
+            "Gold builder returned no unique completion report",
+            metadata={
+                "reports": dg.MetadataValue.json(reports),
+                "state": "COMMIT_UNKNOWN" if config["execute_writes"] else "UNVERIFIED",
+                "verification_state": "UNVERIFIED",
+            },
+        )
     summary = reports[0]
+    failure_metadata = {
+        "completion": dg.MetadataValue.json(summary),
+        "verification_state": "UNVERIFIED",
+        "exit_code": completed.returncode,
+    }
     if (
-        summary.get("writes_authorized") is not False
+        summary.get("writes_authorized") is not config["execute_writes"]
         or summary.get("mode") != config["mode"]
         or summary.get("silver_build_id") != config["silver_build_id"]
         or summary.get("silver_snapshots") != config["snapshots"]
@@ -666,13 +732,386 @@ def tripadvisor_gold_building(context):
         != gold_build_id(config["snapshots"], config["silver_build_id"])
         or set(summary.get("target_state", {}))
         != {"dim_place", "fact_place_overview", "fact_place_aspect"}
-        or summary.get("state") is not None
+        or (config["execute_writes"] and summary.get("state") != "VERIFIED")
+        or (not config["execute_writes"] and summary.get("state") is not None)
     ):
-        raise dg.Failure("Standalone Gold preflight/input binding mismatch")
+        raise dg.Failure(
+            "Standalone Gold result/input binding mismatch", metadata=failure_metadata
+        )
+    if config["execute_writes"]:
+        snapshots = summary.get("snapshot_ids", {})
+        tables = {"dim_place", "fact_place_overview", "fact_place_aspect"}
+        if set(snapshots) != tables or any(
+            isinstance(v, bool) or not isinstance(v, int) or v <= 0
+            for v in snapshots.values()
+        ):
+            raise dg.Failure(
+                "Gold VERIFIED completion lacks exact snapshot evidence",
+                metadata=failure_metadata,
+            )
+        if (
+            set(summary.get("row_counts", {})) != tables
+            or set(summary.get("payload_hashes", {})) != tables
+        ):
+            raise dg.Failure(
+                "Gold completion lacks native counts/hashes", metadata=failure_metadata
+            )
+        committed = summary.get("committed_snapshot_ids")
+        if not isinstance(committed, dict) or any(
+            table not in snapshots or snapshots[table] != pin
+            for table, pin in committed.items()
+        ):
+            raise dg.Failure(
+                "Gold committed snapshot evidence is inconsistent",
+                metadata=failure_metadata,
+            )
     context.add_output_metadata({"summary": dg.MetadataValue.json(summary)})
     return summary
 
 
-@dg.job(tags={"dagster/max_retries": "0", "scope": "m2.7-gold-preflight"})
+@dg.job(tags={"dagster/max_retries": "0", "scope": "m2.7-gold"})
 def build_tripadvisor_gold():
     tripadvisor_gold_building()
+
+
+@dg.op(
+    required_resource_keys={"observer"},
+    config_schema={
+        "silver_manifest": dg.Field(str, default_value=""),
+        "silver_build_id": dg.Field(str, default_value=""),
+        "snapshots": dg.Field(
+            {
+                name: int
+                for name in ("review", "review_sentiment", "review_aspect_sentiment")
+            },
+            is_required=False,
+        ),
+        "execute_writes": dg.Field(bool, default_value=False),
+        "timeout_seconds": dg.Field(int, default_value=1800),
+    },
+    retry_policy=dg.RetryPolicy(max_retries=0),
+)
+def qdrant_index_preflight(context):
+    from travel_intelligence.qdrant.silver_v2 import load_silver_manifest
+
+    config = context.op_config
+    if config["execute_writes"]:
+        raise dg.Failure(
+            "BLOCKED: Qdrant writer deployment remains unverified; "
+            "persistent writable state and activation-only prerequisites are pending"
+        )
+    manifest, build, pins = (
+        config["silver_manifest"],
+        config["silver_build_id"],
+        config.get("snapshots"),
+    )
+    if manifest:
+        if build or pins:
+            raise dg.Failure("Supply a manifest OR explicit Silver build and pins")
+        try:
+            build, pins = load_silver_manifest(manifest)
+        except (ValueError, OSError) as exc:
+            raise dg.Failure(
+                f"Invalid Silver manifest: {_safe_spark_log(str(exc))}"
+            ) from None
+    if not manifest and not build and not pins:
+        try:
+            resolved = resolve_gold_config({})
+            build = resolved["silver_build_id"]
+            pins = {
+                name: resolved["snapshots"][name]
+                for name in ("review", "review_sentiment", "review_aspect_sentiment")
+            }
+        except Exception as exc:
+            raise dg.Failure(
+                f"Cannot resolve current Silver inputs: {type(exc).__name__}"
+            ) from None
+    if (
+        not build.strip()
+        or not pins
+        or any(
+            isinstance(v, bool) or not isinstance(v, int) or v <= 0
+            for v in pins.values()
+        )
+    ):
+        raise dg.Failure(
+            "Required: verified Silver manifest or build and three exact pins"
+        )
+    if not 1 <= config["timeout_seconds"] <= 7200:
+        raise dg.Failure("timeout_seconds must be between 1 and 7200")
+    try:
+        observed = context.resources.observer.qdrant()
+    except Exception as exc:
+        raise dg.Failure(
+            f"Qdrant/model prerequisite unavailable: {type(exc).__name__}"
+        ) from None
+    if observed.get("outcome") != "PASS":
+        raise dg.Failure(
+            "Qdrant/model prerequisite UNKNOWN; provision artifacts explicitly"
+        )
+    submit = shutil.which("spark-submit")
+    script = Path(__file__).resolve().parents[2] / "scripts/qdrant/tripadvisor_index.py"
+    if not submit or not script.is_file():
+        raise dg.Failure("Existing Spark submit client/indexer unavailable")
+    # Explicit pins only; never provision, index or activate in this preflight.
+    command = [
+        submit,
+        str(script),
+        "--fail-fast",
+        "--silver-manifest=",
+        f"--silver-build-id={build}",
+        *[f"--{name.replace('_', '-')}-snapshot={pins[name]}" for name in sorted(pins)],
+    ]
+    try:
+        completed = _run_gold_plan(context, command, config["timeout_seconds"])
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        raise dg.Failure(
+            f"Qdrant read-only preflight failed: {type(exc).__name__}"
+        ) from None
+    if completed.returncode:
+        raise dg.Failure(
+            "Standalone indexer preflight failed",
+            metadata={
+                "exit_code": completed.returncode,
+                "diagnostics": completed.stderr,
+            },
+        )
+    reports = [json.loads(line) for line in completed.stdout.splitlines()]
+    if len(reports) != 1:
+        raise dg.Failure("No unique native index preflight report")
+    native = reports[0]
+    if (
+        native.get("published") is not False
+        or native.get("silver_build_id") != build
+        or native.get("snapshots") != pins
+        or native.get("index_generation") != observed.get("generation")
+        or native.get("identity") != observed.get("identity")
+    ):
+        raise dg.Failure(
+            "Input/model/ACTIVE generation mismatch; no indexing permitted"
+        )
+    summary = {
+        "native_preflight": native,
+        "qdrant_state": observed,
+        "writes_authorized": False,
+        "index_writes": "BLOCKED_RETRY_CONTRACT",
+        "activation": "BLOCKED_NO_STANDALONE_ENTRYPOINT",
+    }
+    context.add_output_metadata({"summary": dg.MetadataValue.json(summary)})
+    return summary
+
+
+@dg.job(tags={"dagster/max_retries": "0", "scope": "m2.8-read-only"})
+def index_qdrant():
+    qdrant_index_preflight()
+
+
+@dg.op(
+    config_schema={
+        "source": dg.Enum(
+            "BronzeImportSource",
+            [
+                dg.EnumValue(name)
+                for name in ("tripadvisor", "foody", "tiktok", "vexere")
+            ],
+        ),
+        "snapshot": str,
+        "ingest_date": str,
+        "execute_writes": dg.Field(bool, default_value=False),
+    },
+    retry_policy=dg.RetryPolicy(max_retries=0),
+)
+def bronze_importing(context):
+    from dataclasses import asdict
+    from datetime import date
+
+    from minio import Minio
+
+    from travel_intelligence.ingestion.bronze_read import (
+        BronzeSnapshotReader,
+        pin_bronze_objects,
+    )
+    from travel_intelligence.ingestion.bronze_writer import (
+        MinioObjectStore,
+        publish_bronze,
+    )
+    from travel_intelligence.ingestion.import_snapshot import prepare_import
+
+    config = context.op_config
+    try:
+        day = date.fromisoformat(config["ingest_date"])
+        if day.isoformat() != config["ingest_date"]:
+            raise ValueError("ingest_date must be YYYY-MM-DD")
+        root = Path("/opt/dagster/inputs").resolve()
+        path = (root / config["snapshot"]).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            raise ValueError("snapshot must be an existing file under the input mount")
+        result = prepare_import(config["source"], path)
+    except Exception as error:
+        raise dg.Failure(
+            f"Bronze input validation failed: {_safe_spark_log(str(error))}"
+        ) from None
+    summary = {
+        "source": config["source"],
+        "batch_id": result.batch_id,
+        "input_sha256": result.input_sha256,
+        "accepted_records": result.accepted_records,
+        "nested_records": result.nested_review_count,
+        "warning_count": len(result.warnings),
+        "ingest_date": day.isoformat(),
+        "writes_authorized": config["execute_writes"],
+    }
+    if not config["execute_writes"]:
+        summary["state"] = "DRY_RUN"
+        context.add_output_metadata({"summary": dg.MetadataValue.json(summary)})
+        return summary
+    manifest_key = f"bronze/_manifests/{config['source']}/{result.batch_id}.json"
+    store = None
+    try:
+        bucket = os.environ.get("BRONZE_BUCKET", "travel-lakehouse")
+        client = Minio(
+            os.environ["MINIO_ENDPOINT"],
+            access_key=os.environ["MINIO_ROOT_USER"],
+            secret_key=os.environ["MINIO_ROOT_PASSWORD"],
+            secure=False,
+        )
+        if not client.bucket_exists(bucket):
+            raise ValueError("Bronze bucket is not initialized; run bootstrap first")
+        store = MinioObjectStore(client, bucket)
+        publication = publish_bronze(store, result, ingest_date=day)
+        pins = pin_bronze_objects(store, [publication.manifest_key])
+        reader = BronzeSnapshotReader(store, allowed_sources=[config["source"]])
+        reader.verify(pins)
+        if sum(1 for _ in reader.records(pins)) != result.accepted_records:
+            raise ValueError("Post-publication row count mismatch")
+        summary.update(
+            state="VERIFIED",
+            operation=publication.status,
+            bucket=bucket,
+            manifest_key=publication.manifest_key,
+            parquet_key=publication.parquet_key,
+            object_pins=[asdict(pin) for pin in pins],
+        )
+    except Exception as error:
+        observed = None
+        try:
+            if store is not None:
+                observed = store.get(manifest_key) is not None
+        except Exception:
+            pass
+        raise dg.Failure(
+            "Bronze publication failed; inspect objects before manual rerun",
+            metadata={
+                "completion": dg.MetadataValue.json(
+                    {
+                        **summary,
+                        "state": "UNVERIFIED"
+                        if observed is not None
+                        else "COMMIT_UNKNOWN",
+                        "manifest_key": manifest_key,
+                        "manifest_observed": observed,
+                        "failure_type": type(error).__name__,
+                    }
+                )
+            },
+        ) from None
+    context.add_output_metadata({"summary": dg.MetadataValue.json(summary)})
+    return summary
+
+
+@dg.job(tags={"dagster/max_retries": "0", "scope": "ingestion-bronze"})
+def import_bronze():
+    bronze_importing()
+
+
+@dg.op(
+    config_schema={
+        "manifest_keys": [str],
+        "expected_pins": dg.Field(
+            [
+                {
+                    "manifest_key": str,
+                    "manifest_sha256": str,
+                    "parquet_key": str,
+                    "parquet_sha256": str,
+                }
+            ],
+            default_value=[],
+        ),
+        "execute_writes": dg.Field(bool, default_value=False),
+        "preflight_only": dg.Field(bool, default_value=False),
+        "timeout_seconds": dg.Field(int, default_value=3600),
+    },
+    retry_policy=dg.RetryPolicy(max_retries=0),
+)
+def tripadvisor_silver_loading(context):
+    from scripts.silver.load_tripadvisor_v2 import assemble
+
+    config = context.op_config
+    if config["execute_writes"] and config["preflight_only"]:
+        raise dg.Failure("Cannot combine write execution and read-only preflight")
+    if not 1 <= config["timeout_seconds"] <= 14400:
+        raise dg.Failure("timeout_seconds must be between 1 and 14400")
+    expected = tuple(BronzeObjectPin(**pin) for pin in config["expected_pins"]) or None
+    _, pins, build = assemble(config["manifest_keys"], expected)
+    if not config["execute_writes"] and not config["preflight_only"]:
+        summary = {
+            "state": "DRY_RUN",
+            "spark_submitted": False,
+            "build_id": build.manifest.build_id,
+            "counts": {t: len(rows) for t, rows in build.rows.tables.items()},
+        }
+        context.add_output_metadata({"summary": dg.MetadataValue.json(summary)})
+        return summary
+    submit = shutil.which("spark-submit")
+    script = (
+        Path(__file__).resolve().parents[2] / "scripts/silver/load_tripadvisor_v2.py"
+    )
+    if not submit or not script.is_file():
+        raise dg.Failure("Native Silver loader or Spark submit runtime unavailable")
+    with tempfile.TemporaryDirectory(prefix="tripadvisor-bronze-pins-") as directory:
+        pin_path = Path(directory) / "pins.json"
+        pin_path.write_text(json.dumps([vars(pin) for pin in pins], sort_keys=True))
+        pin_path.chmod(0o600)
+        command = [
+            submit,
+            str(script),
+            f"--expected-pins={pin_path}",
+            *[f"--manifest-key={pin.manifest_key}" for pin in pins],
+            *(["--execute-writes"] if config["execute_writes"] else []),
+        ]
+        completed = _run_gold_plan(context, command, config["timeout_seconds"])
+    summaries = [json.loads(line) for line in completed.stdout.splitlines()]
+    matching = [
+        s for s in summaries if {"counts", "plan", "writes_authorized"} <= s.keys()
+    ]
+    if len(matching) != 1:
+        raise dg.Failure(
+            "Native Silver completion unavailable; inspect Spark logs before rerun",
+            metadata={"diagnostics": completed.stderr},
+        )
+    summary = matching[0]
+    metadata = {"summary": dg.MetadataValue.json(summary)}
+    expected_state = "VERIFIED" if config["execute_writes"] else "PLAN"
+    if completed.returncode or summary.get("state") != expected_state:
+        raise dg.Failure(
+            "Native Silver "
+            + str(summary.get("state", "UNVERIFIED"))
+            + ": "
+            + _safe_spark_log(str(summary.get("error", "inspect completion metadata"))),
+            metadata=metadata,
+            allow_retries=False,
+        )
+    if (
+        summary.get("build_id") != build.manifest.build_id
+        or summary.get("manifest_hash") != build.manifest.manifest_hash
+        or summary.get("bronze_pins") != [vars(pin) for pin in pins]
+    ):
+        raise dg.Failure("Native Silver completion/input mismatch", metadata=metadata)
+    context.add_output_metadata(metadata)
+    return summary
+
+
+@dg.job(tags={"dagster/max_retries": "0", "scope": "native-tripadvisor-silver"})
+def load_tripadvisor_silver_v2():
+    tripadvisor_silver_loading()

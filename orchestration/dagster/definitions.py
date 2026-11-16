@@ -5,7 +5,10 @@ import dagster as dg
 from orchestration.dagster.jobs import (
     build_dim_geography,
     build_tripadvisor_gold,
+    import_bronze,
+    index_qdrant,
     load_multisource_silver_v2,
+    load_tripadvisor_silver_v2,
     plan_gold,
     plan_tripadvisor_gold,
     validate_bronze,
@@ -64,14 +67,12 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
                             "sample CLI excluded"
                         ),
                     },
-                    "tripadvisor_silver_write": {
-                        "status": "BLOCKED",
-                        "reason": (
-                            "Native writer/new-build compatibility "
-                            "and recovery not verified"
-                        ),
-                    },
                 }
+            )
+        if schema == "silver_v2" and table == "review":
+            metadata["native_normalization"] = (
+                "Manual load_tripadvisor_silver_v2 registered; runtime NOT VERIFIED; "
+                "existing-place incremental SCD2 and foreign-build key collisions fail closed"
             )
         assets.append(
             dg.AssetSpec(
@@ -172,6 +173,9 @@ def defs():
             build_dim_geography,
             build_tripadvisor_gold,
             load_multisource_silver_v2,
+            load_tripadvisor_silver_v2,
+            index_qdrant,
+            import_bronze,
         ],
         resources={"observer": ObservationResource()},
     )

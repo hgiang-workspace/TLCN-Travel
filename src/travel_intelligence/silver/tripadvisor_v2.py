@@ -136,7 +136,7 @@ def prepare_tripadvisor_rows(
     taxonomy_version: str,
     taxonomy_mapping_fingerprint: str,
 ) -> PreparedSilverRows:
-    """Transform one pinned Bronze occurrence; include only enriched reviews."""
+    """Transform one pinned Bronze occurrence; predictions are optional."""
     if not build_id or not record.batch_id or record.source_row_index < 0:
         raise ValueError("build and Bronze identity are required")
     ingested_at = _utc(record.ingested_at_utc)
@@ -265,34 +265,42 @@ def prepare_tripadvisor_rows(
     sentiments: list[dict[str, Any]] = []
     aspects: list[dict[str, Any]] = []
     raw_reviews = payload.get("reviews") or []
+
     for ordinal, raw in enumerate(raw_reviews):
-        selection = selections.get(ordinal)
-        if selection is None or selection.selected is None:
-            continue
-        selected = selection.selected
-        expected_review_id = review_occurrence_id(source_sk, ordinal)
-        if (
-            selection.review.identity.review_id != expected_review_id
-            or selected.review_id != expected_review_id
-        ):
-            raise ValueError(
-                "enrichment review identity does not match Bronze occurrence"
-            )
+        if not isinstance(raw, Mapping):
+            raise ValueError("Bronze review must be an object")
+
         raw_text = raw.get("detail_review")
-        if (
-            not isinstance(raw_text, str)
-            or text_hash(raw_text) != selected.review_text_hash
-        ):
-            raise ValueError("enrichment text hash does not match Bronze occurrence")
-        review_sk = expected_review_id
+        if not isinstance(raw_text, str) or not raw_text.strip():
+            raise ValueError("Bronze review text is missing")
+
+        review_sk = review_occurrence_id(source_sk, ordinal)
+        selection = selections.get(ordinal)
+        selected = selection.selected if selection is not None else None
+
+        # Validate enrichment only when an eligible prediction exists.
+        if selected is not None:
+            if (
+                selection.review.identity.review_id != review_sk
+                or selected.review_id != review_sk
+            ):
+                raise ValueError(
+                    "enrichment review identity does not match Bronze occurrence"
+                )
+            if text_hash(raw_text) != selected.review_text_hash:
+                raise ValueError(
+                    "enrichment text hash does not match Bronze occurrence"
+                )
+
+        # Bronze review exists independently of enrichment.
         reviews.append(
             {
                 "review_sk": review_sk,
                 "source_record_sk": source_sk,
                 "review_ordinal": ordinal,
-                "raw_review_id": str(raw.get("index"))
-                if raw.get("index") is not None
-                else None,
+                "raw_review_id": (
+                    str(raw.get("index")) if raw.get("index") is not None else None
+                ),
                 "logical_review_id": None,
                 "place_id": place_id,
                 "review_title": raw.get("key_review"),
@@ -302,12 +310,21 @@ def prepare_tripadvisor_rows(
                 "language_code": raw.get("language"),
                 "review_created_at_utc": None,
                 "event_at_utc": None,
-                "quality_status": "enrichment_reused",
+                "quality_status": (
+                    "enrichment_reused" if selected is not None else "accepted"
+                ),
                 "dedup_status": "not_deduplicated",
-                "enrichment_generation_id": selected.processing_run_id,
+                "enrichment_generation_id": (
+                    selected.processing_run_id if selected is not None else None
+                ),
                 "silver_build_id": build_id,
             }
         )
+
+        if selected is None:
+            continue
+
+        # Enrichment outputs require a validated selection.
         sentiments.append(
             {
                 "review_sk": review_sk,
@@ -324,18 +341,22 @@ def prepare_tripadvisor_rows(
                 "silver_build_id": build_id,
             }
         )
+
         aggregate = aggregations.get(ordinal)
         if aggregate is None:
             continue
+
         for item in aggregate.aggregates:
             if (
                 item.review_id != review_sk
                 or item.review_sentiment_id != selected.review_sentiment_id
             ):
                 raise ValueError("aspect aggregate parent does not match selection")
+
             confidence = item.winning_segment.confidence
             if confidence is None or not math.isfinite(confidence):
                 raise ValueError("invalid aggregate winner confidence")
+
             aspects.append(
                 {
                     "review_sk": review_sk,
@@ -347,7 +368,9 @@ def prepare_tripadvisor_rows(
                     "sentiment_label": item.winning_segment.sentiment_label,
                     "confidence": confidence,
                     "mention_count": item.mention_count,
-                    "aggregation_method": "max_confidence_then_segment_hash_ordinal_id",
+                    "aggregation_method": (
+                        "max_confidence_then_segment_hash_ordinal_id"
+                    ),
                     "input_text_hash": selected.review_text_hash,
                     "taxonomy_version": taxonomy_version,
                     "taxonomy_mapping_fingerprint": taxonomy_mapping_fingerprint,
@@ -355,6 +378,7 @@ def prepare_tripadvisor_rows(
                     "silver_build_id": build_id,
                 }
             )
+
     tables: dict[str, tuple[Mapping[str, Any], ...]] = {
         name: () for name in SILVER_TABLES
     }
@@ -441,6 +465,80 @@ def validate_candidate_rows(rows: PreparedSilverRows) -> None:
     for table in ("review_sentiment", "review_aspect_sentiment"):
         if any(row["review_sk"] not in review_keys for row in rows.tables[table]):
             raise ValueError(f"broken review relationship in {table}")
+
+
+NATIVE_NORMALIZATION_CONTRACT = "tripadvisor-native-silver-v2-v1"
+
+
+def native_build_id(bronze_pins) -> str:
+    pins = tuple(sorted(bronze_pins, key=lambda pin: pin.manifest_key))
+    if not pins or len({p.manifest_key for p in pins}) != len(pins):
+        raise ValueError("Unique pinned Bronze manifests are required")
+    if len({p.parquet_key for p in pins}) != len(pins):
+        raise ValueError("Duplicate pinned Bronze Parquet objects")
+    for pin in pins:
+        for digest in (pin.manifest_sha256, pin.parquet_sha256):
+            if re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is None:
+                raise ValueError("Bronze pin requires an exact SHA-256")
+    return sha256_fingerprint(
+        {
+            "contract": NATIVE_NORMALIZATION_CONTRACT,
+            "bronze_objects": [asdict(pin) for pin in pins],
+        }
+    )
+
+
+def build_native_candidate_manifest(rows: PreparedSilverRows, *, bronze_pins):
+    """Reuse CandidateManifest without pretending native normalization is enrichment."""
+    validate_candidate_rows(rows)
+    pins = tuple(sorted(bronze_pins, key=lambda pin: pin.manifest_key))
+    build_id = native_build_id(pins)
+    if any(
+        row.get("silver_build_id") != build_id
+        for values in rows.tables.values()
+        for row in values
+    ):
+        raise ValueError("Native rows/input build identity mismatch")
+    if rows.tables["review_sentiment"] or rows.tables["review_aspect_sentiment"]:
+        raise ValueError("Native normalization manifest must not contain predictions")
+    # Convert the four-field input pins explicitly into the existing two-field
+    # artifact references. Include manifest bytes as well as Parquet bytes.
+    objects = tuple(
+        sorted(
+            (
+                BronzeObjectPin(f"s3://{key}", digest)
+                for pin in pins
+                for key, digest in (
+                    (pin.manifest_key, pin.manifest_sha256),
+                    (pin.parquet_key, pin.parquet_sha256),
+                )
+            ),
+            key=lambda pin: pin.object_uri,
+        )
+    )
+    identity = {
+        "manifest_version": NATIVE_NORMALIZATION_CONTRACT,
+        "build_id": build_id,
+        "source_id": "tripadvisor",
+        "bronze_objects": [asdict(pin) for pin in objects],
+        "enrichment_snapshots": [],
+        "taxonomy_artifact_fingerprint": "",
+        "taxonomy_mapping_fingerprint": "",
+        "taxonomy_approval_record_fingerprint": "",
+        "evidence_manifest_hash": "",
+        "preprocessing_provenance": "NOT_APPLICABLE_NATIVE_NORMALIZATION",
+        "table_payloads": {
+            table: {
+                "row_count": len(values),
+                "payload_hash": table_payload_hash(values, KEYS[table]),
+            }
+            for table, values in sorted(rows.tables.items())
+        },
+    }
+    return CandidateManifest(
+        **{**identity, "bronze_objects": objects, "enrichment_snapshots": ()},
+        manifest_hash=sha256_fingerprint(identity),
+    )
 
 
 def build_candidate_manifest(

@@ -198,18 +198,20 @@ For a fresh deployment:
    documented setup. Configure `DAGSTER_DB_USER=dagster_m1`,
    `DAGSTER_DB_NAME=dagster_metadata` and a secret `DAGSTER_DB_PASSWORD` in local
    `.env`. Never commit credentials.
-2. Build only the Dagster image. The database/role initialization below is
-   idempotent and checks existing ownership/privileges; it never resets passwords.
-   Supply existing PostgreSQL administrator credentials as exported environment
-   variables `ICEBERG_DB_USER`/`ICEBERG_DB_PASSWORD` through your secure setup.
-   They are passed only to the one-off initialization container, not the services.
+2. Build the existing Spark base image first (`docker compose --env-file .env
+   -f infra/compose/compose.lakehouse.yaml build spark`), then the Dagster images.
+   The database/role initialization below is idempotent and checks existing
+   ownership/privileges; it never resets passwords. The current Compose code
+   service receives `ICEBERG_DB_USER`/`ICEBERG_DB_PASSWORD` from `.env` for Spark
+   catalog access and initialization. Do not override them with empty host env
+   values via `run -e NAME`. Configure a nonempty `DAGSTER_DB_PASSWORD` first.
 
 ```bash
 docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   -f infra/compose/compose.dagster.yaml build dagster-webserver dagster-code
 docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   -f infra/compose/compose.dagster.yaml run --rm --no-deps \
-  -e ICEBERG_DB_USER -e ICEBERG_DB_PASSWORD --entrypoint python \
+  --entrypoint python \
   dagster-code /opt/dagster/app/init_metadata.py --execute
 docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   -f infra/compose/compose.dagster.yaml run --rm --no-deps --entrypoint dagster \
@@ -366,3 +368,109 @@ browser-accessible host URL such as `http://localhost:8000`. If local ports are
 occupied, change `API_PORT`, `UI_PORT`, `VITE_API_BASE_URL`, and `CORS_ORIGINS`
 together. Client-side route refreshes are served by the Vite development
 server in this local/demo setup.
+
+
+### Fresh clone versus existing data
+
+Starting Dagster does not restore Bronze objects, Iceberg tables/snapshots, model
+artifacts or Qdrant generation state. See
+`docs/tasks/Dagster_Clean_Clone_Readiness_Audit.md` for the checked prerequisites
+and remaining clean-environment blockers. Clone the committed revision containing
+all required changes; local uncommitted/untracked files are not reproduced by Git.
+Rebuild `dagster-code` after changing `src/` or `configs/` because those paths are
+copied into its image; restarting only reloads bind-mounted orchestration/scripts.
+No fresh-machine end-to-end acceptance is claimed from current-host service health.
+
+
+## Import JSON snapshots into Bronze through Dagster
+
+`import_bronze` imports existing JSON files for TripAdvisor, Foody, TikTok and
+Vexere using the shared source adapters and Bronze writer. It does not crawl a
+website or generate source data. Supply a real source export conforming to its
+adapter; examples under `tests/fixtures/` are synthetic test inputs only.
+
+The input directory is selected by `DAGSTER_OBSERVATION_INPUT_DIR` and mounted
+read-only at `/opt/dagster/inputs` in `dagster-code`. The default host directory
+is `data/dagster-observation-inputs`. Place the JSON file there before launching.
+Do not mount credentials or arbitrary host directories as ingestion inputs.
+
+After changing `src/`, rebuild the code service to avoid a newer job invoking an
+older writer copied into its image:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.dagster.yaml up -d --no-deps --build dagster-code
+```
+
+Open the existing Dagster UI, reload its code location, select `import_bronze`
+and supply Run Config (replace the file/source/date with your real input):
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: tripadvisor
+      snapshot: tripadvisor.json
+      ingest_date: "2026-11-12"
+      execute_writes: true
+```
+
+A manual write Run publishes Parquet and an accepted manifest in the initialized
+`BRONZE_BUCKET`, then reads back and validates the objects in the same Run.
+Default `execute_writes: false` only validates/adapts the local JSON. An unchanged
+already-published batch returns `already_published` only after readback succeeds.
+Rerun an interrupted batch with the same source, input bytes and `ingest_date`;
+the writer reuses valid stored bytes/timestamps and refuses conflicting objects.
+If a published Parquet is missing/corrupt, the Run fails rather than claiming
+success or silently overwriting it. There is no automatic retry or downstream
+Silver materialization. Output metadata supplies the accepted manifest/object
+pins for the next stage; no raw review text is written to Dagster metadata.
+
+## Google Trends ingestion (2020–2026)
+
+```bash
+uv run python -m travel_intelligence.ingestion.google_trends --province 'Hà Nội'
+```
+
+The default destination list is `configs/geography/province_aliases.yaml`;
+`province.yaml` is not present in this repository. This is the project's travel
+geography list (including destinations such as Phú Quốc), not an administrative
+province registry. Supply `--provinces path/to/province.yaml` for another list:
+accepts `geographies: [{geo_id: ..., geo_name: ...}]`,
+`provinces: [{id: ..., name: ...}]`, or a YAML list of names.
+Omit `--province` to ingest every configured destination.
+
+Defaults: keyword `du lịch {province}`, searches originating in Vietnam (`VN`),
+web search, all categories, 2020-01-01 through min(2026-12-31, today).
+Use `--keyword-template '{province}'` to search place names alone.
+This measures interest in destination keywords, not searches from each province.
+The entire time range is requested together; Google chooses the returned time
+resolution. `pytrends.interest_over_time()` supplies timestamps, interest scores and
+`isPartial`, stored in the JSON snapshot and Bronze payload. No future observations or missing-series zeros are generated.
+
+JSON converted from the pytrends DataFrame is cached under `data/google_trends/raw/`. Source-aligned Bronze Parquet
+and manifests use the existing Bronze writer under `data/google_trends/objects/`.
+Reruns with the same query reuse that cache and publication is idempotent.
+For a fresh collection of the same historical window, supply a new `--output`
+directory; revised Google responses form a separate Bronze batch, not an overwrite.
+Consumers must select the intended batch rather than sum repeated collections.
+
+Add `--minio` to publish to an existing bucket using `MINIO_ENDPOINT`,
+`MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, and `S3_BUCKET` from the environment.
+To load the repo `.env`, run with `uv run --env-file .env python -m
+travel_intelligence.ingestion.google_trends --minio`. No bucket is created.
+
+Collection uses `pytrends==4.9.2` (`TrendReq(hl="vi-VN", tz=420)`),
+with a 15-second interval between destination requests. `--max-retries 3`
+allows three total attempts; `--retry-delay 60` waits 60 seconds between attempts
+only for `TooManyRequestsError`. Initialization, `build_payload()` and
+`interest_over_time()` are inside the retry block. Other errors stop immediately;
+exhausted retries raise an error and retain previously completed destinations.
+No sleep occurs after the last failed attempt. Install dependencies with `uv sync`.
+Pytrends uses unofficial Google endpoints, which may change; real-source
+collection is NOT VERIFIED. No proxy rotation or CAPTCHA bypass is used.
+Google's official API alpha has a rolling five-year window, which cannot cover
+all of 2020–2026: https://developers.google.com/search/apis/trends .
+Scores are normalized 0–100 within each individual query window and cannot be
+compared directly between independent destination requests; they are not search
+counts: https://support.google.com/trends/answer/4365533 .

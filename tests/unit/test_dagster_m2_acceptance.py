@@ -66,7 +66,7 @@ def test_disabled_units_are_visible_without_extra_assets_or_write_jobs(monkeypat
     assert set(blocked) == {"tripadvisor_native_enrichment", "tripadvisor_silver_write"}
     assert all(v["status"] == "BLOCKED" for v in blocked.values())
     names = {j.name for j in d.jobs}
-    assert {"index_qdrant", "activate_qdrant"}.isdisjoint(
+    assert {"activate_qdrant"}.isdisjoint(
         names
     )
     assert not d.schedules and not d.sensors

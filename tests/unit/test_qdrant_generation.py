@@ -492,3 +492,140 @@ def test_real_qdrant_json_confidence_roundtrip_is_not_false_conflict():
     assert not payload_matches({**actual, "review_id": "different"}, expected)
     assert not payload_matches({**actual, "confidence": 0.99}, expected)
     assert not payload_matches({**actual, "confidence": float("nan")}, expected)
+
+
+@pytest.mark.parametrize("failed_role", ["reviews", "aspects"])
+def test_fail_fast_stops_after_single_failed_upsert_and_persists_failed(
+    tmp_path, monkeypatch, failed_role
+):
+    from travel_intelligence.qdrant.provisioning import QdrantProvisioningError
+
+    class FailingApi(FakeApi):
+        def __init__(self):
+            super().__init__()
+            self.attempts = []
+
+        def upsert_points(self, name, points):
+            self.attempts.append(name)
+            if name == failed_role:
+                raise OSError("fixture upsert failed")
+            super().upsert_points(name, points)
+
+    monkeypatch.setattr(
+        "travel_intelligence.qdrant.indexing.time.sleep",
+        lambda *_: pytest.fail("fail-fast must never sleep/retry"),
+    )
+    api = FailingApi()
+    store = GenerationStore(tmp_path / "state.json")
+    identity = contract()
+    before = generation_id(identity)
+    with pytest.raises(QdrantProvisioningError, match="1 attempts"):
+        run(api, store, identity, upsert_retries=0, activate=True)
+    assert api.attempts == (
+        ["reviews"] if failed_role == "reviews" else ["reviews", "aspects"]
+    )
+    state = store.load()
+    assert state.get("active") is None
+    record = state["generations"][before]
+    assert record["status"] == "FAILED"
+    assert record["failure_type"] == "QdrantProvisioningError"
+    assert generation_id(record["identity"]) == before
+    if failed_role == "aspects":
+        assert record["verification"]["reviews"]["actual"] == 1
+        assert "review_aspects" not in record["verification"]
+
+
+def test_default_generation_upsert_retry_behavior_is_unchanged(tmp_path, monkeypatch):
+    from travel_intelligence.qdrant.provisioning import QdrantProvisioningError
+
+    class FailingApi(FakeApi):
+        attempts = 0
+
+        def upsert_points(self, name, points):
+            self.attempts += 1
+            raise OSError("fixture failure")
+
+    api = FailingApi()
+    sleeps = []
+    monkeypatch.setattr("travel_intelligence.qdrant.indexing.time.sleep", sleeps.append)
+    with pytest.raises(QdrantProvisioningError, match="4 attempts"):
+        run(api, GenerationStore(tmp_path / "state.json"))
+    assert api.attempts == 4 and len(sleeps) == 3
+
+
+@pytest.mark.parametrize("value", [-1, True, 0.5])
+def test_invalid_retry_configuration_fails_before_state_mutation(tmp_path, value):
+    store = GenerationStore(tmp_path / "state.json")
+    with pytest.raises(GenerationError, match="nonnegative integer"):
+        run(FakeApi(), store, upsert_retries=value)
+    assert not store.path.exists()
+
+
+@pytest.mark.parametrize("fail_fast", [False, True])
+@pytest.mark.parametrize("writes", [False, True])
+def test_cli_retry_flag_forwarding_and_readonly_behavior(
+    tmp_path, monkeypatch, capsys, fail_fast, writes
+):
+    import json
+    from unittest.mock import Mock
+
+    from scripts.qdrant import tripadvisor_index as cli
+
+    identity = contract()
+    embedding = {
+        "model": {"id": "model", "revision": "rev"},
+        "vector": identity["vector"],
+        "inference": {"max_seq_length": 128},
+    }
+    config = {"collections": identity["collections"], "indexing": {"batch_size": 256}}
+    monkeypatch.setattr(
+        cli, "load_provisioning_configs", lambda: (config, embedding, "config-fp")
+    )
+    monkeypatch.setattr(cli, "local_model_path", lambda *_: tmp_path)
+    monkeypatch.setattr(
+        cli,
+        "local_model_fingerprint",
+        lambda *_: identity["embedding_model_fingerprint"],
+    )
+    spark = Mock()
+    monkeypatch.setattr(cli, "build_spark", lambda: spark)
+    monkeypatch.setattr(cli, "read_inputs", lambda *_: ([], []))
+    embedder = Mock(model_fingerprint=identity["embedding_model_fingerprint"])
+    load = Mock(return_value=embedder)
+    monkeypatch.setattr(cli, "MiniLMEmbedder", load)
+    monkeypatch.setattr(cli, "build_review_points", lambda *_args, **kw: [])
+    monkeypatch.setattr(cli, "build_aspect_points", lambda *_args, **kw: [])
+    client = Mock()
+    monkeypatch.setattr(cli, "build_http_client", lambda *_: client)
+    provision = Mock()
+    monkeypatch.setattr(cli, "provision", provision)
+    index = Mock(return_value={"status": "VERIFIED"})
+    monkeypatch.setattr(cli, "index_generation", index)
+    argv = [
+        "index",
+        "--silver-manifest=",
+        "--silver-build-id=build-1",
+        "--review-snapshot=11",
+        "--review-sentiment-snapshot=22",
+        "--review-aspect-sentiment-snapshot=33",
+        f"--state-file={tmp_path / 'state.json'}",
+    ]
+    if fail_fast:
+        argv.append("--fail-fast")
+    if writes:
+        argv.append("--execute-writes")
+    monkeypatch.setattr("sys.argv", argv)
+    cli.main()
+    result = json.loads(capsys.readouterr().out)
+    if writes:
+        index.assert_called_once()
+        assert index.call_args.kwargs["upsert_retries"] == (0 if fail_fast else 3)
+        assert index.call_args.kwargs["activate"] is False
+    else:
+        index.assert_not_called()
+        load.assert_not_called()
+        provision.assert_not_called()
+        assert result["upsert_retries"] == (0 if fail_fast else 3)
+        assert result["index_generation"] == generation_id(identity)
+        assert result["published"] is False
+    spark.stop.assert_called_once()

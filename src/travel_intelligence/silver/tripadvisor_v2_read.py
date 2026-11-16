@@ -23,6 +23,7 @@ from travel_intelligence.sentiment.reuse import (
 from travel_intelligence.sentiment.reuse_config import (
     load_taxonomy_approval,
     reuse_build_fingerprint,
+    sha256_fingerprint,
 )
 from travel_intelligence.sentiment.reuse_read import (
     BronzeObjectPin,
@@ -33,6 +34,7 @@ from travel_intelligence.sentiment.reuse_read import (
 )
 from travel_intelligence.silver.tripadvisor_v2 import (
     PreparedSilverRows,
+    native_build_id,
     TripAdvisorBronzeRecord,
     build_scd2_versions,
     prepare_tripadvisor_rows,
@@ -103,12 +105,16 @@ class TripAdvisorSilverV2BuildAssembler:
     """Coordinates existing G1–G4 rules; it never writes a candidate."""
 
     def __init__(
-        self, bronze: BronzeSnapshotReader, silver: TrinoSnapshotReader
+        self, bronze: BronzeSnapshotReader, silver: TrinoSnapshotReader | None = None
     ) -> None:
         self.bronze = bronze
         self.silver = silver
 
     def assemble(self, build: TripAdvisorSilverV2BuildInput) -> AssemblyResult:
+        if self.silver is None:
+            raise SnapshotConsistencyError(
+                "Enrichment reuse requires its explicit reader"
+            )
         if not build.bronze_pins:
             raise SnapshotConsistencyError("explicit Bronze pins are required")
         snapshots = {pin.table: pin for pin in build.snapshot_pins}
@@ -292,6 +298,69 @@ class TripAdvisorSilverV2BuildAssembler:
             preserved_segments,
             tuple(unique_exclusions[key] for key in sorted(unique_exclusions)),
         )
+
+    def assemble_bronze_only(
+        self,
+        bronze_pins: tuple[BronzeObjectPin, ...],
+    ) -> tuple[PreparedSilverRows, str]:
+        """Normalize pinned Bronze records without requiring enrichment."""
+
+        if not bronze_pins:
+            raise SnapshotConsistencyError("TripAdvisor Bronze input is missing")
+
+        pins = tuple(sorted(bronze_pins, key=lambda p: p.manifest_key))
+
+        if len({p.manifest_key for p in pins}) != len(pins):
+            raise SnapshotConsistencyError("Duplicate Bronze manifest pins")
+
+        self.bronze.verify(pins)
+
+        build_id = native_build_id(pins)
+
+        prepared = []
+        seen = set()
+
+        for raw in self.bronze.records(pins):
+            identity = (
+                str(raw["batch_id"]),
+                int(raw["source_row_index"]),
+            )
+
+            if identity in seen:
+                raise SnapshotConsistencyError("Duplicate Bronze source occurrence")
+
+            seen.add(identity)
+
+            if raw["source_id"] != "tripadvisor":
+                raise SnapshotConsistencyError("Unexpected Bronze source")
+
+            record = TripAdvisorBronzeRecord(
+                batch_id=identity[0],
+                source_row_index=identity[1],
+                bronze_object_uri=str(raw["bronze_object_uri"]),
+                bronze_object_sha256=str(raw["bronze_object_sha256"]),
+                payload_hash=str(raw["payload_hash"]),
+                payload=json.loads(raw["payload_json"]),
+                ingested_at_utc=_parse_utc(raw["ingested_at"]),
+                source_record_id=raw.get("source_record_id"),
+                source_uri=raw.get("source_uri"),
+            )
+
+            prepared.append(
+                prepare_tripadvisor_rows(
+                    record,
+                    selections={},
+                    aggregations={},
+                    build_id=build_id,
+                    taxonomy_version="",
+                    taxonomy_mapping_fingerprint="",
+                )
+            )
+
+        if not prepared:
+            raise SnapshotConsistencyError("No TripAdvisor Bronze records found")
+
+        return _merge(prepared), build_id
 
 
 __all__ = [

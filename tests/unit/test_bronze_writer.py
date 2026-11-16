@@ -26,7 +26,7 @@ class MemoryStore:
         self.objects[key] = data
 
 
-FIXTURE = Path("tests/fixtures/tripadvisor_minimal.json")
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/tripadvisor_minimal.json"
 
 
 def test_publish_readback_and_idempotent_rerun():
@@ -85,3 +85,158 @@ def test_v2_schema_manifest_and_v1_batch_identity_separation():
     assert manifest["contract_version"] == "bronze-contract-v2"
     assert manifest["schema_version"] == "bronze-v2"
 
+
+def test_missing_published_parquet_is_not_reported_as_success():
+    import pytest
+
+    result = adapt_tripadvisor(FIXTURE)
+    store = MemoryStore()
+    published = publish_bronze(store, result)
+    del store.objects[published.parquet_key]
+    with pytest.raises(ValueError, match="Parquet is missing"):
+        publish_bronze(store, result)
+
+
+def test_corrupt_published_payload_is_not_skipped():
+    import pytest
+
+    result = adapt_tripadvisor(FIXTURE)
+    store = MemoryStore()
+    published = publish_bronze(store, result)
+    store.objects[published.parquet_key] = b"corrupt"
+    with pytest.raises(Exception):
+        publish_bronze(store, result)
+
+
+def test_fresh_process_resume_retains_original_timestamp_and_bytes():
+    from datetime import datetime, timezone
+
+    import pytest
+
+    first = adapt_tripadvisor(
+        FIXTURE, ingested_at=datetime(2026, 1, 1, tzinfo=timezone.utc)
+    )
+    second = adapt_tripadvisor(
+        FIXTURE, ingested_at=datetime(2026, 1, 2, tzinfo=timezone.utc)
+    )
+    assert first.batch_id == second.batch_id
+    store = MemoryStore()
+    day = date(2026, 1, 1)
+    with pytest.raises(RuntimeError):
+        publish_bronze(store, first, ingest_date=day, fail_after_staging=True)
+    staged = next(v for k, v in store.objects.items() if "/_staging/" in k)
+    published = publish_bronze(store, second, ingest_date=day)
+    assert store.objects[published.parquet_key] == staged
+    assert (
+        publish_bronze(store, second, ingest_date=date(2026, 1, 3)).status
+        == "already_published"
+    )
+
+
+def test_manifest_identity_mismatch_fails_without_any_writes():
+    import pytest
+
+    result = adapt_tripadvisor(FIXTURE)
+    store = MemoryStore()
+    published = publish_bronze(store, result)
+    manifest = json.loads(store.objects[published.manifest_key])
+    manifest["input_sha256"] = "foreign"
+    store.objects[published.manifest_key] = json.dumps(manifest).encode()
+    before = dict(store.objects)
+    with pytest.raises(ValueError, match="identity"):
+        publish_bronze(store, result)
+    assert before == store.objects
+
+
+def test_final_readback_failure_never_publishes_manifest():
+    import pytest
+
+    class CorruptingStore(MemoryStore):
+        def put(self, key, data, content_type):
+            super().put(
+                key,
+                b"corrupt"
+                if key.endswith(".parquet") and "/_staging/" not in key
+                else data,
+                content_type,
+            )
+
+    store = CorruptingStore()
+    with pytest.raises(ValueError, match="readback"):
+        publish_bronze(store, adapt_tripadvisor(FIXTURE))
+    assert not any("/_manifests/" in key for key in store.objects)
+
+
+def test_missing_or_conflicting_staging_is_never_overwritten():
+    import pytest
+
+    store = MemoryStore()
+    result = adapt_tripadvisor(FIXTURE)
+    with pytest.raises(RuntimeError):
+        publish_bronze(store, result, fail_after_staging=True)
+    key = next(iter(store.objects))
+    store.objects[key] = b"foreign"
+    before = dict(store.objects)
+    with pytest.raises(Exception):
+        publish_bronze(store, result)
+    assert before == store.objects
+
+
+def test_minio_object_store_put_checks_immutable_collision():
+    from unittest.mock import Mock
+
+    import pytest
+
+    from travel_intelligence.ingestion.bronze_writer import MinioObjectStore
+
+    client = Mock()
+    response = Mock()
+    response.read.return_value = b"first"
+    client.get_object.return_value = response
+    store = MinioObjectStore(client, "fixture")
+    store.put("key", b"first", "text/plain")
+    client.put_object.assert_not_called()
+    with pytest.raises(FileExistsError):
+        store.put("key", b"second", "text/plain")
+    client.put_object.assert_not_called()
+
+
+def test_minio_atomic_create_collision_and_no_retry(monkeypatch):
+    from unittest.mock import Mock
+
+    import pytest
+
+    from travel_intelligence.ingestion.bronze_writer import MinioObjectStore
+
+    client = Mock()
+    client.get_presigned_url.return_value = "http://fixture/key?signed=secret"
+    store = MinioObjectStore(client, "fixture")
+    store.http = Mock()
+    response = Mock(status=412)
+    store.http.request.return_value = response
+    monkeypatch.setattr(store, "get", Mock(side_effect=[None, b"foreign"]))
+    with pytest.raises(FileExistsError):
+        store.put("key", b"new", "application/octet-stream")
+    store.http.request.assert_called_once()
+    assert store.http.request.call_args.kwargs["headers"]["If-None-Match"] == "*"
+    assert store.http.request.call_args.kwargs["retries"] is False
+    response.release_conn.assert_called_once()
+
+
+def test_ambiguous_put_error_does_not_expose_signed_url(monkeypatch):
+    from unittest.mock import Mock
+
+    import pytest
+
+    from travel_intelligence.ingestion.bronze_writer import MinioObjectStore
+
+    client = Mock()
+    client.get_presigned_url.return_value = "http://fixture?secret=credential"
+    store = MinioObjectStore(client, "fixture")
+    store.http = Mock()
+    store.http.request.side_effect = OSError("http://fixture?secret=credential")
+    monkeypatch.setattr(store, "get", lambda _: None)
+    with pytest.raises(RuntimeError, match="outcome is unknown") as err:
+        store.put("key", b"bytes", "application/octet-stream")
+    assert "credential" not in str(err.value)
+    store.http.request.assert_called_once()

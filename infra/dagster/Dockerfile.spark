@@ -13,15 +13,19 @@ RUN /usr/local/bin/python3.11 -m venv /opt/dagster/venv \
     && mkdir -p /opt/dagster/home/compute_logs \
     && chown -R 185:185 /opt/dagster/home
 ENV PATH=/opt/dagster/venv/bin:/opt/spark/bin:${PATH} \
-    PYTHONPATH=/workspace/src:/opt/dagster/app:/opt/dagster/app/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip \
+    PYTHONPATH=/opt/dagster/app:/opt/dagster/app/src:/workspace/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip \
     PYSPARK_PYTHON=/usr/local/bin/python3.11 \
     PYSPARK_DRIVER_PYTHON=/opt/dagster/venv/bin/python
 COPY src/travel_intelligence ./src/travel_intelligence
 COPY orchestration ./orchestration
 COPY scripts ./scripts
 COPY configs ./configs
+COPY infra/spark/sql ./infra/spark/sql
 COPY infra/dagster/dagster.yaml infra/dagster/workspace.yaml /opt/dagster/home/
 COPY infra/dagster/init_metadata.py infra/dagster/init_home.py ./
 RUN /opt/dagster/venv/bin/python -c "import sys,pyspark; assert sys.version_info[:2] == (3,11); assert pyspark.__version__ == '3.5.9'"
 USER 185:185
+# Import-only checks: no catalog discovery, Spark session, or data writes.
+# /workspace/src remains a fallback for executors on the existing Spark image.
+RUN /opt/dagster/venv/bin/python -c "from pathlib import Path; import travel_intelligence.silver.tripadvisor_v2 as native; from scripts.silver.load_tripadvisor_v2 import assemble; from orchestration.dagster.jobs import load_tripadvisor_silver_v2; assert Path(native.__file__).resolve().is_relative_to(Path('/opt/dagster/app/src')); assert callable(native.build_native_candidate_manifest); assert callable(assemble); assert load_tripadvisor_silver_v2.name == 'load_tripadvisor_silver_v2'; print('Native Silver loader and Dagster job imports OK')"
 ENTRYPOINT []

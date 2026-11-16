@@ -40,6 +40,8 @@ def test_registration_keeps_assets_and_all_jobs(monkeypatch):
         "plan_tripadvisor_gold",
         "build_dim_geography",
         "build_tripadvisor_gold",
+        "index_qdrant",
+        "import_bronze",
         "load_multisource_silver_v2",
     }
     keys = [a.key.to_user_string() for a in d.assets]

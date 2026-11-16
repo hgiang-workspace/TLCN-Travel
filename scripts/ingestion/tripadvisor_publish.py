@@ -5,12 +5,13 @@ from __future__ import annotations
 
 import argparse
 import os
+from datetime import date
 from pathlib import Path
 
 from minio import Minio
 
 from travel_intelligence.ingestion.bronze_writer import MinioObjectStore, publish_bronze
-from travel_intelligence.ingestion.tripadvisor import adapt_tripadvisor
+from travel_intelligence.ingestion.import_snapshot import prepare_import
 
 
 def main() -> int:
@@ -28,6 +29,11 @@ def main() -> int:
         action="store_true",
         help="allow a snapshot outside tests/fixtures after explicit review",
     )
+    parser.add_argument(
+        "--ingest-date",
+        type=date.fromisoformat,
+        help="YYYY-MM-DD; reuse the original date for interrupted batches",
+    )
     args = parser.parse_args()
     fixture_root = Path("tests/fixtures").resolve()
     if args.snapshot.resolve().parent != fixture_root and not args.allow_local_source:
@@ -35,18 +41,19 @@ def main() -> int:
             "snapshot must be directly under tests/fixtures unless "
             "--allow-local-source is provided"
         )
-    result = adapt_tripadvisor(args.snapshot)
+    result = prepare_import("tripadvisor", args.snapshot)
     client = Minio(
         args.endpoint,
         access_key=os.environ["MINIO_ROOT_USER"],
         secret_key=os.environ["MINIO_ROOT_PASSWORD"],
         secure=args.secure,
     )
-    publication = publish_bronze(MinioObjectStore(client, args.bucket), result)
+    publication = publish_bronze(
+        MinioObjectStore(client, args.bucket), result, ingest_date=args.ingest_date
+    )
     print(publication)
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
