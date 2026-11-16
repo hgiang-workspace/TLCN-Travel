@@ -5,8 +5,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from travel_intelligence.common.fingerprint import sha256_fingerprint
 from travel_intelligence.sentiment.contracts import text_hash
-from travel_intelligence.sentiment.reuse_config import sha256_fingerprint
 
 
 def load_silver_manifest(path):

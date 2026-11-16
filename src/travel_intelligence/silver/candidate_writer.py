@@ -10,7 +10,7 @@ from enum import StrEnum
 from typing import Any, Mapping, Protocol, Sequence
 
 from travel_intelligence.common.atomic_json import write_json
-from travel_intelligence.sentiment.reuse_config import sha256_fingerprint
+from travel_intelligence.common.fingerprint import sha256_fingerprint
 from travel_intelligence.silver.tripadvisor_v2 import (
     KEYS,
     SILVER_TABLES,
@@ -735,7 +735,7 @@ class SparkIcebergCandidateAdapter:
     def candidate_schema(self, table):
         schema = self.spark.table(f"{self.namespace}.{table}").schema
         if table == "review" and self.allow_unenriched_reviews:
-            from pyspark.sql.types import StructType, StructField
+            from pyspark.sql.types import StructField, StructType
 
             return StructType(
                 [
@@ -1114,7 +1114,8 @@ class SparkIcebergCandidateAdapter:
                 self.spark.sql(
                     f"MERGE INTO {qualified} t USING {view} s "
                     "ON t.source_place_version_sk = s.source_place_version_sk "
-                    "WHEN MATCHED THEN UPDATE SET effective_to_utc = s.effective_to_utc, "
+                    "WHEN MATCHED THEN UPDATE SET "
+                    "effective_to_utc = s.effective_to_utc, "
                     "is_current = s.is_current WHEN NOT MATCHED THEN INSERT *"
                 )
             finally:

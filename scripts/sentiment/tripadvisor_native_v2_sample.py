@@ -36,7 +36,7 @@ from travel_intelligence.sentiment.native_v2 import (
     result_fingerprint,
     run_native_enrichment,
 )
-from travel_intelligence.sentiment.reuse_config import load_taxonomy_mapping
+from travel_intelligence.sentiment.taxonomy import load_taxonomy_mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 TAXONOMY = ROOT / "configs/enrichment/sentiment/taxonomy_mapping_v1.1.0.json"
