@@ -6,7 +6,7 @@ from decimal import Decimal
 
 import pytest
 
-from travel_intelligence.ingestion.multisource import (
+from travel_intelligence.ingestion.adapters import (
     adapt_foody,
     adapt_tiktok,
     adapt_vexere,

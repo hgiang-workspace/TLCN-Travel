@@ -14,20 +14,17 @@ import pyarrow.parquet as pq
 import pytest
 from minio import Minio
 
+from travel_intelligence.ingestion.adapters import (
+    adapt_foody,
+    adapt_tiktok,
+    adapt_tripadvisor,
+    adapt_vexere,
+    batch_id_for,
+)
 from travel_intelligence.ingestion.bronze_writer import (
     BRONZE_SCHEMA,
     MinioObjectStore,
     publish_bronze,
-)
-from travel_intelligence.ingestion.multisource import (
-    adapt_foody,
-    adapt_tiktok,
-    adapt_vexere,
-)
-from travel_intelligence.ingestion.tripadvisor import (
-    ADAPTER_VERSION,
-    adapt_tripadvisor,
-    batch_id_for,
 )
 
 FIXTURE_ROOT = Path(__file__).parents[1] / "fixtures"
@@ -154,7 +151,7 @@ def test_bronze_v2_identity_and_recovery(minio_context, tmp_path):
     v1_batch = batch_id_for(
         duplicate_path.read_bytes(),
         "tripadvisor",
-        ADAPTER_VERSION,
+        "tripadvisor-adapter-v1",
         contract_version="bronze-contract-v1",
     )
     assert v1_batch != duplicate.batch_id

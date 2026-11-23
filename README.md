@@ -426,6 +426,21 @@ success or silently overwriting it. There is no automatic retry or downstream
 Silver materialization. Output metadata supplies the accepted manifest/object
 pins for the next stage; no raw review text is written to Dagster metadata.
 
+The shared CLI supports `tripadvisor`, `foody`, `tiktok` and `vexere` using the
+same adapters and Bronze writer as Dagster. With MinIO credentials exported,
+publish a real snapshot using:
+
+```bash
+uv run python -m scripts.ingestion.publish tripadvisor /path/to/tripadvisor.json \
+  --allow-local-source --ingest-date YYYY-MM-DD
+```
+
+Replace `YYYY-MM-DD` with the intended ingestion date and retain it on an
+interrupted batch rerun. Connection options are `--endpoint`, `--bucket` and
+`--secure`. The bucket defaults to `BRONZE_BUCKET`, then `S3_BUCKET`, then
+`travel-lakehouse`. Use Dagster `import_bronze` with `execute_writes: false`
+to validate an input file before publishing.
+
 ## Google Trends ingestion (2020–2026)
 
 ```bash

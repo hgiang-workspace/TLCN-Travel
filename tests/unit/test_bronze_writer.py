@@ -4,13 +4,12 @@ from pathlib import Path
 
 import pyarrow as pa
 
-from travel_intelligence.ingestion.bronze_writer import BRONZE_SCHEMA, publish_bronze
-from travel_intelligence.ingestion.tripadvisor import (
-    ADAPTER_VERSION,
+from travel_intelligence.ingestion.adapters import (
     CONTRACT_VERSION,
     adapt_tripadvisor,
     batch_id_for,
 )
+from travel_intelligence.ingestion.bronze_writer import BRONZE_SCHEMA, publish_bronze
 
 
 class MemoryStore:
@@ -75,7 +74,7 @@ def test_v2_schema_manifest_and_v1_batch_identity_separation():
     v1_batch = batch_id_for(
         FIXTURE.read_bytes(),
         "tripadvisor",
-        ADAPTER_VERSION,
+        "tripadvisor-adapter-v1",
         contract_version="bronze-contract-v1",
     )
     assert CONTRACT_VERSION == "bronze-contract-v2"

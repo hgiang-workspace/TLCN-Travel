@@ -2,8 +2,7 @@
 
 from pathlib import Path
 
-from .multisource import adapt_foody, adapt_tiktok, adapt_vexere
-from .tripadvisor import adapt_tripadvisor
+from .adapters import adapt_foody, adapt_tiktok, adapt_tripadvisor, adapt_vexere
 
 ADAPTERS = {
     "tripadvisor": adapt_tripadvisor,

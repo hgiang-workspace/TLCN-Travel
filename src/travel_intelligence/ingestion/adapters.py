@@ -1,56 +1,157 @@
-"""Foody, TikTok and Vexere source-aligned Bronze adapters."""
+"""Source-aligned Bronze adapters for TripAdvisor, Foody, TikTok and Vexere.
+
+This module performs validation and materializes in-memory Bronze rows only;
+it deliberately has no object-store or Parquet side effects.
+"""
 
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
+
+import rfc8785
 
 from .json_snapshot import read_json_snapshot
-from .tripadvisor import (
-    BronzeRow,
-    ValidationIssue,
-    batch_id_for,
-    canonical_json,
-    payload_hash,
-)
+
+CANONICAL_JSON_VERSION = "canonical-json-v1"
+CONTRACT_VERSION = "bronze-contract-v2"
+
+@dataclass(frozen=True)
+class ValidationIssue:
+    code: str
+    message: str
+    record_position: int
 
 
-class SourceDryRun:
-    def __init__(
-        self,
-        source_id,
-        record_type,
-        nested_field,
-        path,
-        records,
-        raw,
-        rows,
-        warnings,
-        errors,
-        nested_count,
+@dataclass(frozen=True)
+class BronzeRow:
+    source_row_index: int
+    source_id: str
+    record_type: str
+    source_record_id: str
+    source_uri: str | None
+    batch_id: str
+    ingested_at: str
+    source_collected_at_raw: str | None
+    source_file: str
+    payload_hash: str
+    payload_json: str
+
+
+@dataclass(frozen=True)
+class BronzeAdapterResult:
+    source_id: str
+    record_type: str
+    nested_field: str | None
+    source_file: str
+    input_records: int
+    accepted_records: int
+    rejected_records: int
+    nested_review_count: int
+    warnings: tuple[ValidationIssue, ...]
+    errors: tuple[ValidationIssue, ...]
+    batch_id: str
+    input_sha256: str
+    rows: tuple[BronzeRow, ...]
+
+    @property
+    def nested_record_count(self) -> int:
+        """Source-neutral name for the existing Bronze nested count."""
+        return self.nested_review_count
+
+
+def canonical_json(value: Any) -> str:
+    """Return RFC 8785 canonical JSON as a Unicode string."""
+    return rfc8785.dumps(value).decode("utf-8")
+
+
+def payload_hash(payload: dict[str, Any]) -> str:
+    return hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
+
+
+def batch_id_for(
+    raw_input: bytes,
+    source_id: str,
+    adapter_version: str,
+    *,
+    contract_version: str = CONTRACT_VERSION,
+) -> str:
+    parts = (raw_input, CANONICAL_JSON_VERSION, contract_version, adapter_version)
+    digest_input = b"\n".join(
+        part if isinstance(part, bytes) else part.encode("utf-8") for part in parts
+    )
+    digest = hashlib.sha256(digest_input).hexdigest()
+    return f"b_{source_id}_{digest}"
+
+
+def _tripadvisor_identity(record, position):
+    for field, code in (
+        ("record_id", "invalid_record_id"),
+        ("source_url", "invalid_source_url"),
     ):
-        self.source_id = source_id
-        self.record_type = record_type
-        self.nested_field = nested_field
-        self.input_records = len(records)
-        self.accepted_records = len(rows)
-        self.rejected_records = len(errors)
-        self.nested_review_count = nested_count
-        self.nested_record_count = nested_count
-        self.warnings = tuple(warnings)
-        self.errors = tuple(errors)
-        self.rows = tuple(rows)
-        self.input_sha256 = hashlib.sha256(raw).hexdigest()
-        self.batch_id = batch_id_for(raw, source_id, f"{source_id}-adapter-v1")
-        self.source_file = str(Path(path))
+        if not isinstance(record[field], str) or not record[field]:
+            return None, [
+                ValidationIssue(code, f"{field} must be non-empty string", position)
+            ]
+    reviews = record["reviews"]
+    if not isinstance(reviews, list) or any(
+        not isinstance(item, dict) for item in reviews
+    ):
+        return None, [
+            ValidationIssue(
+                "invalid_reviews", "reviews must be an array of objects", position
+            )
+        ]
+    return record["record_id"], []
 
 
-def _run(path, source_id, record_type, required, nested_field, identity, collected):
+def adapt_tripadvisor(
+    path: str | Path,
+    *,
+    ingested_at: datetime | None = None,
+) -> BronzeAdapterResult:
+    def warnings(record, position):
+        if record.get("status") in {"partial", "blocked"}:
+            return [ValidationIssue("crawler_status", str(record["status"]), position)]
+        return []
+
+    return _run(
+        path,
+        "tripadvisor",
+        "place",
+        {"record_id", "source_url", "reviews"},
+        "reviews",
+        _tripadvisor_identity,
+        warnings,
+        ingested_at=ingested_at,
+        collected_fields=("scraped_at",),
+        duplicate_code="duplicate_record_id",
+        validate_identity_first=True,
+    )
+
+
+def _run(
+    path,
+    source_id,
+    record_type,
+    required,
+    nested_field,
+    identity,
+    collected,
+    *,
+    ingested_at=None,
+    collected_fields=("crawl_time", "crawl_date"),
+    duplicate_code="duplicate_source_id",
+    validate_identity_first=False,
+) -> BronzeAdapterResult:
     records, raw = read_json_snapshot(path)
     batch = batch_id_for(raw, source_id, f"{source_id}-adapter-v1")
     ingested = (
-        datetime.now(timezone.utc)
+        (ingested_at or datetime.now(timezone.utc))
+        .astimezone(timezone.utc)
         .isoformat(timespec="microseconds")
         .replace("+00:00", "Z")
     )
@@ -64,6 +165,12 @@ def _run(path, source_id, record_type, required, nested_field, identity, collect
                 ValidationIssue("missing_required_field", ", ".join(missing), position)
             )
             continue
+        source_key, key_warnings = (None, [])
+        if validate_identity_first:
+            source_key, key_warnings = identity(record, position)
+            if source_key is None:
+                errors.extend(key_warnings)
+                continue
         nested = record.get(nested_field)
         if nested_field and (
             not isinstance(nested, list) or any(not isinstance(x, dict) for x in nested)
@@ -76,7 +183,8 @@ def _run(path, source_id, record_type, required, nested_field, identity, collect
                 )
             )
             continue
-        source_key, key_warnings = identity(record, position)
+        if not validate_identity_first:
+            source_key, key_warnings = identity(record, position)
         warnings.extend(key_warnings)
         if source_key is None:
             errors.append(
@@ -88,7 +196,7 @@ def _run(path, source_id, record_type, required, nested_field, identity, collect
         if source_key in seen:
             warnings.append(
                 ValidationIssue(
-                    "duplicate_source_id",
+                    duplicate_code,
                     f"duplicates position {seen[source_key]}",
                     position,
                 )
@@ -106,25 +214,29 @@ def _run(path, source_id, record_type, required, nested_field, identity, collect
                 source_uri=record.get("source_url"),
                 batch_id=batch,
                 ingested_at=ingested,
-                source_collected_at_raw=record.get(
-                    "crawl_time", record.get("crawl_date")
+                source_collected_at_raw=next(
+                    (record[field] for field in collected_fields if field in record),
+                    None,
                 ),
                 source_file=str(Path(path)),
                 payload_hash=payload_hash(record),
                 payload_json=canonical_json(record),
             )
         )
-    return SourceDryRun(
-        source_id,
-        record_type,
-        nested_field,
-        path,
-        records,
-        raw,
-        rows,
-        warnings,
-        errors,
-        nested_count,
+    return BronzeAdapterResult(
+        source_id=source_id,
+        record_type=record_type,
+        nested_field=nested_field,
+        source_file=str(Path(path)),
+        input_records=len(records),
+        accepted_records=len(rows),
+        rejected_records=len(errors),
+        nested_review_count=nested_count,
+        warnings=tuple(warnings),
+        errors=tuple(errors),
+        rows=tuple(rows),
+        input_sha256=hashlib.sha256(raw).hexdigest(),
+        batch_id=batch,
     )
 
 

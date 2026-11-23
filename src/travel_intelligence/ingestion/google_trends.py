@@ -14,8 +14,8 @@ from urllib.parse import urlencode
 
 import yaml
 
+from .adapters import BronzeRow, canonical_json
 from .bronze_writer import LocalObjectStore, MinioObjectStore, publish_bronze
-from .tripadvisor import BronzeRow, canonical_json
 
 BASE = "https://trends.google.com/trends"
 

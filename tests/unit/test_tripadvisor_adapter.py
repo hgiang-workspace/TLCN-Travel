@@ -4,16 +4,16 @@ from pathlib import Path
 
 import pytest
 
+from travel_intelligence.ingestion.adapters import (
+    adapt_tripadvisor,
+    batch_id_for,
+    canonical_json,
+    payload_hash,
+)
 from travel_intelligence.ingestion.json_snapshot import (
     DuplicateJSONKeyError,
     SnapshotReadError,
     read_json_snapshot,
-)
-from travel_intelligence.ingestion.tripadvisor import (
-    adapt_tripadvisor,
-    batch_id,
-    canonical_json,
-    payload_hash,
 )
 
 FIXTURE = Path("tests/fixtures/tripadvisor_minimal.json")
@@ -118,7 +118,11 @@ def test_repeatability_and_duplicate_warning(tmp_path):
     path.write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
     first = adapt_tripadvisor(path)
     second = adapt_tripadvisor(path)
-    assert first.batch_id == second.batch_id == batch_id(path.read_bytes())
+    assert (
+        first.batch_id
+        == second.batch_id
+        == batch_id_for(path.read_bytes(), "tripadvisor", "tripadvisor-adapter-v1")
+    )
     assert [row.payload_hash for row in first.rows] == [
         row.payload_hash for row in second.rows
     ]
@@ -155,4 +159,3 @@ def test_snapshot_reader_rejects_non_array(tmp_path):
     path.write_text(json.dumps({"record_id": "x"}), encoding="utf-8")
     with pytest.raises(SnapshotReadError):
         adapt_tripadvisor(path)
-

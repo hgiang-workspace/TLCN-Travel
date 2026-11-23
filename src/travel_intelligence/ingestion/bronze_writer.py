@@ -13,7 +13,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import urllib3
 
-from .tripadvisor import BronzeRow
+from .adapters import BronzeRow
 
 BRONZE_SCHEMA = pa.schema(
     [
@@ -135,9 +135,9 @@ def publish_bronze(
     """Publish an already validated batch, idempotently and without deletes."""
     if result.rejected_records:
         raise ValueError("cannot publish a batch containing rejected records")
-    source_id = getattr(result, "source_id", "tripadvisor")
-    record_type = getattr(result, "record_type", "place")
-    nested_field = getattr(result, "nested_field", "reviews")
+    source_id = result.source_id
+    record_type = result.record_type
+    nested_field = result.nested_field
     day = (ingest_date or datetime.now(timezone.utc).date()).isoformat()
     base = (
         f"{bucket_prefix}/{source_id}/{record_type}/ingest_date={day}/"

@@ -1,12 +1,12 @@
 import json
 from pathlib import Path
 
-from travel_intelligence.ingestion.bronze_writer import LocalObjectStore, publish_bronze
-from travel_intelligence.ingestion.multisource import (
+from travel_intelligence.ingestion.adapters import (
     adapt_foody,
     adapt_tiktok,
     adapt_vexere,
 )
+from travel_intelligence.ingestion.bronze_writer import LocalObjectStore, publish_bronze
 from travel_intelligence.silver.normalization import normalize_tiktok_row
 
 
