@@ -3,6 +3,7 @@
 import dagster as dg
 
 from orchestration.dagster.jobs import (
+    bronze_ingestion,
     build_dim_geography,
     build_tripadvisor_gold,
     import_bronze,
@@ -11,7 +12,6 @@ from orchestration.dagster.jobs import (
     load_tripadvisor_silver_v2,
     plan_gold,
     plan_tripadvisor_gold,
-    validate_bronze,
 )
 from orchestration.dagster.resources import ObservationResource
 
@@ -45,10 +45,10 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
     available = set(tables)
     if len(available) != len(tables):
         raise ValueError("duplicate physical tables")
-    assets = [dg.AssetSpec("bronze_validation")]
+    assets = []
     for schema, table in sorted(available):
         deps = (
-            [dg.AssetKey("bronze_validation")]
+            [dg.AssetKey("bronze_ingestion")]
             if schema == "silver_v2"
             else [
                 iceberg_key(*parent)
@@ -101,7 +101,7 @@ def observe_states(context):
     # Rediscover on each manual run. Reload the existing code location after
     # catalog DDL to synchronize the declarative UI inventory; no registry/state.
     tables = observer.discover_tables()
-    sources = [(dg.AssetKey("bronze_validation"), observer.bronze)]
+    sources = []
     for schema, table in tables:
         sources.append(
             (
@@ -164,10 +164,9 @@ def defs():
     # Native lazy loader: imports/tests need no live catalog. Catalog failures
     # are load errors, not an invented empty inventory or stale snapshot fallback.
     return dg.Definitions(
-        assets=table_assets(ObservationResource().discover_tables()),
+        assets=[bronze_ingestion, *table_assets(ObservationResource().discover_tables())],
         jobs=[
             observe_current_v2,
-            validate_bronze,
             plan_gold,
             plan_tripadvisor_gold,
             build_dim_geography,

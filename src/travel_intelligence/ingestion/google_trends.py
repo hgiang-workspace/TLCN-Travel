@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -18,6 +19,7 @@ from .adapters import BronzeRow, canonical_json
 from .bronze_writer import LocalObjectStore, MinioObjectStore, publish_bronze
 
 BASE = "https://trends.google.com/trends"
+CSV_OMITTED_QUERY_FIELDS = {"start", "end", "property", "client", "language"}
 
 
 def load_provinces(path: Path) -> list[dict]:
@@ -78,8 +80,6 @@ class PytrendsClient:
                         "time": str(int(timestamp.timestamp())),
                         "value": [int(row[query["keyword"]])],
                     }
-                    if "isPartial" in frame.columns:
-                        point["isPartial"] = bool(row["isPartial"])
                     timeline.append(point)
                 return {"default": {"timelineData": timeline}}
             except exceptions.TooManyRequestsError as exc:
@@ -175,6 +175,53 @@ def prepare_batch(snapshot: dict, source_file: Path):
     )
 
 
+def read_csv_snapshot(path: Path, query: dict) -> dict:
+    timeline = []
+    collected_at = None
+    with path.open(encoding="utf-8", newline="") as source:
+        for row in csv.DictReader(source):
+            if any(
+                row[field] != str(value)
+                for field, value in query.items()
+                if field not in CSV_OMITTED_QUERY_FIELDS
+            ):
+                raise ValueError(f"Cached query mismatch: {path}")
+            if not row["collected_at"] or collected_at not in (None, row["collected_at"]):
+                raise ValueError(f"Invalid collection timestamp: {path}")
+            collected_at = row["collected_at"]
+            timeline.append({"time": row["timestamp"], "value": [int(row["interest"])]})
+    return {
+        "query": query,
+        "response": {"default": {"timelineData": timeline}},
+        "collected_at": collected_at,
+    }
+
+
+def write_csv_snapshot(path: Path, snapshot: dict) -> None:
+    query = {
+        field: value
+        for field, value in snapshot["query"].items()
+        if field not in CSV_OMITTED_QUERY_FIELDS
+    }
+    fields = [*query, "collected_at", "timestamp", "date", "interest"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=fields)
+        writer.writeheader()
+        for point in snapshot["response"]["default"]["timelineData"]:
+            writer.writerow(
+                {
+                    **query,
+                    "collected_at": snapshot["collected_at"],
+                    "timestamp": point["time"],
+                    "date": datetime.fromtimestamp(
+                        int(point["time"]), timezone.utc
+                    ).date().isoformat(),
+                    "interest": point["value"][0],
+                }
+            )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -253,11 +300,17 @@ def main() -> int:
             "language": "vi-VN",
         }
         key = hashlib.sha256(canonical_json(query).encode()).hexdigest()
-        path = args.output / "raw" / f"{key}.json"
-        if path.exists():
-            snapshot = json.loads(path.read_text(encoding="utf-8"))
+        path = args.output / "raw" / f"{key}.csv"
+        legacy_path = path.with_suffix(".json")
+        write_csv = not path.exists()
+        if not write_csv:
+            snapshot = read_csv_snapshot(path, query)
+        elif legacy_path.exists():
+            snapshot = json.loads(legacy_path.read_text(encoding="utf-8"))
             if snapshot["query"] != query:
-                raise ValueError(f"Cached query mismatch: {path}")
+                raise ValueError(f"Cached query mismatch: {legacy_path}")
+            for point in snapshot["response"]["default"]["timelineData"]:
+                point.pop("isPartial", None)
         else:
             response = client.fetch(query)
             snapshot = {
@@ -265,15 +318,14 @@ def main() -> int:
                 "response": response,
                 "collected_at": datetime.now(timezone.utc).isoformat(),
             }
-            # Validate before caching, so empty/error responses do not block retries.
-            prepare_batch(snapshot, path)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("x", encoding="utf-8") as output:
-                json.dump(snapshot, output, ensure_ascii=False)
-        result = publish_bronze(store, prepare_batch(snapshot, path))
+        # Validate before caching, so empty/error responses do not block retries.
+        batch = prepare_batch(snapshot, path)
+        if write_csv:
+            write_csv_snapshot(path, snapshot)
+        result = publish_bronze(store, batch)
         print(
             f"{province['geo_name']}: {result.status}, rows={result.row_count}, "
-            f"parquet={result.parquet_key}",
+            f"csv={path}, parquet={result.parquet_key}",
             flush=True,
         )
     return 0

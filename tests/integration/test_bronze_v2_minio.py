@@ -21,6 +21,10 @@ from travel_intelligence.ingestion.adapters import (
     adapt_vexere,
     batch_id_for,
 )
+from travel_intelligence.ingestion.bronze_read import (
+    BronzeSnapshotReader,
+    pin_bronze_objects,
+)
 from travel_intelligence.ingestion.bronze_writer import (
     BRONZE_SCHEMA,
     MinioObjectStore,
@@ -205,3 +209,66 @@ def test_real_minio_conditional_creation_prevents_overwrite(minio_context):
     with pytest.raises(FileExistsError):
         store.put(key, b"conflict", "application/octet-stream")
     assert store.get(key) == b"first"
+
+
+def test_bronze_v2_minio_sharded_publish_and_read(minio_context, tmp_path):
+    client, bucket = minio_context
+    base_record = json.loads(
+        (FIXTURE_ROOT / "tripadvisor_minimal.json").read_text()
+    )[0]
+    records = [
+        {**base_record, "record_id": f"synthetic-shard-{uuid4().hex}-{index}"}
+        for index in range(5)
+    ]
+    snapshot = tmp_path / "sharded.json"
+    snapshot.write_text(json.dumps(records), encoding="utf-8")
+    adapter_result = adapt_tripadvisor(snapshot)
+    store = MinioObjectStore(client, bucket)
+    publication = publish_bronze(store, adapter_result, shard_size=2)
+
+    assert publication.status == "published"
+    assert publication.parquet_keys == tuple(
+        publication.parquet_key.replace("part-00000", f"part-{index:05d}")
+        for index in range(3)
+    )
+    manifest = json.loads(store.get(publication.manifest_key))
+    assert manifest["parquet_key"] == publication.parquet_keys[0]
+    assert manifest["parquet_keys"] == list(publication.parquet_keys)
+    assert manifest["shard_row_limit"] == 2
+    assert [shard["row_count"] for shard in manifest["shards"]] == [2, 2, 1]
+    assert manifest["row_count"] == 5
+    assert manifest["payload_hashes"] == [
+        row.payload_hash for row in adapter_result.rows
+    ]
+    assert manifest["staging_keys"] == [
+        key.replace("/part-", "/_staging/part-")
+        for key in publication.parquet_keys
+    ]
+
+    for key, shard in zip(
+        publication.parquet_keys, manifest["shards"], strict=True
+    ):
+        assert store.get(key) is not None
+        table = pq.read_table(BytesIO(store.get(key)))
+        assert table.schema == BRONZE_SCHEMA
+        assert table.num_rows == shard["row_count"]
+        assert [row["payload_hash"] for row in table.to_pylist()] == shard[
+            "payload_hashes"
+        ]
+    assert {*publication.parquet_keys} <= _final_objects(
+        client, bucket, "tripadvisor"
+    )
+
+    pins = pin_bronze_objects(store, [publication.manifest_key])
+    reader = BronzeSnapshotReader(store)
+    rows = list(reader.records(pins))
+    assert [row["source_row_index"] for row in rows] == [0, 1, 2, 3, 4]
+    assert {row["bronze_object_uri"] for row in rows} == {
+        f"s3://{key}" for key in publication.parquet_keys
+    }
+    assert len(reader.verify(pins)) == 1 + len(publication.parquet_keys)
+
+    rerun = publish_bronze(store, adapter_result, shard_size=99)
+    assert rerun.status == "already_published"
+    assert rerun.parquet_keys == publication.parquet_keys
+    assert rerun.parquet_key == publication.parquet_key

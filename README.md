@@ -460,10 +460,13 @@ web search, all categories, 2020-01-01 through min(2026-12-31, today).
 Use `--keyword-template '{province}'` to search place names alone.
 This measures interest in destination keywords, not searches from each province.
 The entire time range is requested together; Google chooses the returned time
-resolution. `pytrends.interest_over_time()` supplies timestamps, interest scores and
-`isPartial`, stored in the JSON snapshot and Bronze payload. No future observations or missing-series zeros are generated.
+resolution. The CSV snapshot and Bronze payload store timestamps and interest
+scores. No future observations or missing-series zeros are generated.
 
-JSON converted from the pytrends DataFrame is cached under `data/google_trends/raw/`. Source-aligned Bronze Parquet
+Each query writes a UTF-8 CSV under `data/google_trends/raw/`, with one row per
+timeline point and columns for destination, keyword, search origin, category,
+timezone, collection timestamp, UTC date and interest score. An existing JSON cache for the same query is reused
+to create the CSV without a new Google Trends request. Source-aligned Bronze Parquet
 and manifests use the existing Bronze writer under `data/google_trends/objects/`.
 Reruns with the same query reuse that cache and publication is idempotent.
 For a fresh collection of the same historical window, supply a new `--output`

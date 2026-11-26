@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import re
+import tempfile
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from io import BytesIO
@@ -14,6 +18,25 @@ import pyarrow.parquet as pq
 import urllib3
 
 from .adapters import BronzeRow
+
+SHARD_ROW_LIMIT = 100_000
+PARQUET_CONTENT_TYPE = "application/vnd.apache.parquet"
+MANIFEST_CONTENT_TYPE = "application/json"
+CONTRACT_VERSION = "bronze-contract-v2"
+SCHEMA_VERSION = "bronze-v2"
+
+
+class BronzeWriteError(ValueError):
+    """Base exception for Bronze write operations."""
+
+
+class BronzeIntegrityError(BronzeWriteError):
+    """Raised when written data fails verification."""
+
+
+class BronzeSecurityError(BronzeWriteError):
+    """Raised when an identifier or object key violates sandbox constraints."""
+
 
 BRONZE_SCHEMA = pa.schema(
     [
@@ -47,6 +70,41 @@ class PublicationResult:
     row_count: int
     nested_review_count: int
     payload_hashes: tuple[str, ...]
+    parquet_keys: tuple[str, ...] = ()
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _validate_identifier(value: str, name: str) -> None:
+    """Validate source_id, record_type: lowercase alphanumeric + underscore."""
+    if not isinstance(value, str) or re.fullmatch(r"[a-z][a-z0-9_]*", value) is None:
+        raise BronzeSecurityError(
+            f"{name} must match ^[a-z][a-z0-9_]*$, got: {value!r}"
+        )
+
+
+def _validate_bucket_prefix(value: str) -> None:
+    """Validate bucket_prefix: alphanumeric + / _ -."""
+    if (
+        not isinstance(value, str)
+        or re.fullmatch(r"[a-zA-Z][a-zA-Z0-9/_-]*", value) is None
+    ):
+        raise BronzeSecurityError(
+            f"bucket_prefix must match ^[a-zA-Z][a-zA-Z0-9/_-]*$, got: {value!r}"
+        )
+
+
+def _validate_batch_id(value: str) -> None:
+    """Keep batch ids safe to interpolate into object keys."""
+    if (
+        not isinstance(value, str)
+        or re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}", value) is None
+    ):
+        raise BronzeSecurityError(
+            f"batch_id must match ^[a-zA-Z0-9][a-zA-Z0-9_-]{{0,127}}$, got: {value!r}"
+        )
 
 
 def _rows_table(rows: tuple[BronzeRow, ...]) -> pa.Table:
@@ -74,16 +132,30 @@ def _parquet_bytes(rows: tuple[BronzeRow, ...]) -> bytes:
     return output.getvalue()
 
 
+def _shard_rows(
+    rows: tuple[BronzeRow, ...], shard_size: int
+) -> list[tuple[BronzeRow, ...]]:
+    if not rows:
+        return [()]
+    return [
+        rows[index : index + shard_size]
+        for index in range(0, len(rows), shard_size)
+    ]
+
+
 def _verify_parquet(
     data: bytes, rows: tuple[BronzeRow, ...], nested_field: str | None
 ) -> tuple[int, int]:
-    table = pq.read_table(BytesIO(data))
+    try:
+        table = pq.read_table(BytesIO(data))
+    except Exception as exc:
+        raise BronzeIntegrityError(f"Bronze Parquet is unreadable: {exc}") from exc
     if table.schema != BRONZE_SCHEMA:
-        raise ValueError("Bronze Parquet schema mismatch")
+        raise BronzeIntegrityError("Bronze Parquet schema mismatch")
     actual = table.to_pylist()
     expected = _rows_table(rows).to_pylist()
     if len(actual) != len(expected):
-        raise ValueError("Bronze Parquet row count mismatch")
+        raise BronzeIntegrityError("Bronze Parquet row count mismatch")
     # A resumed process may have a new clock/path. Preserve the first stored
     # ingestion timestamp/source filename while verifying every identity/payload
     # field against the freshly validated, identical raw input.
@@ -94,34 +166,81 @@ def _verify_parquet(
             for name in table.column_names
             if name not in ignored
         ):
-            raise ValueError("Parquet source identity/payload reconciliation failed")
+            raise BronzeIntegrityError(
+                "Parquet source identity/payload reconciliation failed"
+            )
         timestamp = stored["ingested_at"]
         if not isinstance(timestamp, datetime) or timestamp.utcoffset() is None:
-            raise ValueError("Bronze ingestion timestamp is missing or invalid")
+            raise BronzeIntegrityError(
+                "Bronze ingestion timestamp is missing or invalid"
+            )
         if not isinstance(stored["source_file"], str) or not stored["source_file"]:
-            raise ValueError("Bronze source file provenance is missing")
+            raise BronzeIntegrityError("Bronze source file provenance is missing")
     indices = [row["source_row_index"] for row in actual]
     if any(index is None or index < 0 for index in indices) or len(set(indices)) != len(
         indices
     ):
-        raise ValueError("source_row_index must be unique and non-negative")
-    nested_count = (
-        sum(len(json.loads(row["payload_json"])[nested_field]) for row in actual)
-        if nested_field
-        else 0
-    )
+        raise BronzeIntegrityError("source_row_index must be unique and non-negative")
+    nested_count = 0
+    if nested_field:
+        for row in actual:
+            try:
+                nested_count += len(json.loads(row["payload_json"])[nested_field])
+            except (json.JSONDecodeError, KeyError, TypeError) as exc:
+                raise BronzeIntegrityError(
+                    f"Bronze payload_json corrupted: {exc}"
+                ) from exc
     return len(actual), nested_count
 
 
-def _put_verified(store, key, data, content_type):
+def _put_verified(store: ObjectStore, key: str, data: bytes, content_type: str) -> str:
+    """Write object with immutability guarantee; return sha256 of written bytes."""
+    data_hash = _sha256(data)
     existing = store.get(key)
     if existing is not None:
-        if existing != data:
+        if _sha256(existing) != data_hash:
             raise FileExistsError(f"immutable object differs: {key}")
-    else:
-        store.put(key, data, content_type)
-    if store.get(key) != data:
-        raise ValueError(f"object readback failed: {key}")
+        return data_hash
+    store.put(key, data, content_type)
+    readback = store.get(key)
+    if readback is None or _sha256(readback) != data_hash:
+        raise BronzeIntegrityError(f"object readback failed: {key}")
+    return data_hash
+
+
+def _load_manifest(data: bytes) -> dict:
+    try:
+        manifest = json.loads(data)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise BronzeIntegrityError(f"existing manifest is corrupted: {exc}") from exc
+    if not isinstance(manifest, dict):
+        raise BronzeIntegrityError("existing manifest is corrupted: not an object")
+    return manifest
+
+
+def _manifest_parquet_keys(manifest: dict) -> list[str]:
+    keys = manifest.get("parquet_keys")
+    if keys is None:
+        keys = [manifest.get("parquet_key")]
+    if not isinstance(keys, list) or not keys:
+        raise BronzeIntegrityError("existing Bronze manifest has no parquet keys")
+    if any(not isinstance(key, str) or not key for key in keys):
+        raise BronzeIntegrityError("existing Bronze manifest has an invalid object key")
+    return keys
+
+
+def _validate_saved_key(
+    key: str, bucket_prefix: str, source_id: str, record_type: str, batch_id: str
+) -> None:
+    expected_prefix = f"{bucket_prefix}/{source_id}/{record_type}/ingest_date="
+    pattern = rf"/batch_id={re.escape(batch_id)}/part-\d{{5,}}\.parquet$"
+    if (
+        not isinstance(key, str)
+        or not key.startswith(expected_prefix)
+        or "/../" in key
+        or re.search(pattern, key) is None
+    ):
+        raise BronzeIntegrityError("existing Bronze manifest has an invalid object key")
 
 
 def publish_bronze(
@@ -131,10 +250,22 @@ def publish_bronze(
     bucket_prefix: str = "bronze",
     ingest_date: date | None = None,
     fail_after_staging: bool = False,
+    shard_size: int = SHARD_ROW_LIMIT,
 ) -> PublicationResult:
     """Publish an already validated batch, idempotently and without deletes."""
     if result.rejected_records:
-        raise ValueError("cannot publish a batch containing rejected records")
+        raise BronzeWriteError("cannot publish a batch containing rejected records")
+    if (
+        isinstance(shard_size, bool)
+        or not isinstance(shard_size, int)
+        or shard_size < 1
+    ):
+        raise BronzeWriteError("shard_size must be a positive integer")
+    _validate_identifier(result.source_id, "source_id")
+    _validate_identifier(result.record_type, "record_type")
+    _validate_bucket_prefix(bucket_prefix)
+    _validate_batch_id(result.batch_id)
+
     source_id = result.source_id
     record_type = result.record_type
     nested_field = result.nested_field
@@ -143,106 +274,159 @@ def publish_bronze(
         f"{bucket_prefix}/{source_id}/{record_type}/ingest_date={day}/"
         f"batch_id={result.batch_id}"
     )
-    parquet_key = f"{base}/part-00000.parquet"
     manifest_key = f"{bucket_prefix}/_manifests/{source_id}/{result.batch_id}.json"
+
     existing = store.get(manifest_key)
     if existing is not None:
-        manifest = json.loads(existing)
+        manifest = _load_manifest(existing)
         if (
             manifest.get("status") != "success"
             or manifest.get("source_id") != source_id
             or manifest.get("record_type") != record_type
             or manifest.get("batch_id") != result.batch_id
             or manifest.get("input_sha256") != result.input_sha256
-            or manifest.get("contract_version") != "bronze-contract-v2"
-            or manifest.get("schema_version") != "bronze-v2"
+            or manifest.get("contract_version") != CONTRACT_VERSION
+            or manifest.get("schema_version") != SCHEMA_VERSION
         ):
-            raise ValueError("existing Bronze manifest identity/status conflicts")
-        saved_key = manifest.get("parquet_key", "")
-        expected_prefix = f"{bucket_prefix}/{source_id}/{record_type}/ingest_date="
+            raise BronzeWriteError("existing Bronze manifest identity/status conflicts")
+        saved_keys = _manifest_parquet_keys(manifest)
+        saved_shard_size = manifest.get("shard_row_limit", shard_size)
         if (
-            not isinstance(saved_key, str)
-            or not saved_key.startswith(expected_prefix)
-            or not saved_key.endswith(f"/batch_id={result.batch_id}/part-00000.parquet")
-            or "/../" in saved_key
+            isinstance(saved_shard_size, bool)
+            or not isinstance(saved_shard_size, int)
+            or saved_shard_size < 1
         ):
-            raise ValueError("existing Bronze manifest has an invalid object key")
-        data = store.get(saved_key)
-        if data is None:
-            raise ValueError("published Bronze Parquet is missing; no success reported")
-        counts = _verify_parquet(data, result.rows, nested_field)
+            raise BronzeIntegrityError(
+                "existing Bronze manifest shard_row_limit is invalid"
+            )
+        shards = _shard_rows(result.rows, saved_shard_size)
+        if len(saved_keys) != len(shards):
+            raise BronzeIntegrityError(
+                "existing Bronze manifest shard count mismatch"
+            )
+        total_rows = 0
+        total_nested = 0
+        for key, rows in zip(saved_keys, shards, strict=True):
+            _validate_saved_key(
+                key, bucket_prefix, source_id, record_type, result.batch_id
+            )
+            data = store.get(key)
+            if data is None:
+                raise BronzeIntegrityError(
+                    "published Bronze Parquet is missing; no success reported"
+                )
+            row_count, nested_count = _verify_parquet(data, rows, nested_field)
+            total_rows += row_count
+            total_nested += nested_count
         if (
-            counts != (result.accepted_records, result.nested_review_count)
-            or counts
+            (total_rows, total_nested)
+            != (result.accepted_records, result.nested_review_count)
+            or (total_rows, total_nested)
             != (manifest.get("row_count"), manifest.get("nested_review_count"))
             or manifest.get("payload_hashes") != [r.payload_hash for r in result.rows]
         ):
-            raise ValueError("existing Bronze manifest/count reconciliation failed")
+            raise BronzeWriteError(
+                "existing Bronze manifest/count reconciliation failed"
+            )
         return PublicationResult(
-            result.batch_id,
-            "already_published",
-            saved_key,
-            manifest_key,
-            *counts,
-            tuple(r.payload_hash for r in result.rows),
+            batch_id=result.batch_id,
+            status="already_published",
+            parquet_key=saved_keys[0],
+            manifest_key=manifest_key,
+            row_count=total_rows,
+            nested_review_count=total_nested,
+            payload_hashes=tuple(r.payload_hash for r in result.rows),
+            parquet_keys=tuple(saved_keys),
         )
 
-    staging_key = f"{base}/_staging/part-00000.parquet"
-    staged, final = store.get(staging_key), store.get(parquet_key)
-    for saved in (staged, final):
-        if saved is not None:
-            _verify_parquet(saved, result.rows, nested_field)
-    if staged is not None and final is not None and staged != final:
-        raise ValueError("staging/final immutable Bronze bytes differ")
-    # Reuse stored bytes verbatim after interruption, including original times.
-    data = final if final is not None else staged
-    if data is None:
-        data = _parquet_bytes(result.rows)
-    _put_verified(store, staging_key, data, "application/vnd.apache.parquet")
+    shards = _shard_rows(result.rows, shard_size)
+    parquet_keys = [
+        f"{base}/part-{index:05d}.parquet" for index in range(len(shards))
+    ]
+    staging_keys = [
+        f"{base}/_staging/part-{index:05d}.parquet" for index in range(len(shards))
+    ]
+
+    shard_bytes: list[bytes] = []
+    for index, rows in enumerate(shards):
+        staged, final = store.get(staging_keys[index]), store.get(parquet_keys[index])
+        for saved in (staged, final):
+            if saved is not None:
+                _verify_parquet(saved, rows, nested_field)
+        if staged is not None and final is not None and staged != final:
+            raise BronzeIntegrityError("staging/final immutable Bronze bytes differ")
+        data = final if final is not None else staged
+        if data is None:
+            data = _parquet_bytes(rows)
+        shard_bytes.append(data)
+
+    for index, data in enumerate(shard_bytes):
+        _put_verified(store, staging_keys[index], data, PARQUET_CONTENT_TYPE)
     if fail_after_staging:
         raise RuntimeError("simulated failure after staging")
-    row_count, nested_count = _verify_parquet(
-        store.get(staging_key), result.rows, nested_field
-    )
-    if (row_count, nested_count) != (
+
+    total_rows = 0
+    total_nested = 0
+    for index, rows in enumerate(shards):
+        row_count, nested_count = _verify_parquet(
+            store.get(staging_keys[index]), rows, nested_field
+        )
+        total_rows += row_count
+        total_nested += nested_count
+    if (total_rows, total_nested) != (
         result.accepted_records,
         result.nested_review_count,
     ):
-        raise ValueError("Bronze count reconciliation failed")
-    _put_verified(store, parquet_key, data, "application/vnd.apache.parquet")
-    _verify_parquet(store.get(parquet_key), result.rows, nested_field)
-    stored_rows = pq.read_table(BytesIO(data)).to_pylist()
+        raise BronzeIntegrityError("Bronze count reconciliation failed")
+
+    for index, data in enumerate(shard_bytes):
+        _put_verified(store, parquet_keys[index], data, PARQUET_CONTENT_TYPE)
+        _verify_parquet(store.get(parquet_keys[index]), shards[index], nested_field)
+
+    first_rows = pq.read_table(BytesIO(shard_bytes[0])).to_pylist()
     manifest = {
         "source_id": source_id,
         "record_type": record_type,
         "batch_id": result.batch_id,
-        "contract_version": "bronze-contract-v2",
-        "schema_version": "bronze-v2",
+        "contract_version": CONTRACT_VERSION,
+        "schema_version": SCHEMA_VERSION,
         "status": "success",
         "input_sha256": result.input_sha256,
         "ingested_at": (
-            stored_rows[0]["ingested_at"].isoformat()
-            if stored_rows
+            first_rows[0]["ingested_at"].isoformat()
+            if first_rows
             else datetime.now(timezone.utc).isoformat()
         ),
-        "row_count": row_count,
-        "nested_review_count": nested_count,
-        "quarantined_count": result.rejected_records,
-        "parquet_key": parquet_key,
-        "payload_hashes": list(result.rows[i].payload_hash for i in range(row_count)),
+        "row_count": total_rows,
+        "nested_review_count": total_nested,
+        "parquet_key": parquet_keys[0],
+        "parquet_keys": parquet_keys,
+        "shard_row_limit": shard_size,
+        "shards": [
+            {
+                "key": key,
+                "row_count": len(rows),
+                "payload_hashes": [row.payload_hash for row in rows],
+            }
+            for key, rows in zip(parquet_keys, shards, strict=True)
+        ],
+        "payload_hashes": [row.payload_hash for row in result.rows],
         "schema": str(BRONZE_SCHEMA),
-        "staging_key": staging_key,
+        "staging_key": staging_keys[0],
+        "staging_keys": staging_keys,
     }
     manifest_bytes = json.dumps(manifest, ensure_ascii=False, sort_keys=True).encode()
-    _put_verified(store, manifest_key, manifest_bytes, "application/json")
+    _put_verified(store, manifest_key, manifest_bytes, MANIFEST_CONTENT_TYPE)
+
     return PublicationResult(
-        result.batch_id,
-        "published",
-        parquet_key,
-        manifest_key,
-        row_count,
-        nested_count,
-        tuple(result.rows[i].payload_hash for i in range(row_count)),
+        batch_id=result.batch_id,
+        status="published",
+        parquet_key=parquet_keys[0],
+        manifest_key=manifest_key,
+        row_count=total_rows,
+        nested_review_count=total_nested,
+        payload_hashes=tuple(row.payload_hash for row in result.rows),
+        parquet_keys=tuple(parquet_keys),
     )
 
 
@@ -250,18 +434,43 @@ class LocalObjectStore:
     """Filesystem object store used by tests and local dry runs."""
 
     def __init__(self, root: str | Path):
-        self.root = Path(root)
+        self.root = Path(root).resolve()
+
+    def _safe_key(self, key: str) -> Path:
+        """Resolve key to an absolute path inside the store root."""
+        target = (self.root / key).resolve()
+        try:
+            target.relative_to(self.root)
+        except ValueError:
+            raise BronzeSecurityError(
+                f"object key escapes bucket prefix: {key}"
+            ) from None
+        return target
 
     def get(self, key: str) -> bytes | None:
-        path = self.root / key
+        path = self._safe_key(key)
         return path.read_bytes() if path.exists() else None
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
-        path = self.root / key
+        path = self._safe_key(key)
         path.parent.mkdir(parents=True, exist_ok=True)
-        if path.exists() and path.read_bytes() != data:
-            raise FileExistsError(f"immutable object differs: {key}")
-        path.write_bytes(data)
+        if path.exists():
+            if path.read_bytes() != data:
+                raise FileExistsError(f"immutable object differs: {key}")
+            return
+        descriptor, temp_name = tempfile.mkstemp(dir=path.parent)
+        try:
+            with os.fdopen(descriptor, "wb") as handle:
+                handle.write(data)
+            try:
+                os.link(temp_name, path)
+            except FileExistsError:
+                if path.read_bytes() != data:
+                    raise FileExistsError(
+                        f"immutable object differs: {key}"
+                    ) from None
+        finally:
+            Path(temp_name).unlink(missing_ok=True)
 
 
 class MinioObjectStore:
@@ -271,6 +480,15 @@ class MinioObjectStore:
         self.http = urllib3.PoolManager(
             timeout=urllib3.Timeout(connect=5, read=60), retries=False
         )
+
+    def close(self) -> None:
+        self.http.clear()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
 
     def get(self, key: str) -> bytes | None:
         try:
@@ -321,4 +539,14 @@ class MinioObjectStore:
             response.release_conn()
 
 
-__all__ = ["BRONZE_SCHEMA", "LocalObjectStore", "MinioObjectStore", "publish_bronze"]
+__all__ = [
+    "BRONZE_SCHEMA",
+    "BronzeIntegrityError",
+    "BronzeSecurityError",
+    "BronzeWriteError",
+    "LocalObjectStore",
+    "MinioObjectStore",
+    "PublicationResult",
+    "SHARD_ROW_LIMIT",
+    "publish_bronze",
+]

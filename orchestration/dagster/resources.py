@@ -1,20 +1,13 @@
 """Read-only current Iceberg metadata and existing Bronze/Qdrant observations."""
 
-import json
 import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 import dagster as dg
-from minio import Minio
-
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import TrinoDatabase
-from travel_intelligence.ingestion.bronze_read import (
-    BronzeObjectPin,
-    BronzeSnapshotReader,
-)
 from travel_intelligence.qdrant.generation import GenerationStore
 from travel_intelligence.qdrant.indexing import local_model_fingerprint
 from travel_intelligence.qdrant.provisioning import (
@@ -52,61 +45,6 @@ def result(status, scope, **metadata):
 
 class ObservationResource(dg.ConfigurableResource):
     """Paths/env select actual inputs. No production IDs or model loads."""
-
-    bronze_pins_path: str = ""
-
-    def bronze(self):
-        path = self.bronze_pins_path or os.getenv("DAGSTER_BRONZE_PINS")
-        if not path:
-            return result("UNKNOWN", "No accepted Bronze pins configured")
-        pins = tuple(
-            BronzeObjectPin(**item) for item in json.loads(Path(path).read_text())
-        )
-        if not pins:
-            return result("UNKNOWN", "Empty Bronze pin list")
-        return self.validate_bronze(pins, validate_records=False)
-
-    def validate_bronze(self, pins, *, validate_records=True):
-        if not pins:
-            raise ValueError("at least one explicit Bronze pin is required")
-        if len({pin.manifest_key for pin in pins}) != len(pins):
-            raise ValueError("duplicate Bronze manifest pins")
-        client = Minio(
-            os.environ.get("MINIO_ENDPOINT", "minio:9000"),
-            access_key=os.environ["MINIO_ROOT_USER"],
-            secret_key=os.environ["MINIO_ROOT_PASSWORD"],
-            secure=os.getenv("MINIO_SECURE", "false").lower() == "true",
-        )
-        store = GetOnlyObjectStore(
-            client, os.environ.get("BRONZE_BUCKET", "travel-lakehouse")
-        )
-        reader = BronzeSnapshotReader(
-            store, allowed_sources=("tripadvisor", "foody", "tiktok", "vexere")
-        )
-        checks = reader.verify(pins)
-        rows_verified = (
-            sum(1 for _ in reader.records(pins)) if validate_records else None
-        )
-        manifests = [json.loads(store.get(pin.manifest_key)) for pin in pins]
-        return result(
-            "PASS",
-            (
-                "Accepted contract, SHA256, row identities/counts and payload hash list"
-                if validate_records
-                else "Accepted contract and explicit manifest/object SHA256 only"
-            ),
-            objects_verified=len(checks),
-            rows_verified=rows_verified,
-            batches=[
-                {
-                    "batch_id": m["batch_id"],
-                    "source_id": m["source_id"],
-                    "row_count": m["row_count"],
-                }
-                for m in manifests
-            ],
-            pins=[vars(pin) for pin in pins],
-        )
 
     def discover_tables(self) -> tuple[tuple[str, str], ...]:
         """Current physical tables, never a curated list or build registry.

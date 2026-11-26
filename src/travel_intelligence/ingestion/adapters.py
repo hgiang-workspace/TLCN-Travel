@@ -7,6 +7,7 @@ it deliberately has no object-store or Parquet side effects.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,11 +20,17 @@ from .json_snapshot import read_json_snapshot
 CANONICAL_JSON_VERSION = "canonical-json-v1"
 CONTRACT_VERSION = "bronze-contract-v2"
 
+
 @dataclass(frozen=True)
 class ValidationIssue:
     code: str
     message: str
     record_position: int
+
+
+IdentityResult = tuple[str | None, list[ValidationIssue]]
+IdentityFn = Callable[[dict[str, Any], int], IdentityResult]
+WarningsFn = Callable[[dict[str, Any], int], list[ValidationIssue]]
 
 
 @dataclass(frozen=True)
@@ -59,12 +66,10 @@ class BronzeAdapterResult:
 
     @property
     def nested_record_count(self) -> int:
-        """Source-neutral name for the existing Bronze nested count."""
         return self.nested_review_count
 
 
 def canonical_json(value: Any) -> str:
-    """Return RFC 8785 canonical JSON as a Unicode string."""
     return rfc8785.dumps(value).decode("utf-8")
 
 
@@ -87,7 +92,9 @@ def batch_id_for(
     return f"b_{source_id}_{digest}"
 
 
-def _tripadvisor_identity(record, position):
+def _tripadvisor_identity(
+    record: dict[str, Any], position: int
+) -> IdentityResult:
     for field, code in (
         ("record_id", "invalid_record_id"),
         ("source_url", "invalid_source_url"),
@@ -96,15 +103,6 @@ def _tripadvisor_identity(record, position):
             return None, [
                 ValidationIssue(code, f"{field} must be non-empty string", position)
             ]
-    reviews = record["reviews"]
-    if not isinstance(reviews, list) or any(
-        not isinstance(item, dict) for item in reviews
-    ):
-        return None, [
-            ValidationIssue(
-                "invalid_reviews", "reviews must be an array of objects", position
-            )
-        ]
     return record["record_id"], []
 
 
@@ -113,7 +111,7 @@ def adapt_tripadvisor(
     *,
     ingested_at: datetime | None = None,
 ) -> BronzeAdapterResult:
-    def warnings(record, position):
+    def extra_warnings(record: dict[str, Any], position: int) -> list[ValidationIssue]:
         if record.get("status") in {"partial", "blocked"}:
             return [ValidationIssue("crawler_status", str(record["status"]), position)]
         return []
@@ -125,7 +123,7 @@ def adapt_tripadvisor(
         {"record_id", "source_url", "reviews"},
         "reviews",
         _tripadvisor_identity,
-        warnings,
+        extra_warnings,
         ingested_at=ingested_at,
         collected_fields=("scraped_at",),
         duplicate_code="duplicate_record_id",
@@ -134,42 +132,48 @@ def adapt_tripadvisor(
 
 
 def _run(
-    path,
-    source_id,
-    record_type,
-    required,
-    nested_field,
-    identity,
-    collected,
+    path: str | Path,
+    source_id: str,
+    record_type: str,
+    required: set[str],
+    nested_field: str | None,
+    identity: IdentityFn,
+    extra_warnings: WarningsFn,
     *,
-    ingested_at=None,
-    collected_fields=("crawl_time", "crawl_date"),
-    duplicate_code="duplicate_source_id",
-    validate_identity_first=False,
+    ingested_at: datetime | None = None,
+    collected_fields: tuple[str, ...] = ("crawl_time", "crawl_date"),
+    duplicate_code: str = "duplicate_source_id",
+    validate_identity_first: bool = False,
 ) -> BronzeAdapterResult:
     records, raw = read_json_snapshot(path)
     batch = batch_id_for(raw, source_id, f"{source_id}-adapter-v1")
-    ingested = (
-        (ingested_at or datetime.now(timezone.utc))
-        .astimezone(timezone.utc)
-        .isoformat(timespec="microseconds")
-        .replace("+00:00", "Z")
-    )
-    warnings, errors, rows = [], [], []
-    seen = {}
+    ingested = _ingested_timestamp(ingested_at)
+    source_file = str(Path(path).resolve())
+    warnings: list[ValidationIssue] = []
+    errors: list[ValidationIssue] = []
+    rows: list[BronzeRow] = []
+    seen: dict[str, int] = {}
     nested_count = 0
+    rejected = 0
     for position, record in enumerate(records):
         missing = sorted(required - record.keys())
         if missing:
             errors.append(
                 ValidationIssue("missing_required_field", ", ".join(missing), position)
             )
+            rejected += 1
             continue
-        source_key, key_warnings = (None, [])
         if validate_identity_first:
-            source_key, key_warnings = identity(record, position)
+            source_key, key_warnings, identity_error = _safe_identity(
+                identity, record, position
+            )
+            if identity_error is not None:
+                errors.append(identity_error)
+                rejected += 1
+                continue
             if source_key is None:
-                errors.extend(key_warnings)
+                _record_identity_failure(errors, key_warnings, position)
+                rejected += 1
                 continue
         nested = record.get(nested_field)
         if nested_field and (
@@ -182,17 +186,22 @@ def _run(
                     position,
                 )
             )
+            rejected += 1
             continue
         if not validate_identity_first:
-            source_key, key_warnings = identity(record, position)
-        warnings.extend(key_warnings)
-        if source_key is None:
-            errors.append(
-                ValidationIssue(
-                    "missing_source_identity", "no usable source identity", position
-                )
+            source_key, key_warnings, identity_error = _safe_identity(
+                identity, record, position
             )
-            continue
+            if identity_error is not None:
+                errors.append(identity_error)
+                rejected += 1
+                continue
+            if source_key is None:
+                _record_identity_failure(errors, key_warnings, position)
+                rejected += 1
+                continue
+        assert source_key is not None  
+        warnings.extend(key_warnings)
         if source_key in seen:
             warnings.append(
                 ValidationIssue(
@@ -201,9 +210,19 @@ def _run(
                     position,
                 )
             )
-        else:
-            seen[source_key] = position
-        warnings.extend(collected(record, position))
+        warnings.extend(extra_warnings(record, position))
+        try:
+            payload_json = canonical_json(record)
+        except (TypeError, ValueError) as exc:
+            errors.append(
+                ValidationIssue(
+                    "invalid_payload",
+                    f"record cannot be canonicalized: {exc}",
+                    position,
+                )
+            )
+            rejected += 1
+            continue
         nested_count += len(nested) if nested_field else 0
         rows.append(
             BronzeRow(
@@ -211,26 +230,24 @@ def _run(
                 source_id=source_id,
                 record_type=record_type,
                 source_record_id=source_key,
-                source_uri=record.get("source_url"),
+                source_uri=_as_optional_str(record.get("source_url")),
                 batch_id=batch,
                 ingested_at=ingested,
-                source_collected_at_raw=next(
-                    (record[field] for field in collected_fields if field in record),
-                    None,
-                ),
-                source_file=str(Path(path)),
-                payload_hash=payload_hash(record),
-                payload_json=canonical_json(record),
+                source_collected_at_raw=_first_str(record, collected_fields),
+                source_file=source_file,
+                payload_hash=hashlib.sha256(payload_json.encode("utf-8")).hexdigest(),
+                payload_json=payload_json,
             )
         )
+        seen.setdefault(source_key, position)
     return BronzeAdapterResult(
         source_id=source_id,
         record_type=record_type,
         nested_field=nested_field,
-        source_file=str(Path(path)),
+        source_file=source_file,
         input_records=len(records),
         accepted_records=len(rows),
-        rejected_records=len(errors),
+        rejected_records=rejected,
         nested_review_count=nested_count,
         warnings=tuple(warnings),
         errors=tuple(errors),
@@ -240,7 +257,69 @@ def _run(
     )
 
 
-def _foody_identity(record, position):
+def _safe_identity(
+    identity: IdentityFn, record: dict[str, Any], position: int
+) -> tuple[str | None, list[ValidationIssue], ValidationIssue | None]:
+    try:
+        source_key, key_warnings = identity(record, position)
+    except (TypeError, ValueError) as exc:
+        return (
+            None,
+            [],
+            ValidationIssue(
+                "invalid_payload",
+                f"identity cannot be canonicalized: {exc}",
+                position,
+            ),
+        )
+    return source_key, key_warnings, None
+
+
+def _record_identity_failure(
+    errors: list[ValidationIssue],
+    key_warnings: list[ValidationIssue],
+    position: int,
+) -> None:
+    if key_warnings:
+        errors.extend(key_warnings)
+    else:
+        errors.append(
+            ValidationIssue(
+                "missing_source_identity", "no usable source identity", position
+            )
+        )
+
+
+def _as_optional_str(value: Any) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+def _first_str(record: dict[str, Any], fields: tuple[str, ...]) -> str | None:
+    for field in fields:
+        value = record.get(field)
+        if isinstance(value, str) and value:
+            return value
+    return None
+
+
+def _ingested_timestamp(ingested_at: datetime | None) -> str:
+    if ingested_at is None:
+        timestamp = datetime.now(timezone.utc)
+    elif ingested_at.tzinfo is None or ingested_at.utcoffset() is None:
+        timestamp = ingested_at.replace(tzinfo=timezone.utc)
+    else:
+        timestamp = ingested_at.astimezone(timezone.utc)
+    return timestamp.isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+def _foody_identity(record: dict[str, Any], position: int) -> IdentityResult:
+    name = record.get("name")
+    if not isinstance(name, str) or not name.strip():
+        return None, [
+            ValidationIssue(
+                "missing_name", "name must be a non-empty string", position
+            )
+        ]
     url = record.get("source_url")
     if isinstance(url, str) and url:
         return url, []
@@ -256,8 +335,8 @@ def _foody_identity(record, position):
     ]
 
 
-def adapt_foody(path):
-    def warnings(record, position):
+def adapt_foody(path: str | Path) -> BronzeAdapterResult:
+    def extra_warnings(record: dict[str, Any], position: int) -> list[ValidationIssue]:
         result = []
         for field in ("rating_avg", "rating_price", "price_min", "price_max"):
             value = record.get(field)
@@ -265,21 +344,24 @@ def adapt_foody(path):
                 result.append(ValidationIssue("suspicious_value", field, position))
         return result
 
-    return _run(path, "foody", "restaurant", {"name"}, None, _foody_identity, warnings)
+    return _run(
+        path, "foody", "restaurant", {"name"}, None, _foody_identity, extra_warnings
+    )
 
 
-def _tiktok_identity(record, position):
+def _tiktok_identity(record: dict[str, Any], position: int) -> IdentityResult:
     value = record.get("video_id")
     if not isinstance(value, str) or not value:
         return None, [ValidationIssue("missing_video_id", "video_id missing", position)]
     return value, []
 
 
-def adapt_tiktok(path):
-    def warnings(record, position):
+def adapt_tiktok(path: str | Path) -> BronzeAdapterResult:
+    def extra_warnings(record: dict[str, Any], position: int) -> list[ValidationIssue]:
         result = []
         comments = record.get("comments", [])
-        if record.get("comment_count") != len(comments):
+        count = record.get("comment_count")
+        if count is not None and count != len(comments):
             result.append(
                 ValidationIssue(
                     "comment_count_mismatch",
@@ -303,11 +385,11 @@ def adapt_tiktok(path):
         {"video_id", "comments"},
         "comments",
         _tiktok_identity,
-        warnings,
+        extra_warnings,
     )
 
 
-def _vexere_identity(record, position):
+def _vexere_identity(record: dict[str, Any], position: int) -> IdentityResult:
     fields = (
         "origin",
         "destination",
@@ -326,8 +408,8 @@ def _vexere_identity(record, position):
     return value, []
 
 
-def adapt_vexere(path):
-    def warnings(record, position):
+def adapt_vexere(path: str | Path) -> BronzeAdapterResult:
+    def extra_warnings(record: dict[str, Any], position: int) -> list[ValidationIssue]:
         result = []
         if (
             isinstance(record.get("duration_min"), (int, float))
@@ -358,5 +440,11 @@ def adapt_vexere(path):
         "crawl_date",
     }
     return _run(
-        path, "vexere", "transport_offer", required, None, _vexere_identity, warnings
+        path,
+        "vexere",
+        "transport_offer",
+        required,
+        None,
+        _vexere_identity,
+        extra_warnings,
     )

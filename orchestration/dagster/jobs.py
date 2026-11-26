@@ -27,41 +27,30 @@ from travel_intelligence.ingestion.bronze_read import (
 )
 
 
-@dg.op(
-    required_resource_keys={"observer"},
-    config_schema={
-        "pins": [
-            {
-                "manifest_key": str,
-                "manifest_sha256": str,
-                "parquet_key": str,
-                "parquet_sha256": str,
-            }
-        ]
-    },
-    retry_policy=dg.RetryPolicy(max_retries=0),
+PIN_CONFIG = dg.Field(
+    [
+        {
+            "manifest_key": str,
+            "manifest_sha256": str,
+            "parquet_key": str,
+            "parquet_sha256": str,
+            "parquet_keys": dg.Field([str], default_value=[]),
+            "parquet_sha256s": dg.Field([str], default_value=[]),
+        }
+    ],
+    default_value=[],
 )
-def bronze_validation(context):
-    pins = tuple(BronzeObjectPin(**item) for item in context.op_config["pins"])
-    try:
-        summary = context.resources.observer.validate_bronze(pins)
-    except Exception as exc:
-        # Preserve a safe contract reason, not credentials, raw source text or SQL.
-        reason = (
-            str(exc)
-            if isinstance(exc, BronzeConsistencyError)
-            else "check supplied pins, source contract and object-store connectivity"
-        )
-        raise dg.Failure(
-            f"Bronze validation failed ({type(exc).__name__}): {reason}"
-        ) from None
-    context.add_output_metadata({"validation": dg.MetadataValue.json(summary)})
-    context.log.info(
-        "Bronze validation PASS: %s objects, %s rows",
-        summary["objects_verified"],
-        summary["rows_verified"],
+
+
+def _pin_from_config(item: dict) -> BronzeObjectPin:
+    return BronzeObjectPin(
+        manifest_key=item["manifest_key"],
+        manifest_sha256=item["manifest_sha256"],
+        parquet_key=item["parquet_key"],
+        parquet_sha256=item["parquet_sha256"],
+        parquet_keys=item.get("parquet_keys") or [],
+        parquet_sha256s=item.get("parquet_sha256s") or [],
     )
-    return summary
 
 
 def resolve_gold_config(config):
@@ -255,11 +244,6 @@ def gold_planning(context):
 
 
 @dg.job(tags={"dagster/max_retries": "0", "scope": "m2.1-read-only"})
-def validate_bronze():
-    bronze_validation()
-
-
-@dg.job(tags={"dagster/max_retries": "0", "scope": "m2.1-read-only"})
 def plan_gold():
     gold_planning()
 
@@ -426,17 +410,7 @@ def multisource_command(
     config_schema={
         "manifest_keys": [str],
         "preflight_only": dg.Field(bool, default_value=False),
-        "expected_pins": dg.Field(
-            [
-                {
-                    "manifest_key": str,
-                    "manifest_sha256": str,
-                    "parquet_key": str,
-                    "parquet_sha256": str,
-                }
-            ],
-            default_value=[],
-        ),
+        "expected_pins": PIN_CONFIG,
         "execute_writes": dg.Field(bool, default_value=False),
         "timeout_seconds": dg.Field(int, default_value=1800),
     },
@@ -456,7 +430,7 @@ def multisource_loading(context):
     try:
         if config["preflight_only"] or config["execute_writes"]:
             expected = (
-                tuple(BronzeObjectPin(**p) for p in config["expected_pins"]) or None
+                tuple(_pin_from_config(p) for p in config["expected_pins"]) or None
             )
             assembly, pins = _multisource_inputs(keys, expected)
         else:
@@ -990,6 +964,7 @@ def bronze_importing(context):
             bucket=bucket,
             manifest_key=publication.manifest_key,
             parquet_key=publication.parquet_key,
+            parquet_keys=list(publication.parquet_keys),
             object_pins=[asdict(pin) for pin in pins],
         )
     except Exception as error:
@@ -1019,25 +994,23 @@ def bronze_importing(context):
     return summary
 
 
-@dg.job(tags={"dagster/max_retries": "0", "scope": "ingestion-bronze"})
-def import_bronze():
-    bronze_importing()
+bronze_ingestion = dg.AssetsDefinition.from_op(
+    bronze_importing,
+    keys_by_output_name={"result": dg.AssetKey("bronze_ingestion")},
+    group_name="bronze",
+)
+
+import_bronze = dg.define_asset_job(
+    "import_bronze",
+    selection=[bronze_ingestion],
+    tags={"dagster/max_retries": "0", "scope": "ingestion-bronze"},
+)
 
 
 @dg.op(
     config_schema={
         "manifest_keys": [str],
-        "expected_pins": dg.Field(
-            [
-                {
-                    "manifest_key": str,
-                    "manifest_sha256": str,
-                    "parquet_key": str,
-                    "parquet_sha256": str,
-                }
-            ],
-            default_value=[],
-        ),
+        "expected_pins": PIN_CONFIG,
         "execute_writes": dg.Field(bool, default_value=False),
         "preflight_only": dg.Field(bool, default_value=False),
         "timeout_seconds": dg.Field(int, default_value=3600),
@@ -1052,7 +1025,7 @@ def tripadvisor_silver_loading(context):
         raise dg.Failure("Cannot combine write execution and read-only preflight")
     if not 1 <= config["timeout_seconds"] <= 14400:
         raise dg.Failure("timeout_seconds must be between 1 and 14400")
-    expected = tuple(BronzeObjectPin(**pin) for pin in config["expected_pins"]) or None
+    expected = tuple(_pin_from_config(pin) for pin in config["expected_pins"]) or None
     _, pins, build = assemble(config["manifest_keys"], expected)
     if not config["execute_writes"] and not config["preflight_only"]:
         summary = {
