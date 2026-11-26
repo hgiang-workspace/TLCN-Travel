@@ -25,6 +25,10 @@ from travel_intelligence.ingestion.bronze_read import (
     BronzeConsistencyError,
     BronzeObjectPin,
 )
+from travel_intelligence.ingestion.import_snapshot import (
+    ADAPTERS,
+    prepare_import_batches,
+)
 
 
 PIN_CONFIG = dg.Field(
@@ -884,10 +888,7 @@ def index_qdrant():
     config_schema={
         "source": dg.Enum(
             "BronzeImportSource",
-            [
-                dg.EnumValue(name)
-                for name in ("tripadvisor", "foody", "tiktok", "vexere")
-            ],
+            [dg.EnumValue(name) for name in ADAPTERS],
         ),
         "snapshot": str,
         "ingest_date": str,
@@ -909,7 +910,6 @@ def bronze_importing(context):
         MinioObjectStore,
         publish_bronze,
     )
-    from travel_intelligence.ingestion.import_snapshot import prepare_import
 
     config = context.op_config
     try:
@@ -920,27 +920,29 @@ def bronze_importing(context):
         path = (root / config["snapshot"]).resolve()
         if not path.is_relative_to(root) or not path.is_file():
             raise ValueError("snapshot must be an existing file under the input mount")
-        result = prepare_import(config["source"], path)
+        batches = prepare_import_batches(config["source"], path)
     except Exception as error:
         raise dg.Failure(
             f"Bronze input validation failed: {_safe_spark_log(str(error))}"
         ) from None
     summary = {
         "source": config["source"],
-        "batch_id": result.batch_id,
-        "input_sha256": result.input_sha256,
-        "accepted_records": result.accepted_records,
-        "nested_records": result.nested_review_count,
-        "warning_count": len(result.warnings),
+        "batch_count": len(batches),
+        "accepted_records": sum(batch.accepted_records for batch in batches),
+        "nested_records": sum(batch.nested_review_count for batch in batches),
+        "warning_count": sum(len(batch.warnings) for batch in batches),
         "ingest_date": day.isoformat(),
         "writes_authorized": config["execute_writes"],
     }
+    if len(batches) == 1:
+        summary.update(batch_id=batches[0].batch_id, input_sha256=batches[0].input_sha256)
     if not config["execute_writes"]:
         summary["state"] = "DRY_RUN"
         context.add_output_metadata({"summary": dg.MetadataValue.json(summary)})
         return summary
-    manifest_key = f"bronze/_manifests/{config['source']}/{result.batch_id}.json"
+    manifest_key = f"bronze/_manifests/{config['source']}/{batches[0].batch_id}.json"
     store = None
+    completed_batches = []
     try:
         bucket = os.environ.get("BRONZE_BUCKET", "travel-lakehouse")
         client = Minio(
@@ -952,21 +954,50 @@ def bronze_importing(context):
         if not client.bucket_exists(bucket):
             raise ValueError("Bronze bucket is not initialized; run bootstrap first")
         store = MinioObjectStore(client, bucket)
-        publication = publish_bronze(store, result, ingest_date=day)
-        pins = pin_bronze_objects(store, [publication.manifest_key])
+        summary["bucket"] = bucket
         reader = BronzeSnapshotReader(store, allowed_sources=[config["source"]])
-        reader.verify(pins)
-        if sum(1 for _ in reader.records(pins)) != result.accepted_records:
-            raise ValueError("Post-publication row count mismatch")
+        for batch in batches:
+            manifest_key = f"bronze/_manifests/{batch.source_id}/{batch.batch_id}.json"
+            publication = publish_bronze(store, batch, ingest_date=day)
+            pins = pin_bronze_objects(store, [publication.manifest_key])
+            reader.verify(pins)
+            if sum(1 for _ in reader.records(pins)) != batch.accepted_records:
+                raise ValueError("Post-publication row count mismatch")
+            completed_batches.append(
+                {
+                    "batch_id": batch.batch_id,
+                    "input_sha256": batch.input_sha256,
+                    "operation": publication.status,
+                    "rows_updated": (
+                        publication.row_count if publication.status == "published" else 0
+                    ),
+                    "manifest_key": publication.manifest_key,
+                    "parquet_key": publication.parquet_key,
+                    "parquet_keys": list(publication.parquet_keys),
+                    "object_pins": [asdict(pin) for pin in pins],
+                }
+            )
+        published = sum(batch["operation"] == "published" for batch in completed_batches)
+        skipped = len(completed_batches) - published
         summary.update(
             state="VERIFIED",
-            operation=publication.status,
-            bucket=bucket,
-            manifest_key=publication.manifest_key,
-            parquet_key=publication.parquet_key,
-            parquet_keys=list(publication.parquet_keys),
-            object_pins=[asdict(pin) for pin in pins],
+            published_batches=published,
+            skipped_batches=skipped,
+            rows_updated=sum(batch["rows_updated"] for batch in completed_batches),
         )
+        if len(completed_batches) == 1:
+            summary.update(completed_batches[0])
+        else:
+            summary.update(
+                operation=(
+                    "published_and_skipped"
+                    if published and skipped
+                    else completed_batches[0]["operation"]
+                ),
+                batches=completed_batches,
+            )
+        if not published:
+            context.log.info("Thành công, không có dữ liệu mới được cập nhật")
     except Exception as error:
         observed = None
         try:
@@ -985,6 +1016,7 @@ def bronze_importing(context):
                         else "COMMIT_UNKNOWN",
                         "manifest_key": manifest_key,
                         "manifest_observed": observed,
+                        "completed_batches": completed_batches,
                         "failure_type": type(error).__name__,
                     }
                 )

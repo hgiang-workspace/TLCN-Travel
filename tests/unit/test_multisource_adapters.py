@@ -1,12 +1,20 @@
 import json
+from datetime import date
 from pathlib import Path
+
+import pytest
 
 from travel_intelligence.ingestion.adapters import (
     adapt_foody,
     adapt_tiktok,
     adapt_vexere,
 )
+from travel_intelligence.ingestion.bronze_read import (
+    BronzeSnapshotReader,
+    pin_bronze_objects,
+)
 from travel_intelligence.ingestion.bronze_writer import LocalObjectStore, publish_bronze
+from travel_intelligence.ingestion.import_snapshot import prepare_import
 from travel_intelligence.silver.normalization import normalize_tiktok_row
 
 
@@ -105,3 +113,90 @@ def test_changed_tiktok_input_preserves_distinct_observation_history():
     assert recovery_record["social_content"][0]["content_id"] != (
         changed_record["social_content"][0]["content_id"]
     )
+
+
+@pytest.fixture
+def tourism_event():
+    return {
+        "event_id": "event-1",
+        "event_name": "Lễ hội mùa xuân",
+        "event_type": "festival",
+        "province": "Hà Nội",
+        "location": "Hà Nội",
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-03",
+        "description": "Thông tin từ nguồn",
+        "source": "vietnam_tourism",
+        "source_url": "https://example.test/events/event-1",
+        "image_url": None,
+        "crawl_time": "2025-12-01T12:00:00+07:00",
+    }
+
+
+def test_tourism_events_bronze_layout_retry_and_replay(tmp_path, tourism_event):
+    snapshot = tmp_path / "events.json"
+    snapshot.write_text(json.dumps([tourism_event], ensure_ascii=False), encoding="utf-8")
+    result = prepare_import("tourism_events", snapshot)
+    store = LocalObjectStore(tmp_path / "objects")
+    day = date(2026, 1, 1)
+    manifest_key = f"bronze/_manifests/tourism_events/{result.batch_id}.json"
+    with pytest.raises(RuntimeError, match="simulated failure after staging"):
+        publish_bronze(store, result, ingest_date=day, fail_after_staging=True)
+    assert store.get(manifest_key) is None
+
+    publication = publish_bronze(store, result, ingest_date=day)
+    assert publication.status == "published"
+    assert publication.row_count == 1
+    assert publication.manifest_key == manifest_key
+    assert publication.parquet_key == (
+        f"bronze/tourism_events/ingest_date={day}/batch_id={result.batch_id}/"
+        "part-00000.parquet"
+    )
+    manifest = json.loads(store.get(manifest_key))
+    assert manifest["record_type"] == "event"
+    assert manifest["parquet_key"] == publication.parquet_key
+    pins = pin_bronze_objects(store, [manifest_key])
+    reader = BronzeSnapshotReader(store, allowed_sources=["tourism_events"])
+    (row,) = reader.records(pins)
+    assert row["source_record_id"] == tourism_event["event_id"]
+    assert row["source_uri"] == tourism_event["source_url"]
+    assert row["source_collected_at_raw"] == tourism_event["crawl_time"]
+    assert json.loads(row["payload_json"]) == tourism_event
+
+    repeated = publish_bronze(store, result, ingest_date=date(2026, 1, 2))
+    assert repeated.status == "already_published"
+    assert repeated.parquet_keys == publication.parquet_keys
+    assert pin_bronze_objects(store, [manifest_key]) == pins
+
+    snapshot.write_text(
+        json.dumps([{**tourism_event, "end_date": "2026-01-04"}]), encoding="utf-8"
+    )
+    updated = prepare_import("tourism_events", snapshot)
+    assert updated.batch_id != result.batch_id
+    assert updated.rows[0].source_record_id == row["source_record_id"]
+
+
+@pytest.mark.parametrize(
+    ("changes", "code"),
+    [
+        ({"event_id": "event-1"}, "duplicate_event_id"),
+        ({"start_date": "2026-02-30"}, "invalid_start_date"),
+        ({"start_date": "2026-02-01"}, "invalid_date_range"),
+        ({"crawl_time": "2026-01-01T00:00:00"}, "invalid_crawl_time"),
+        ({"province": " "}, "invalid_province"),
+    ],
+)
+def test_tourism_events_reject_invalid_snapshot(tmp_path, tourism_event, changes, code):
+    snapshot = tmp_path / "events.json"
+    rows = [tourism_event, {**tourism_event, "event_id": "event-2", **changes}]
+    snapshot.write_text(json.dumps(rows), encoding="utf-8")
+    with pytest.raises(ValueError, match=f"record 2: {code}"):
+        prepare_import("tourism_events", snapshot)
+
+
+def test_tourism_events_reject_missing_required_field(tmp_path, tourism_event):
+    del tourism_event["start_date"]
+    snapshot = tmp_path / "events.json"
+    snapshot.write_text(json.dumps([tourism_event]), encoding="utf-8")
+    with pytest.raises(ValueError, match="record 1: missing_required_field"):
+        prepare_import("tourism_events", snapshot)

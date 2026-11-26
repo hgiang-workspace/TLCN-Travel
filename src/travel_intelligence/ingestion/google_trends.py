@@ -7,19 +7,31 @@ import csv
 import hashlib
 import json
 import os
+import tempfile
 import time
+from collections.abc import Iterable
 from datetime import date, datetime, timezone
 from pathlib import Path
-from types import SimpleNamespace
 from urllib.parse import urlencode
 
 import yaml
 
-from .adapters import BronzeRow, canonical_json
+from .adapters import BronzeAdapterResult, BronzeRow, canonical_json
 from .bronze_writer import LocalObjectStore, MinioObjectStore, publish_bronze
 
 BASE = "https://trends.google.com/trends"
 CSV_OMITTED_QUERY_FIELDS = {"start", "end", "property", "client", "language"}
+QUERY_FIELDS = CSV_OMITTED_QUERY_FIELDS | {
+    "geo_id",
+    "geo_name",
+    "keyword",
+    "search_geo",
+    "category",
+    "timezone_minutes",
+}
+CSV_POINT_FIELDS = ("collected_at", "timestamp", "date", "interest")
+COMBINED_CSV_FIELDS = (*sorted(QUERY_FIELDS), *CSV_POINT_FIELDS)
+NUMERIC_QUERY_FIELDS = {"category", "timezone_minutes"}
 
 
 def load_provinces(path: Path) -> list[dict]:
@@ -98,8 +110,22 @@ class PytrendsClient:
         raise RuntimeError("Google Trends retry loop ended unexpectedly")
 
 
-def prepare_batch(snapshot: dict, source_file: Path):
+def prepare_snapshot(path: Path) -> BronzeAdapterResult:
+    return prepare_batch(json.loads(path.read_text(encoding="utf-8")), path)
+
+
+def prepare_batch(
+    snapshot: dict, source_file: Path, *, ingested_at: str | None = None
+) -> BronzeAdapterResult:
     query = snapshot["query"]
+    if not isinstance(query, dict) or not QUERY_FIELDS <= query.keys():
+        raise ValueError("Google Trends snapshot is missing query metadata")
+    start, end = date.fromisoformat(query["start"]), date.fromisoformat(query["end"])
+    if start > end:
+        raise ValueError("Google Trends query start must be on or before end")
+    collected_at = snapshot["collected_at"]
+    if datetime.fromisoformat(collected_at).utcoffset() is None:
+        raise ValueError("Google Trends collection timestamp must include a timezone")
     timeline = snapshot["response"]["default"]["timelineData"]
     if not isinstance(timeline, list) or not timeline:
         raise ValueError(
@@ -109,10 +135,17 @@ def prepare_batch(snapshot: dict, source_file: Path):
     raw = canonical_json({"query": query, "response": snapshot["response"]}).encode()
     digest = hashlib.sha256(raw).hexdigest()
     batch_id = f"google-trends-v1-{digest}"
-    now = datetime.now(timezone.utc).isoformat()
+    now = ingested_at or datetime.now(timezone.utc).isoformat()
     rows, seen = [], set()
     for index, point in enumerate(timeline):
-        timestamp = int(point["time"])
+        raw_time = point["time"]
+        if type(raw_time) is not int and (
+            not isinstance(raw_time, str)
+            or not raw_time.isascii()
+            or not raw_time.isdecimal()
+        ):
+            raise ValueError("Invalid Google Trends timeline timestamp")
+        timestamp = int(raw_time)
         period = datetime.fromtimestamp(timestamp, timezone.utc).date()
         values = point["value"]
         if (
@@ -123,11 +156,7 @@ def prepare_batch(snapshot: dict, source_file: Path):
             or not 0 <= values[0] <= 100
         ):
             raise ValueError("Invalid/duplicate Google Trends timeline point")
-        if (
-            not date.fromisoformat(query["start"])
-            <= period
-            <= date.fromisoformat(query["end"])
-        ):
+        if not start <= period <= end:
             raise ValueError("Timeline point is outside requested window")
         seen.add(timestamp)
         payload = canonical_json(
@@ -156,22 +185,26 @@ def prepare_batch(snapshot: dict, source_file: Path):
                 ),
                 batch_id=batch_id,
                 ingested_at=now,
-                source_collected_at_raw=snapshot["collected_at"],
+                source_collected_at_raw=collected_at,
                 source_file=str(source_file),
                 payload_hash=hashlib.sha256(payload.encode()).hexdigest(),
                 payload_json=payload,
             )
         )
-    return SimpleNamespace(
+    return BronzeAdapterResult(
         source_id="google_trends",
         record_type="interest_over_time",
         nested_field=None,
+        source_file=str(source_file),
         rows=tuple(rows),
         batch_id=batch_id,
         input_sha256=digest,
+        input_records=len(rows),
         accepted_records=len(rows),
         rejected_records=0,
         nested_review_count=0,
+        warnings=(),
+        errors=(),
     )
 
 
@@ -197,29 +230,91 @@ def read_csv_snapshot(path: Path, query: dict) -> dict:
     }
 
 
+def prepare_combined_csv(path: Path) -> tuple[BronzeAdapterResult, ...]:
+    ingested_at = datetime.now(timezone.utc).isoformat()
+    snapshots = {}
+    with path.open(encoding="utf-8", newline="") as source:
+        reader = csv.DictReader(source, strict=True)
+        headers = reader.fieldnames or []
+        if len(headers) != len(COMBINED_CSV_FIELDS) or set(headers) != set(
+            COMBINED_CSV_FIELDS
+        ):
+            raise ValueError("Invalid Google Trends combined CSV header")
+        for row in reader:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError("Invalid Google Trends combined CSV row width")
+            if any(not row[field].strip() for field in QUERY_FIELDS - {"property"}):
+                raise ValueError("Google Trends CSV is missing query metadata")
+            query = {
+                field: int(row[field]) if field in NUMERIC_QUERY_FIELDS else row[field]
+                for field in QUERY_FIELDS
+            }
+            snapshot = snapshots.setdefault(
+                canonical_json(query),
+                {
+                    "query": query,
+                    "response": {"default": {"timelineData": []}},
+                    "collected_at": row["collected_at"],
+                },
+            )
+            if snapshot["collected_at"] != row["collected_at"]:
+                raise ValueError("Conflicting collection timestamps for a Trends query")
+            timestamp = row["timestamp"]
+            if not timestamp.isascii() or not timestamp.isdecimal():
+                raise ValueError("Invalid Google Trends timeline timestamp")
+            period = datetime.fromtimestamp(int(timestamp), timezone.utc).date()
+            if row["date"] != period.isoformat():
+                raise ValueError("Google Trends CSV date does not match its timestamp")
+            snapshot["response"]["default"]["timelineData"].append(
+                {"time": timestamp, "value": [int(row["interest"])]}
+            )
+    if not snapshots:
+        raise ValueError("Google Trends combined CSV has no timeline data")
+    return tuple(
+        prepare_batch(snapshot, path, ingested_at=ingested_at)
+        for snapshot in snapshots.values()
+    )
+
+
+def csv_rows(snapshot: dict, query_fields: Iterable[str]):
+    query = {field: snapshot["query"][field] for field in query_fields}
+    for point in snapshot["response"]["default"]["timelineData"]:
+        yield {
+            **query,
+            "collected_at": snapshot["collected_at"],
+            "timestamp": point["time"],
+            "date": datetime.fromtimestamp(int(point["time"]), timezone.utc)
+            .date()
+            .isoformat(),
+            "interest": point["value"][0],
+        }
+
+
 def write_csv_snapshot(path: Path, snapshot: dict) -> None:
-    query = {
-        field: value
-        for field, value in snapshot["query"].items()
-        if field not in CSV_OMITTED_QUERY_FIELDS
-    }
-    fields = [*query, "collected_at", "timestamp", "date", "interest"]
+    query_fields = [
+        field for field in snapshot["query"] if field not in CSV_OMITTED_QUERY_FIELDS
+    ]
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=fields)
+        writer = csv.DictWriter(output, fieldnames=[*query_fields, *CSV_POINT_FIELDS])
         writer.writeheader()
-        for point in snapshot["response"]["default"]["timelineData"]:
-            writer.writerow(
-                {
-                    **query,
-                    "collected_at": snapshot["collected_at"],
-                    "timestamp": point["time"],
-                    "date": datetime.fromtimestamp(
-                        int(point["time"]), timezone.utc
-                    ).date().isoformat(),
-                    "interest": point["value"][0],
-                }
-            )
+        writer.writerows(csv_rows(snapshot, query_fields))
+
+
+def write_combined_csv(path: Path, snapshots: list[dict], batch_ids: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as directory:
+        temporary = Path(directory) / path.name
+        with temporary.open("w", encoding="utf-8", newline="") as output:
+            writer = csv.DictWriter(output, fieldnames=COMBINED_CSV_FIELDS)
+            writer.writeheader()
+            for snapshot in snapshots:
+                writer.writerows(csv_rows(snapshot, QUERY_FIELDS))
+        # The export must round-trip without changing existing Bronze identities.
+        if [batch.batch_id for batch in prepare_combined_csv(temporary)] != batch_ids:
+            raise ValueError("Combined CSV cannot preserve the original Trends batches")
+        temporary.chmod(0o644)
+        temporary.replace(path)
 
 
 def main() -> int:
@@ -248,7 +343,17 @@ def main() -> int:
     parser.add_argument("--retry-delay", type=float, default=60.0)
     parser.add_argument("--output", type=Path, default=Path("data/google_trends"))
     parser.add_argument(
+        "--cache-only", action="store_true", help="Fail if a query is absent from cache"
+    )
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument(
         "--minio", action="store_true", help="Publish to existing MinIO bucket"
+    )
+    destination.add_argument(
+        "--snapshot-dir", type=Path, help="Export JSON snapshots for Dagster import"
+    )
+    destination.add_argument(
+        "--csv-output", type=Path, help="Export all selected queries in one CSV"
     )
     args = parser.parse_args()
     end = min(args.end, date.today())
@@ -286,6 +391,7 @@ def main() -> int:
             os.environ.get("S3_BUCKET", "travel-lakehouse"),
         )
     client = PytrendsClient(args.interval, args.max_retries, args.retry_delay)
+    snapshots, batch_ids = [], []
     for province in provinces:
         query = {
             **province,
@@ -301,6 +407,8 @@ def main() -> int:
         }
         key = hashlib.sha256(canonical_json(query).encode()).hexdigest()
         path = args.output / "raw" / f"{key}.csv"
+        if args.csv_output is not None and args.csv_output.resolve() == path.resolve():
+            raise ValueError("Combined CSV output must differ from the per-query cache")
         legacy_path = path.with_suffix(".json")
         write_csv = not path.exists()
         if not write_csv:
@@ -311,6 +419,8 @@ def main() -> int:
                 raise ValueError(f"Cached query mismatch: {legacy_path}")
             for point in snapshot["response"]["default"]["timelineData"]:
                 point.pop("isPartial", None)
+        elif args.cache_only:
+            raise FileNotFoundError(f"Google Trends cache missing: {path}")
         else:
             response = client.fetch(query)
             snapshot = {
@@ -320,14 +430,31 @@ def main() -> int:
             }
         # Validate before caching, so empty/error responses do not block retries.
         batch = prepare_batch(snapshot, path)
-        if write_csv:
+        if write_csv and not args.cache_only:
             write_csv_snapshot(path, snapshot)
+        if args.csv_output is not None:
+            snapshots.append(snapshot)
+            batch_ids.append(batch.batch_id)
+            continue
+        if args.snapshot_dir is not None:
+            target = args.snapshot_dir / f"{batch.batch_id}.json"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=target.parent) as directory:
+                temporary = Path(directory) / target.name
+                temporary.write_text(canonical_json(snapshot) + "\n", encoding="utf-8")
+                temporary.chmod(0o644)
+                temporary.replace(target)
+            print(f"{province['geo_name']}: snapshot={target}", flush=True)
+            continue
         result = publish_bronze(store, batch)
         print(
             f"{province['geo_name']}: {result.status}, rows={result.row_count}, "
             f"csv={path}, parquet={result.parquet_key}",
             flush=True,
         )
+    if args.csv_output is not None:
+        write_combined_csv(args.csv_output, snapshots, batch_ids)
+        print(f"queries={len(batch_ids)}, snapshot={args.csv_output}", flush=True)
     return 0
 
 

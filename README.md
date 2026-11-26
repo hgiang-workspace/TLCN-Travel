@@ -384,10 +384,9 @@ No fresh-machine end-to-end acceptance is claimed from current-host service heal
 
 ## Import JSON snapshots into Bronze through Dagster
 
-`import_bronze` imports existing JSON files for TripAdvisor, Foody, TikTok and
-Vexere using the shared source adapters and Bronze writer. It does not crawl a
-website or generate source data. Supply a real source export conforming to its
-adapter; examples under `tests/fixtures/` are synthetic test inputs only.
+`import_bronze` imports existing JSON snapshots for TripAdvisor, Foody, TikTok,
+Vexere, Google Trends and tourism events. It also accepts combined Google Trends
+CSV snapshots. Supply a source export that matches its adapter.
 
 The input directory is selected by `DAGSTER_OBSERVATION_INPUT_DIR` and mounted
 read-only at `/opt/dagster/inputs` in `dagster-code`. The default host directory
@@ -410,7 +409,7 @@ ops:
   bronze_importing:
     config:
       source: tripadvisor
-      snapshot: tripadvisor.json
+      snapshot: tripadvisor/tripadvisor_comments.json
       ingest_date: "2026-11-12"
       execute_writes: true
 ```
@@ -419,6 +418,7 @@ A manual write Run publishes Parquet and an accepted manifest in the initialized
 `BRONZE_BUCKET`, then reads back and validates the objects in the same Run.
 Default `execute_writes: false` only validates/adapts the local JSON. An unchanged
 already-published batch returns `already_published` only after readback succeeds.
+It reports `rows_updated: 0` and logs `Thành công, không có dữ liệu mới được cập nhật`.
 Rerun an interrupted batch with the same source, input bytes and `ingest_date`;
 the writer reuses valid stored bytes/timestamps and refuses conflicting objects.
 If a published Parquet is missing/corrupt, the Run fails rather than claiming
@@ -426,8 +426,8 @@ success or silently overwriting it. There is no automatic retry or downstream
 Silver materialization. Output metadata supplies the accepted manifest/object
 pins for the next stage; no raw review text is written to Dagster metadata.
 
-The shared CLI supports `tripadvisor`, `foody`, `tiktok` and `vexere` using the
-same adapters and Bronze writer as Dagster. With MinIO credentials exported,
+The shared CLI supports the same sources and uses the same adapters and Bronze
+writer as Dagster. With MinIO credentials exported,
 publish a real snapshot using:
 
 ```bash
@@ -441,7 +441,83 @@ interrupted batch rerun. Connection options are `--endpoint`, `--bucket` and
 `travel-lakehouse`. Use Dagster `import_bronze` with `execute_writes: false`
 to validate an input file before publishing.
 
+## Tourism events ingestion
+
+Copy the raw snapshot into the Dagster input folder:
+
+```bash
+install -D -m 0644 data/raw/tourism_events.json \
+  data/dagster-observation-inputs/tourism_events/tourism_events.json
+```
+
+Use this run config in `import_bronze` or when materializing `bronze_ingestion`.
+Set `ingest_date` to the intended ingestion date.
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: tourism_events
+      snapshot: tourism_events/tourism_events.json
+      ingest_date: "2026-11-26"
+      execute_writes: true
+```
+
+Bronze keeps one row per event with the original JSON payload and uses
+`event_id` as the source record ID. The adapter requires event identity,
+name, type, province, source, URL, valid start and end dates, and a crawl
+timestamp with timezone. Duplicate event IDs in the same file reject the
+snapshot. Optional fields such as `image_url` may be null.
+
+The default bucket is `travel-lakehouse`. Parquet keys use
+`bronze/tourism_events/ingest_date=<date>/batch_id=<batch_id>/part-*.parquet`.
+The manifest is `bronze/_manifests/tourism_events/<batch_id>.json`.
+The opt-in Dagster integration test accepts
+`TLCN_TOURISM_EVENTS_TEST_SNAPSHOT` as a path relative to its fixture input mount.
+
 ## Google Trends ingestion (2020–2026)
+
+To export all 64 existing cached series (5,312 observations) for one Dagster run:
+
+```bash
+uv run python -m travel_intelligence.ingestion.google_trends \
+  --output data/google_trends_csv \
+  --start 2020-01-01 --end 2026-11-25 \
+  --cache-only \
+  --csv-output data/dagster-observation-inputs/google_trends/google_trends.csv
+```
+
+The date range selects the original query window. Cache-only export fails on a
+missing query and leaves the previous combined file available. Each row carries
+the query metadata, collection timestamp, observation date and interest score.
+Open `bronze_ingestion` or `import_bronze` and use:
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: google_trends
+      snapshot: google_trends/google_trends.csv
+      ingest_date: "2026-11-26"
+      execute_writes: true
+```
+
+In the default bucket `travel-lakehouse`, new Parquet objects use
+`bronze/google_trends/ingest_date=<date>/batch_id=<batch_id>/part-*.parquet`.
+The manifest is `bronze/_manifests/google_trends/<batch_id>.json`.
+Existing manifests continue to point to the original Parquet keys, including
+keys under `interest_over_time/`. The job validates the full CSV before writing
+one Bronze batch per query. Reusing the same CSV skips previously committed
+batches. After an interrupted write, rerun with its original `ingest_date`.
+The summary includes `published_batches`, `skipped_batches`, and `rows_updated`.
+
+The collector's `--snapshot-dir` option still exports per-query JSON snapshots,
+which the same job accepts. For the opt-in Dagster integration test, mount
+a small Trends CSV containing at least two queries alongside the other test
+snapshots and set
+`TLCN_GOOGLE_TRENDS_TEST_SNAPSHOT` to its path relative to the mounted directory.
+
+To collect and write Bronze locally:
 
 ```bash
 uv run python -m travel_intelligence.ingestion.google_trends --province 'Hà Nội'

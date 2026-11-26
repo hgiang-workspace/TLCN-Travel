@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 
 import pyarrow as pa
+import pytest
 
 from travel_intelligence.ingestion.adapters import (
     CONTRACT_VERSION,
@@ -10,6 +11,7 @@ from travel_intelligence.ingestion.adapters import (
     batch_id_for,
 )
 from travel_intelligence.ingestion.bronze_writer import BRONZE_SCHEMA, publish_bronze
+from travel_intelligence.ingestion.google_trends import prepare_batch
 
 
 class MemoryStore:
@@ -35,11 +37,83 @@ def test_publish_readback_and_idempotent_rerun():
     count = len(store.objects)
     second = publish_bronze(store, result, ingest_date=date(2026, 10, 17))
     assert first.status == "published"
+    assert first.parquet_key.startswith("bronze/tripadvisor/place/ingest_date=")
     assert second.status == "already_published"
     assert len(store.objects) == count
     assert first.row_count == 1
     assert first.nested_review_count == 2
     assert json.loads(store.objects[first.manifest_key])["status"] == "success"
+
+
+def test_google_trends_layout_and_staging_retry():
+    snapshot = {
+        "query": {
+            "geo_id": "vn-travel-geo:ha-noi",
+            "geo_name": "Hà Nội",
+            "keyword": "du lịch Hà Nội",
+            "search_geo": "VN",
+            "start": "2026-01-01",
+            "end": "2026-01-31",
+            "category": 0,
+            "property": "",
+            "timezone_minutes": 420,
+            "client": "pytrends",
+            "language": "vi-VN",
+        },
+        "response": {
+            "default": {
+                "timelineData": [
+                    {"time": "1767225600", "value": [42]},
+                    {"time": "1767312000", "value": [50]},
+                ]
+            }
+        },
+        "collected_at": "2026-02-01T00:00:00+00:00",
+    }
+    day = date(2026, 2, 1)
+    result = prepare_batch(snapshot, Path("trends.json"))
+    store = MemoryStore()
+    with pytest.raises(RuntimeError, match="simulated failure after staging"):
+        publish_bronze(
+            store, result, ingest_date=day, shard_size=1, fail_after_staging=True
+        )
+    root = f"bronze/google_trends/ingest_date={day}/batch_id={result.batch_id}"
+    assert set(store.objects) == {
+        f"{root}/_staging/part-00000.parquet",
+        f"{root}/_staging/part-00001.parquet",
+    }
+    first = publish_bronze(store, result, ingest_date=day, shard_size=1)
+    assert first.parquet_keys == (
+        f"{root}/part-00000.parquet",
+        f"{root}/part-00001.parquet",
+    )
+    assert first.row_count == 2
+    assert first.manifest_key == f"bronze/_manifests/google_trends/{result.batch_id}.json"
+    manifest = json.loads(store.objects[first.manifest_key])
+    assert manifest["record_type"] == "interest_over_time"
+    assert manifest["parquet_keys"] == list(first.parquet_keys)
+    replay = prepare_batch(
+        {**snapshot, "collected_at": "2026-02-02T00:00:00+00:00"}, Path("other.json")
+    )
+    assert replay.batch_id == result.batch_id
+    before = dict(store.objects)
+    assert publish_bronze(store, replay).status == "already_published"
+    assert store.objects == before
+
+    legacy = MemoryStore()
+    prefix = "bronze/google_trends/"
+    legacy_prefix = f"{prefix}interest_over_time/"
+    for key, data in before.items():
+        if key != first.manifest_key:
+            legacy.objects[key.replace(prefix, legacy_prefix, 1)] = data
+    legacy.objects[first.manifest_key] = before[first.manifest_key].replace(
+        prefix.encode(), legacy_prefix.encode()
+    )
+    legacy_before = dict(legacy.objects)
+    previous = publish_bronze(legacy, replay)
+    assert previous.status == "already_published"
+    assert "/interest_over_time/" in previous.parquet_key
+    assert legacy.objects == legacy_before
 
 
 def test_failure_leaves_staging_and_retry_publishes():

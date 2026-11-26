@@ -1,7 +1,7 @@
 """Opt-in real Dagster → isolated MinIO fixture imports, never production.
 
 Requires an explicitly prepared disposable Compose project, fresh fixture bucket
-and tests/fixtures mounted as the Dagster input directory. No model/crawler involved.
+and test snapshots mounted as the Dagster input directory. No model/crawler involved.
 """
 
 import json
@@ -93,10 +93,10 @@ print(json.dumps({'bucket':bucket,'objects':objects},sort_keys=True))
     )
     runs = []
 
-    def launch(source, writes):
+    def launch(source, writes, snapshot=None):
         config = {
             "source": source,
-            "snapshot": source + "_minimal.json",
+            "snapshot": snapshot or source + "_minimal.json",
             "ingest_date": "2026-01-01",
             "execute_writes": writes,
         }
@@ -130,8 +130,8 @@ from dagster import DagsterInstance
 rid=sys.stdin.read().strip()
 with DagsterInstance.get() as i:
  logs=i.all_logs(rid)
- assert not any(e.dagster_event and e.dagster_event.event_type_value in
-                ('ASSET_MATERIALIZATION','STEP_UP_FOR_RETRY') for e in logs)
+ assert not any(e.dagster_event and e.dagster_event.event_type_value ==
+                'STEP_UP_FOR_RETRY' for e in logs)
  summaries=[]
  for record in logs:
   e=record.dagster_event
@@ -139,6 +139,10 @@ with DagsterInstance.get() as i:
    metadata=e.event_specific_data.metadata
    if 'summary' in metadata:summaries.append(metadata['summary'].value)
  assert len(summaries)==1
+ summary=summaries[0]
+ if summary.get('operation')=='already_published':
+  assert any('Thành công, không có dữ liệu mới được cập nhật' in e.user_message
+             for e in logs)
  print(json.dumps(summaries[0]))
 """
         summary = json.loads(
@@ -155,19 +159,50 @@ with DagsterInstance.get() as i:
 
     assert launch("tripadvisor", False)["state"] == "DRY_RUN"
     assert objects() == before
+    snapshots = {
+        source: f"{source}_minimal.json"
+        for source in ("tripadvisor", "foody", "tiktok", "vexere")
+    }
+    trends_snapshot = os.getenv("TLCN_GOOGLE_TRENDS_TEST_SNAPSHOT")
+    if trends_snapshot:
+        snapshots["google_trends"] = trends_snapshot
+    events_snapshot = os.getenv("TLCN_TOURISM_EVENTS_TEST_SNAPSHOT")
+    if events_snapshot:
+        snapshots["tourism_events"] = events_snapshot
     first = {}
-    for source in ("tripadvisor", "foody", "tiktok", "vexere"):
-        result = launch(source, True)
+    for source, snapshot in snapshots.items():
+        result = launch(source, True, snapshot)
         assert result["state"] == "VERIFIED" and result["operation"] == "published"
+        assert result["rows_updated"] == result["accepted_records"] > 0
+        if source in {"google_trends", "tourism_events"}:
+            if snapshot.lower().endswith(".csv"):
+                assert result["batch_count"] > 1
+            assert result["published_batches"] == result["batch_count"]
+            for batch in result.get("batches", [result]):
+                batch_id = batch["batch_id"]
+                assert batch["parquet_key"] == (
+                    f"bronze/{source}/ingest_date=2026-01-01/"
+                    f"batch_id={batch_id}/part-00000.parquet"
+                )
+                assert batch["manifest_key"] == (
+                    f"bronze/_manifests/{source}/{batch_id}.json"
+                )
         first[source] = result
     committed = objects()
-    assert len(committed["objects"]) == 12  # Four staged/final/manifest triples.
-    for source in first:
-        result = launch(source, True)
+    assert len(committed["objects"]) == 3 * sum(
+        result["batch_count"] for result in first.values()
+    )
+    for source, snapshot in snapshots.items():
+        result = launch(source, True, snapshot)
         assert (
             result["operation"] == "already_published" and result["state"] == "VERIFIED"
         )
-        assert result["object_pins"] == first[source]["object_pins"]
+        assert result["rows_updated"] == 0
+        assert result["published_batches"] == 0
+        assert result["skipped_batches"] == first[source]["batch_count"]
+        assert [batch["object_pins"] for batch in result.get("batches", [result])] == [
+            batch["object_pins"] for batch in first[source].get("batches", [first[source]])
+        ]
     assert objects() == committed, (
         "Rerun changed objects or their modification timestamps"
     )

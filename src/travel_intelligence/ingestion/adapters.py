@@ -1,4 +1,4 @@
-"""Source-aligned Bronze adapters for TripAdvisor, Foody, TikTok and Vexere.
+"""Source-aligned Bronze adapters for collector JSON snapshots.
 
 This module performs validation and materializes in-memory Bronze rows only;
 it deliberately has no object-store or Parquet side effects.
@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -144,6 +144,7 @@ def _run(
     collected_fields: tuple[str, ...] = ("crawl_time", "crawl_date"),
     duplicate_code: str = "duplicate_source_id",
     validate_identity_first: bool = False,
+    reject_duplicate_ids: bool = False,
 ) -> BronzeAdapterResult:
     records, raw = read_json_snapshot(path)
     batch = batch_id_for(raw, source_id, f"{source_id}-adapter-v1")
@@ -200,16 +201,17 @@ def _run(
                 _record_identity_failure(errors, key_warnings, position)
                 rejected += 1
                 continue
-        assert source_key is not None  
+        assert source_key is not None
         warnings.extend(key_warnings)
         if source_key in seen:
-            warnings.append(
-                ValidationIssue(
-                    duplicate_code,
-                    f"duplicates position {seen[source_key]}",
-                    position,
-                )
+            issue = ValidationIssue(
+                duplicate_code, f"duplicates position {seen[source_key]}", position
             )
+            if reject_duplicate_ids:
+                errors.append(issue)
+                rejected += 1
+                continue
+            warnings.append(issue)
         warnings.extend(extra_warnings(record, position))
         try:
             payload_json = canonical_json(record)
@@ -447,4 +449,72 @@ def adapt_vexere(path: str | Path) -> BronzeAdapterResult:
         None,
         _vexere_identity,
         extra_warnings,
+    )
+
+
+TOURISM_EVENT_TEXT_FIELDS = (
+    "event_id",
+    "event_name",
+    "event_type",
+    "province",
+    "source",
+    "source_url",
+)
+
+
+def _tourism_event_identity(record: dict[str, Any], position: int) -> IdentityResult:
+    for field in TOURISM_EVENT_TEXT_FIELDS:
+        value = record[field]
+        if not isinstance(value, str) or not value.strip():
+            return None, [
+                ValidationIssue(f"invalid_{field}", "Expected nonempty text", position)
+            ]
+
+    dates = []
+    for field in ("start_date", "end_date"):
+        value = record[field]
+        try:
+            parsed = date.fromisoformat(value)
+        except (TypeError, ValueError):
+            parsed = None
+        if parsed is None or parsed.isoformat() != value:
+            return None, [
+                ValidationIssue(f"invalid_{field}", "Expected YYYY-MM-DD", position)
+            ]
+        dates.append(parsed)
+    start, end = dates
+    if start > end:
+        return None, [
+            ValidationIssue(
+                "invalid_date_range", "start_date is after end_date", position
+            )
+        ]
+
+    try:
+        collected_at = datetime.fromisoformat(record["crawl_time"])
+    except (TypeError, ValueError):
+        collected_at = None
+    if collected_at is None or collected_at.utcoffset() is None:
+        return None, [
+            ValidationIssue(
+                "invalid_crawl_time",
+                "Expected an ISO timestamp with timezone",
+                position,
+            )
+        ]
+    return record["event_id"], []
+
+
+def adapt_tourism_events(path: str | Path) -> BronzeAdapterResult:
+    return _run(
+        path,
+        "tourism_events",
+        "event",
+        {*TOURISM_EVENT_TEXT_FIELDS, "start_date", "end_date", "crawl_time"},
+        None,
+        _tourism_event_identity,
+        lambda *_: [],
+        collected_fields=("crawl_time",),
+        duplicate_code="duplicate_event_id",
+        reject_duplicate_ids=True,
     )

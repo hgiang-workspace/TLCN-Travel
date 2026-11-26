@@ -160,6 +160,9 @@ def _verify_parquet(
     # ingestion timestamp/source filename while verifying every identity/payload
     # field against the freshly validated, identical raw input.
     ignored = {"ingested_at", "source_file"}
+    if rows and rows[0].source_id == "google_trends":
+        # Trends batch identity excludes the collection clock.
+        ignored.add("source_collected_at_raw")
     for stored, wanted in zip(actual, expected, strict=True):
         if any(
             stored[name] != wanted[name]
@@ -229,17 +232,25 @@ def _manifest_parquet_keys(manifest: dict) -> list[str]:
     return keys
 
 
-def _validate_saved_key(
-    key: str, bucket_prefix: str, source_id: str, record_type: str, batch_id: str
-) -> None:
-    expected_prefix = f"{bucket_prefix}/{source_id}/{record_type}/ingest_date="
-    pattern = rf"/batch_id={re.escape(batch_id)}/part-\d{{5,}}\.parquet$"
-    if (
-        not isinstance(key, str)
-        or not key.startswith(expected_prefix)
-        or "/../" in key
-        or re.search(pattern, key) is None
-    ):
+def _parquet_prefixes(
+    bucket_prefix: str, source_id: str, record_type: str
+) -> tuple[str, ...]:
+    source_prefix = f"{bucket_prefix}/{source_id}"
+    record_prefix = f"{source_prefix}/{record_type}"
+    if source_id == "google_trends":
+        return source_prefix, record_prefix
+    if source_id == "tourism_events":
+        return (source_prefix,)
+    return (record_prefix,)
+
+
+def _validate_saved_key(key: str, parquet_prefixes: tuple[str, ...], batch_id: str) -> None:
+    roots = "|".join(re.escape(prefix) for prefix in parquet_prefixes)
+    pattern = (
+        rf"(?:{roots})/ingest_date=\d{{4}}-\d{{2}}-\d{{2}}"
+        rf"/batch_id={re.escape(batch_id)}/part-\d{{5,}}\.parquet"
+    )
+    if re.fullmatch(pattern, key) is None:
         raise BronzeIntegrityError("existing Bronze manifest has an invalid object key")
 
 
@@ -270,10 +281,8 @@ def publish_bronze(
     record_type = result.record_type
     nested_field = result.nested_field
     day = (ingest_date or datetime.now(timezone.utc).date()).isoformat()
-    base = (
-        f"{bucket_prefix}/{source_id}/{record_type}/ingest_date={day}/"
-        f"batch_id={result.batch_id}"
-    )
+    parquet_prefixes = _parquet_prefixes(bucket_prefix, source_id, record_type)
+    base = f"{parquet_prefixes[0]}/ingest_date={day}/batch_id={result.batch_id}"
     manifest_key = f"{bucket_prefix}/_manifests/{source_id}/{result.batch_id}.json"
 
     existing = store.get(manifest_key)
@@ -307,9 +316,7 @@ def publish_bronze(
         total_rows = 0
         total_nested = 0
         for key, rows in zip(saved_keys, shards, strict=True):
-            _validate_saved_key(
-                key, bucket_prefix, source_id, record_type, result.batch_id
-            )
+            _validate_saved_key(key, parquet_prefixes, result.batch_id)
             data = store.get(key)
             if data is None:
                 raise BronzeIntegrityError(
