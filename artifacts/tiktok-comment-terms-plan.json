@@ -1,0 +1,592 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "silver_snapshot_id": "715064891720855514",
+  "silver_build_id": "sha256:509fe6fbe81b75235a256176474a2191aa3bfd3d741ba51e7131ca34a836708a",
+  "comment_count": 13241,
+  "empty_comments": 0,
+  "comments_with_terms": 11497,
+  "distinct_terms": 10629,
+  "comments_without_terms": 1744,
+  "counting_basis": "distinct_comment_sk_containing_term",
+  "tokenizer": "underthesea",
+  "tokenizer_version": "9.5.0",
+  "processor_sha256": "8936109161ebb74e26750532990c0b424f0e5d2710ed18b710eb008c434ddc21",
+  "stopwords": [
+    "anh",
+    "b\u1ea1n",
+    "cho",
+    "ch\u1ecb",
+    "c\u00f2n",
+    "c\u00f3",
+    "c\u0169ng",
+    "c\u1ee7a",
+    "em",
+    "g\u00ec",
+    "lu\u00f4n",
+    "l\u00e0",
+    "l\u00ean",
+    "l\u1eafm",
+    "m\u00e0",
+    "m\u00ecnh",
+    "m\u1edbi",
+    "nha",
+    "nh\u00e9",
+    "nh\u01b0ng",
+    "n\u00e0o",
+    "n\u00e0y",
+    "n\u00e8",
+    "qu\u00e1",
+    "r\u1ed3i",
+    "th\u00ec",
+    "trong",
+    "t\u00f4i",
+    "t\u1ea1i",
+    "v\u00e0",
+    "v\u00e0o",
+    "v\u1eady",
+    "v\u1ec1",
+    "v\u1edbi",
+    "xin",
+    "\u00e1",
+    "\u0111i",
+    "\u0111\u00e2u",
+    "\u0111\u00e2y",
+    "\u0111\u00e3",
+    "\u0111\u00f3",
+    "\u0111\u01b0\u1ee3c",
+    "\u0111\u1ebfn",
+    "\u0111\u1ec3",
+    "\u01a1i",
+    "\u1ea1",
+    "\u1edf"
+  ],
+  "negation_aliases": {
+    "ko": "kh\u00f4ng"
+  },
+  "protected_phrases": [
+    "a di \u0111\u00e0 ph\u1eadt",
+    "nam mo a di \u0111\u00e0 ph\u1eadt",
+    "nam m\u00f4 a di \u0111a ph\u1eadt",
+    "nam m\u00f4 a di \u0111\u00e0 phat",
+    "nam m\u00f4 a di \u0111\u00e0 ph\u1eadt",
+    "nam m\u00f4 a mi \u0111\u00e0 ph\u1eadt",
+    "nam m\u00f4 cao \u0111\u00e0i ti\u00ean \u00f4ng \u0111\u1ea1i b\u1ed3 t\u00e1t ma ha t\u00e1t",
+    "nam m\u00f4 quan th\u1ebf \u00e2m b\u1ed3 t\u00e1t",
+    "nam m\u00f4 qu\u00e1n th\u1ebf \u00e2m b\u1ed3 t\u00e1t"
+  ],
+  "phrase_variant_policy": "preserve_source_spelling_no_variant_merging",
+  "cloud_excluded_standalone_terms": [
+    "ch\u01b0a",
+    "ch\u1ea3",
+    "ch\u1eb3ng",
+    "kh\u00f4ng",
+    "\u0111\u1eebng"
+  ],
+  "negation_rule": "immediate_next_token_only",
+  "note": "Exploratory term frequency, not sentiment. Different comment keys with identical text remain separate. Negation handling is heuristic.",
+  "top_terms": [
+    {
+      "term": "\u0111\u1eb9p",
+      "comment_count": 1115,
+      "video_count": 627
+    },
+    {
+      "term": "kh\u00f4ng",
+      "comment_count": 618,
+      "video_count": 464
+    },
+    {
+      "term": "gi\u00e1",
+      "comment_count": 381,
+      "video_count": 200
+    },
+    {
+      "term": "hay",
+      "comment_count": 378,
+      "video_count": 295
+    },
+    {
+      "term": "ng\u01b0\u1eddi",
+      "comment_count": 341,
+      "video_count": 278
+    },
+    {
+      "term": "nh\u00e0",
+      "comment_count": 296,
+      "video_count": 228
+    },
+    {
+      "term": "ch\u1ed7",
+      "comment_count": 283,
+      "video_count": 227
+    },
+    {
+      "term": "nhi\u1ec1u",
+      "comment_count": 261,
+      "video_count": 234
+    },
+    {
+      "term": "v\u00e9",
+      "comment_count": 259,
+      "video_count": 162
+    },
+    {
+      "term": "sao",
+      "comment_count": 255,
+      "video_count": 220
+    },
+    {
+      "term": "tui",
+      "comment_count": 255,
+      "video_count": 205
+    },
+    {
+      "term": "ng\u00e0y",
+      "comment_count": 252,
+      "video_count": 218
+    },
+    {
+      "term": "c\u00e1i",
+      "comment_count": 250,
+      "video_count": 200
+    },
+    {
+      "term": "m\u1ea5y",
+      "comment_count": 237,
+      "video_count": 199
+    },
+    {
+      "term": "ph\u1ea3i",
+      "comment_count": 237,
+      "video_count": 211
+    },
+    {
+      "term": "\u0111c",
+      "comment_count": 226,
+      "video_count": 205
+    },
+    {
+      "term": "th\u1ea5y",
+      "comment_count": 221,
+      "video_count": 200
+    },
+    {
+      "term": "l\u1ea1i",
+      "comment_count": 206,
+      "video_count": 183
+    },
+    {
+      "term": "nam m\u00f4 a di \u0111\u00e0 ph\u1eadt",
+      "comment_count": 202,
+      "video_count": 89
+    },
+    {
+      "term": "ch\u00f9a",
+      "comment_count": 199,
+      "video_count": 96
+    },
+    {
+      "term": "n\u0103m",
+      "comment_count": 199,
+      "video_count": 164
+    },
+    {
+      "term": "l\u1ea7n",
+      "comment_count": 197,
+      "video_count": 162
+    },
+    {
+      "term": "tuy\u1ec7t v\u1eddi",
+      "comment_count": 196,
+      "video_count": 147
+    },
+    {
+      "term": "mu\u1ed1n",
+      "comment_count": 195,
+      "video_count": 174
+    },
+    {
+      "term": "l\u00e0m",
+      "comment_count": 193,
+      "video_count": 167
+    },
+    {
+      "term": "nh\u01b0",
+      "comment_count": 193,
+      "video_count": 174
+    },
+    {
+      "term": "r\u1ea5t",
+      "comment_count": 189,
+      "video_count": 162
+    },
+    {
+      "term": "c\u00e1c",
+      "comment_count": 187,
+      "video_count": 153
+    },
+    {
+      "term": "g\u1ea7n",
+      "comment_count": 186,
+      "video_count": 149
+    },
+    {
+      "term": "b\u00e0",
+      "comment_count": 178,
+      "video_count": 130
+    },
+    {
+      "term": "gi\u1edd",
+      "comment_count": 178,
+      "video_count": 160
+    },
+    {
+      "term": "c\u1ea3nh",
+      "comment_count": 177,
+      "video_count": 131
+    },
+    {
+      "term": "t\u1eeb",
+      "comment_count": 177,
+      "video_count": 153
+    },
+    {
+      "term": "ai",
+      "comment_count": 175,
+      "video_count": 148
+    },
+    {
+      "term": "xe",
+      "comment_count": 175,
+      "video_count": 118
+    },
+    {
+      "term": "qua",
+      "comment_count": 168,
+      "video_count": 145
+    },
+    {
+      "term": "con",
+      "comment_count": 167,
+      "video_count": 125
+    },
+    {
+      "term": "mua",
+      "comment_count": 164,
+      "video_count": 126
+    },
+    {
+      "term": "n\u1eefa",
+      "comment_count": 161,
+      "video_count": 144
+    },
+    {
+      "term": "ra",
+      "comment_count": 161,
+      "video_count": 151
+    },
+    {
+      "term": "\u0111\u01b0\u1eddng",
+      "comment_count": 161,
+      "video_count": 127
+    },
+    {
+      "term": "h\u1ecfi",
+      "comment_count": 160,
+      "video_count": 132
+    },
+    {
+      "term": "h\u1ebft",
+      "comment_count": 159,
+      "video_count": 141
+    },
+    {
+      "term": "qu\u00ea",
+      "comment_count": 159,
+      "video_count": 115
+    },
+    {
+      "term": "ch\u1ec9",
+      "comment_count": 154,
+      "video_count": 136
+    },
+    {
+      "term": "th\u1ebf",
+      "comment_count": 154,
+      "video_count": 137
+    },
+    {
+      "term": "nay",
+      "comment_count": 152,
+      "video_count": 135
+    },
+    {
+      "term": "tour",
+      "comment_count": 151,
+      "video_count": 85
+    },
+    {
+      "term": "ch\u01b0a",
+      "comment_count": 147,
+      "video_count": 137
+    },
+    {
+      "term": "h\u01a1n",
+      "comment_count": 146,
+      "video_count": 131
+    }
+  ],
+  "cloud_terms": [
+    {
+      "term": "\u0111\u1eb9p",
+      "comment_count": 1115,
+      "video_count": 627
+    },
+    {
+      "term": "gi\u00e1",
+      "comment_count": 381,
+      "video_count": 200
+    },
+    {
+      "term": "hay",
+      "comment_count": 378,
+      "video_count": 295
+    },
+    {
+      "term": "ng\u01b0\u1eddi",
+      "comment_count": 341,
+      "video_count": 278
+    },
+    {
+      "term": "nh\u00e0",
+      "comment_count": 296,
+      "video_count": 228
+    },
+    {
+      "term": "ch\u1ed7",
+      "comment_count": 283,
+      "video_count": 227
+    },
+    {
+      "term": "nhi\u1ec1u",
+      "comment_count": 261,
+      "video_count": 234
+    },
+    {
+      "term": "v\u00e9",
+      "comment_count": 259,
+      "video_count": 162
+    },
+    {
+      "term": "sao",
+      "comment_count": 255,
+      "video_count": 220
+    },
+    {
+      "term": "tui",
+      "comment_count": 255,
+      "video_count": 205
+    },
+    {
+      "term": "ng\u00e0y",
+      "comment_count": 252,
+      "video_count": 218
+    },
+    {
+      "term": "c\u00e1i",
+      "comment_count": 250,
+      "video_count": 200
+    },
+    {
+      "term": "m\u1ea5y",
+      "comment_count": 237,
+      "video_count": 199
+    },
+    {
+      "term": "ph\u1ea3i",
+      "comment_count": 237,
+      "video_count": 211
+    },
+    {
+      "term": "\u0111c",
+      "comment_count": 226,
+      "video_count": 205
+    },
+    {
+      "term": "th\u1ea5y",
+      "comment_count": 221,
+      "video_count": 200
+    },
+    {
+      "term": "l\u1ea1i",
+      "comment_count": 206,
+      "video_count": 183
+    },
+    {
+      "term": "nam m\u00f4 a di \u0111\u00e0 ph\u1eadt",
+      "comment_count": 202,
+      "video_count": 89
+    },
+    {
+      "term": "ch\u00f9a",
+      "comment_count": 199,
+      "video_count": 96
+    },
+    {
+      "term": "n\u0103m",
+      "comment_count": 199,
+      "video_count": 164
+    },
+    {
+      "term": "l\u1ea7n",
+      "comment_count": 197,
+      "video_count": 162
+    },
+    {
+      "term": "tuy\u1ec7t v\u1eddi",
+      "comment_count": 196,
+      "video_count": 147
+    },
+    {
+      "term": "mu\u1ed1n",
+      "comment_count": 195,
+      "video_count": 174
+    },
+    {
+      "term": "l\u00e0m",
+      "comment_count": 193,
+      "video_count": 167
+    },
+    {
+      "term": "nh\u01b0",
+      "comment_count": 193,
+      "video_count": 174
+    },
+    {
+      "term": "r\u1ea5t",
+      "comment_count": 189,
+      "video_count": 162
+    },
+    {
+      "term": "c\u00e1c",
+      "comment_count": 187,
+      "video_count": 153
+    },
+    {
+      "term": "g\u1ea7n",
+      "comment_count": 186,
+      "video_count": 149
+    },
+    {
+      "term": "b\u00e0",
+      "comment_count": 178,
+      "video_count": 130
+    },
+    {
+      "term": "gi\u1edd",
+      "comment_count": 178,
+      "video_count": 160
+    },
+    {
+      "term": "c\u1ea3nh",
+      "comment_count": 177,
+      "video_count": 131
+    },
+    {
+      "term": "t\u1eeb",
+      "comment_count": 177,
+      "video_count": 153
+    },
+    {
+      "term": "ai",
+      "comment_count": 175,
+      "video_count": 148
+    },
+    {
+      "term": "xe",
+      "comment_count": 175,
+      "video_count": 118
+    },
+    {
+      "term": "qua",
+      "comment_count": 168,
+      "video_count": 145
+    },
+    {
+      "term": "con",
+      "comment_count": 167,
+      "video_count": 125
+    },
+    {
+      "term": "mua",
+      "comment_count": 164,
+      "video_count": 126
+    },
+    {
+      "term": "n\u1eefa",
+      "comment_count": 161,
+      "video_count": 144
+    },
+    {
+      "term": "ra",
+      "comment_count": 161,
+      "video_count": 151
+    },
+    {
+      "term": "\u0111\u01b0\u1eddng",
+      "comment_count": 161,
+      "video_count": 127
+    },
+    {
+      "term": "h\u1ecfi",
+      "comment_count": 160,
+      "video_count": 132
+    },
+    {
+      "term": "h\u1ebft",
+      "comment_count": 159,
+      "video_count": 141
+    },
+    {
+      "term": "qu\u00ea",
+      "comment_count": 159,
+      "video_count": 115
+    },
+    {
+      "term": "ch\u1ec9",
+      "comment_count": 154,
+      "video_count": 136
+    },
+    {
+      "term": "th\u1ebf",
+      "comment_count": 154,
+      "video_count": 137
+    },
+    {
+      "term": "nay",
+      "comment_count": 152,
+      "video_count": 135
+    },
+    {
+      "term": "tour",
+      "comment_count": 151,
+      "video_count": 85
+    },
+    {
+      "term": "h\u01a1n",
+      "comment_count": 146,
+      "video_count": 131
+    },
+    {
+      "term": "n\u00ean",
+      "comment_count": 146,
+      "video_count": 127
+    },
+    {
+      "term": "video",
+      "comment_count": 142,
+      "video_count": 125
+    }
+  ]
+}

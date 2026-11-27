@@ -223,15 +223,14 @@ def _verify_trino(candidate: Any, snapshot_ids: dict[str, int]) -> dict[str, Any
     return verified
 
 
-def main() -> None:
-    raise RuntimeError(
-        "RETIRED: legacy Silver/Gold execution is disabled; "
-        "use native v2 and v2 builders"
-    )
+def run(args: argparse.Namespace, *, silver_reader_type=None) -> None:
+    """Execute the shared, manifest-gated Silver v2 candidate commit."""
     from scripts.smoke.spark_iceberg_smoke import build_spark
 
-    args = _args()
-    assembly, evidence, candidate, _ = prepare_execution_plan(args)
+    plan_options = (
+        {} if silver_reader_type is None else {"silver_reader_type": silver_reader_type}
+    )
+    assembly, evidence, candidate, _ = prepare_execution_plan(args, **plan_options)
     _validate_hashes(assembly, evidence, candidate)
     expected = (
         args.expected_build_id,
@@ -348,6 +347,13 @@ def main() -> None:
         )
     finally:
         spark.stop()
+
+
+def main() -> None:
+    raise RuntimeError(
+        "RETIRED: legacy Silver/Gold execution is disabled; "
+        "use native v2 and v2 builders"
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,251 @@
+"""Candidate Bronze adapter preserving raw TikTok evidence and text-only reviews."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .tripadvisor import BronzeRow, batch_id_for, canonical_json, payload_hash
+
+ADAPTER_VERSION = "tiktok-reviewed-adapter-v1"
+RECORD_TYPE = "reviewed_video_v1"
+
+
+@dataclass(frozen=True)
+class ReviewedTikTokBatch:
+    batch_id: str
+    input_sha256: str
+    raw_sha256: str
+    rows: tuple[BronzeRow, ...]
+    association_count: int
+    raw_observation_count: int
+    label_counts: dict[str, int]
+    nested_review_count: int
+    source_id: str = "tiktok"
+    record_type: str = RECORD_TYPE
+    nested_field: str = "comments"
+    rejected_records: int = 0
+
+    @property
+    def accepted_records(self) -> int:
+        return len(self.rows)
+
+
+def _timestamp(value: Any) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError("Missing observation timestamp")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.utcoffset() is None:
+        raise ValueError("Observation timestamp needs an explicit timezone")
+    return parsed
+
+
+def _identity(row: dict[str, Any]) -> tuple[str, str]:
+    if row.get("platform") != "tiktok" or not isinstance(row.get("video_id"), str):
+        raise ValueError("Expected TikTok platform and string video ID")
+    if not row["video_id"].isdigit():
+        raise ValueError("Invalid TikTok video ID")
+    return row["platform"], row["video_id"]
+
+
+def adapt_reviewed_tiktok(
+    reviewed_path: str | Path,
+    raw_path: str | Path,
+    *,
+    ingested_at: datetime | None = None,
+) -> ReviewedTikTokBatch:
+    """Validate completely before returning any publishable rows; no writes/network."""
+    reviewed_path, raw_path = Path(reviewed_path), Path(raw_path)
+    reviewed_bytes, raw_bytes = reviewed_path.read_bytes(), raw_path.read_bytes()
+    reviewed = json.loads(reviewed_bytes.decode("utf-8-sig"))
+    raw = json.loads(raw_bytes.decode("utf-8-sig"))
+    raw_hash = hashlib.sha256(raw_bytes).hexdigest()
+    reviewed_hash = hashlib.sha256(reviewed_bytes).hexdigest()
+    metadata = reviewed["metadata"]
+    if (
+        metadata.get("format_version") != "tiktok-cleaned-v1"
+        or metadata.get("source_sha256") != raw_hash
+        or metadata.get("review_scope") != "description_only_not_video_verified"
+        or metadata.get("ready_for_publication") is not False
+    ):
+        raise ValueError("Reviewed metadata/hash/scope does not match raw evidence")
+    if raw["run"].get("raw_format_version") != "tiktok-observations-v1":
+        raise ValueError("Unsupported raw TikTok format")
+
+    observations: dict[str, dict[str, Any]] = {}
+    histories: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    comment_evidence: dict[str, set[tuple[Any, Any, Any]]] = {}
+    for item in raw["observations"]:
+        key = _identity(item)
+        oid = item.get("observation_id")
+        if not isinstance(oid, str) or not oid or oid in observations:
+            raise ValueError("Missing/duplicate raw observation ID")
+        _timestamp(item.get("observed_at"))
+        observations[oid] = item
+        histories[key].append(item)
+        comment_evidence[oid] = {
+            (c.get("source_comment_id"), c.get("author"), c.get("text"))
+            for c in item.get("comments", [])
+        }
+    if not observations:
+        raise ValueError("Empty raw observations")
+
+    expected_links: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    raw_links_by_video: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    mappings: dict[str, tuple[str, str]] = {}
+    for link in raw["associations"]:
+        oid = link["observation_id"]
+        item = observations.get(oid)
+        if item is None or item["video_id"] != link["video_id"]:
+            raise ValueError("Broken raw association")
+        kid = link["keyword_id"]
+        mapping = link["keyword"], link["province"]
+        if not all(isinstance(v, str) and v.strip() for v in (kid, *mapping)):
+            raise ValueError("Missing keyword/province mapping")
+        if kid in mappings and mappings[kid] != mapping:
+            raise ValueError("Conflicting keyword/province mapping")
+        mappings[kid] = mapping
+        expected_links[(*_identity(item), kid)].add(oid)
+        raw_links_by_video[_identity(item)].append(link)
+
+    links_by_video: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    seen_links = set()
+    for link in reviewed["associations"]:
+        key = _identity(link)
+        identity = (*key, link["keyword_id"])
+        if identity in seen_links or identity not in expected_links:
+            raise ValueError("Duplicate or unknown reviewed association")
+        if (
+            set(link["observation_ids"]) != expected_links[identity]
+            or (link["keyword"], link["province"]) != mappings[link["keyword_id"]]
+            or link.get("province_role") != "search_target_not_verified_video_location"
+        ):
+            raise ValueError("Reviewed association lost or changed raw evidence")
+        seen_links.add(identity)
+        links_by_video[key].append(link)
+    if seen_links != set(expected_links):
+        raise ValueError("Reviewed associations are incomplete")
+
+    comments_by_video: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    seen_comments = set()
+    covered_comments: dict[str, set[tuple[Any, Any, Any]]] = defaultdict(set)
+    for comment in reviewed["comments"]:
+        key = _identity(comment)
+        identity = (*key, comment["comment_key"])
+        if identity in seen_comments or not comment.get("observation_ids"):
+            raise ValueError("Duplicate comment or missing comment lineage")
+        evidence = (
+            comment.get("source_comment_id"),
+            comment.get("author"),
+            comment.get("text"),
+        )
+        for oid in comment["observation_ids"]:
+            if (
+                oid not in observations
+                or _identity(observations[oid]) != key
+                or evidence not in comment_evidence[oid]
+            ):
+                raise ValueError("Comment text/author/lineage differs from raw")
+            covered_comments[oid].add(evidence)
+        seen_comments.add(identity)
+        comments_by_video[key].append(comment)
+    if any(
+        covered_comments[oid] != evidence for oid, evidence in comment_evidence.items()
+    ):
+        raise ValueError("Reviewed comments lost raw comment evidence")
+
+    batch_id = batch_id_for(
+        reviewed_bytes + b"\n" + raw_bytes, "tiktok", ADAPTER_VERSION
+    )
+    now = ingested_at or datetime.now(timezone.utc)
+    if now.utcoffset() is None:
+        raise ValueError("ingested_at must have a timezone")
+    ingested = now.astimezone(timezone.utc).isoformat()
+    rows = []
+    seen_videos = set()
+    labels: Counter[str] = Counter()
+    for position, video in enumerate(reviewed["videos"]):
+        key = _identity(video)
+        if key in seen_videos or key not in histories or not links_by_video[key]:
+            raise ValueError("Duplicate video or missing raw video/keyword linkage")
+        seen_videos.add(key)
+        latest = max(
+            histories[key],
+            key=lambda r: (_timestamp(r["observed_at"]), r["observation_id"]),
+        )
+        # Every original field except nested comments must survive cleanup exactly.
+        if any(video.get(k) != v for k, v in latest.items() if k != "comments"):
+            raise ValueError("Reviewed video does not match the latest raw measurement")
+        if video.get("relevance_status") not in {
+            "relevant",
+            "irrelevant",
+            "uncertain",
+            "unreviewed",
+        }:
+            raise ValueError("Unsupported relevance label")
+        if video.get("source_video_verified") is not False or video.get(
+            "review_basis"
+        ) not in {"automated_description_screen", "preliminary_description_review"}:
+            raise ValueError("Review must retain its preliminary text-only provenance")
+        for field in ("like_count", "comment_count", "share_count", "view_count"):
+            value = video.get(field)
+            if value is not None and (type(value) is not int or value < 0):
+                raise ValueError("Counters must be nonnegative integers or null")
+        parts = [video.get(k) for k in ("like_count", "comment_count", "share_count")]
+        expected_total = sum(parts) if all(v is not None for v in parts) else None
+        if video.get("total_engagement") != expected_total:
+            raise ValueError("Engagement total incorrectly handles missing components")
+        labels[video["relevance_status"]] += 1
+        payload = {
+            "adapter_version": ADAPTER_VERSION,
+            "source_metadata": metadata,
+            "reviewed_input_sha256": reviewed_hash,
+            "raw_input_sha256": raw_hash,
+            # Keep the merged run header/error ledger once, not once per video.
+            "raw_batch_header": (
+                {
+                    k: v
+                    for k, v in raw.items()
+                    if k not in {"observations", "associations"}
+                }
+                if position == 0
+                else None
+            ),
+            "video": video,
+            "observations": histories[key],
+            "raw_associations": raw_links_by_video[key],
+            "associations": links_by_video[key],
+            "comments": comments_by_video[key],
+        }
+        rows.append(
+            BronzeRow(
+                source_row_index=position,
+                source_id="tiktok",
+                record_type=RECORD_TYPE,
+                source_record_id=f"tiktok:video:{key[1]}",
+                source_uri=video["video_url"],
+                batch_id=batch_id,
+                ingested_at=ingested,
+                source_collected_at_raw=video["observed_at"],
+                source_file=str(reviewed_path),
+                payload_hash=payload_hash(payload),
+                payload_json=canonical_json(payload),
+            )
+        )
+    if seen_videos != set(histories):
+        raise ValueError("Reviewed file is missing raw videos")
+    return ReviewedTikTokBatch(
+        batch_id=batch_id,
+        input_sha256=reviewed_hash,
+        raw_sha256=raw_hash,
+        rows=tuple(rows),
+        association_count=len(seen_links),
+        raw_observation_count=len(observations),
+        label_counts=dict(labels),
+        nested_review_count=len(seen_comments),
+    )

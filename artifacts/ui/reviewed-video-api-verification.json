@@ -1,0 +1,37 @@
+{
+  "all_video_rows_verified": 3089,
+  "keyword_groups_verified": 292,
+  "summaries": {
+    "relevant": {
+      "total_videos": 350,
+      "complete_engagement_videos": 289,
+      "complete_engagement_sum": 602174
+    },
+    "uncertain": {
+      "total_videos": 2725,
+      "complete_engagement_videos": 2133,
+      "complete_engagement_sum": 4563857
+    },
+    "irrelevant": {
+      "total_videos": 14,
+      "complete_engagement_videos": 6,
+      "complete_engagement_sum": 234797
+    },
+    "unreviewed": {
+      "total_videos": 0,
+      "complete_engagement_videos": 0,
+      "complete_engagement_sum": null
+    },
+    "all": {
+      "total_videos": 3089,
+      "complete_engagement_videos": 2428,
+      "complete_engagement_sum": 5400828
+    }
+  },
+  "invalid_relevance_status": 422,
+  "gold_build_id": "sha256:e0b6659a657fcc921495949cee310da26b7a09ee7ef2ed3eda0074eea714b571",
+  "snapshots": {
+    "fact": 3294875842119907297,
+    "keywords": 7908411399687850460
+  }
+}

@@ -1,0 +1,3 @@
+category,collected_at,date,geo_id,geo_name,interest,keyword,search_geo,timestamp,timezone_minutes
+0,2026-03-20T00:00:00Z,2026-01-01,test,Test,50,travel Test,VN,1767225600,420
+0,2026-03-20T00:00:00Z,2026-02-01,test,Test,50,travel Test,VN,1769904000,420

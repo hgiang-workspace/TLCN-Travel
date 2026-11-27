@@ -125,7 +125,9 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def prepare_execution_plan(args: argparse.Namespace):
+def prepare_execution_plan(
+    args: argparse.Namespace, *, silver_reader_type=TrinoSnapshotReader
+):
 
     client = Minio(
         os.getenv("MINIO_ENDPOINT", "127.0.0.1:9000"),
@@ -141,7 +143,7 @@ def prepare_execution_plan(args: argparse.Namespace):
         IcebergSnapshotPin("review_enrichment_run", args.run_snapshot),
     )
     database = TrinoDatabase(ApiSettings.from_env())
-    silver = TrinoSnapshotReader(database)
+    silver = silver_reader_type(database)
     runs = tuple(silver.runs(snapshots[2]))
     model_ids = sorted({run.model_id for run in runs if run.status == "committed"})
     model_fingerprints = sorted(

@@ -1,0 +1,19 @@
+source_label,geo_id,mapping_basis
+Bình Định,vn-travel-geo:binh-dinh,name_match
+Da Lat,,needs_review_city_rollup
+Đà Nẵng,vn-travel-geo:da-nang,name_match
+Đắk Lắk,vn-travel-geo:dak-lak,name_match
+Điện Biên,vn-travel-geo:dien-bien,name_match
+Đồng Tháp,vn-travel-geo:dong-thap,name_match
+Gia Lai,vn-travel-geo:gia-lai,name_match
+Ha Noi,vn-travel-geo:ha-noi,spelling_alias
+Hà Nội,vn-travel-geo:ha-noi,name_match
+Hồ Chí Minh,vn-travel-geo:ho-chi-minh,name_match
+Hue,vn-travel-geo:thua-thien-hue,name_alias
+Khánh Hòa,vn-travel-geo:khanh-hoa,name_match
+Lam Dong,vn-travel-geo:lam-dong,spelling_alias
+Lâm Đồng,vn-travel-geo:lam-dong,name_match
+Lào Cai,vn-travel-geo:lao-cai,name_match
+Ninh Bình,vn-travel-geo:ninh-binh,name_match
+Quảng Ninh,vn-travel-geo:quang-ninh,name_match
+Thừa Thiên Huế,vn-travel-geo:thua-thien-hue,name_match

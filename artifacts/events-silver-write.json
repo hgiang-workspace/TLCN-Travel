@@ -1,0 +1,39 @@
+﻿{
+  "mode": "WRITE",
+  "target": "travel.silver_v2.tourism_event",
+  "silver_build_id": "sha256:f8516fd69293efd4efb4fc7403fb3d5fa3d4b10de5a4381c757f798f7ce8198e",
+  "build_inputs": {
+    "bronze_pins": [
+      {
+        "manifest_key": "bronze/_manifests/tourism_events/b_tourism_events_e74a144170047aad7c7fdc4e1fd22f64692c8633ec343ee3d09821aa97a99f41.json",
+        "manifest_sha256": "sha256:9305d4b4574a18f1667e93359942b9d4b43defaf27786214822c58a0c5cad917",
+        "parquet_key": "bronze/tourism_events/event_csv_v1/ingest_date=2026-11-26/batch_id=b_tourism_events_e74a144170047aad7c7fdc4e1fd22f64692c8633ec343ee3d09821aa97a99f41/part-00000.parquet",
+        "parquet_sha256": "sha256:94f99cc818b26f99804a32e732d45b92d7629a582529b2c08b7e1c1afeb8d038"
+      }
+    ],
+    "mapping_sha256": "6042eaa7f37d141282896702c367d0464ef7664f10806f027639d30cfdb53eba",
+    "ddl_sha256": "04ad8212fad39a803829b4e65a0b37d472c9ce01dfe16d4716e2d8a3ca5fc404",
+    "loader_sha256": "27746206ba6635bc5265b59fd67ebfea6395f9d414b17d9b5ebc99b47d320ca1",
+    "trends_table": "travel.gold_v2.fact_search_interest_monthly",
+    "trends_snapshot_id": "4461025884170917912",
+    "trends_build_id": "sha256:760bcaeef72cd9a367eb2b719a5450b205e9f1a4e02ce1b500d0a9f83e7f7891",
+    "contract_version": "tourism-events-silver-v1"
+  },
+  "bronze_rows": 58,
+  "silver_rows": 58,
+  "unique_keys": 58,
+  "mapping_status_counts": {
+    "mapped": 57,
+    "unresolved": 1
+  },
+  "date_precision_counts": {
+    "unverified": 58
+  },
+  "spark_schema_verified": true,
+  "write_result": {
+    "status": "written",
+    "snapshot_id": 2932882296083739855,
+    "spark_snapshot_verified": true
+  },
+  "trino_verified": false
+}

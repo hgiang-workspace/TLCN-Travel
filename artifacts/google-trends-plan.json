@@ -1,0 +1,919 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "batch_id": "b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2",
+  "input_sha256": "7dc89c4cd421fc1e1e1170854c5bccf01f0fc27a6b45f169eea9d7642ae73cc8",
+  "source_id": "google_trends",
+  "record_type": "monthly_interest_csv_v1",
+  "file_count": 64,
+  "row_count": 5312,
+  "series_count": 64,
+  "open_period_rows": 64,
+  "closed_period_rows": 5248,
+  "source_uri_verified": false,
+  "request_context_verified": true,
+  "request_verification_basis": "csv_and_filename_query_hash_match",
+  "cross_series_comparison_authorized": false,
+  "ready_for_dashboard": false,
+  "note": "Query metadata matches CSV hashes and filename query hashes. Single-keyword normalization; cross-keyword comparison disabled. Source partial flags were not preserved. This does not independently verify Google's response.",
+  "series": [
+    {
+      "file": "019b14d3178d46b45cf2cecb2c95815eabf6592e9fd57b4f6df2282247bbbcb7.csv",
+      "geo_id": "vn-travel-geo:ca-mau",
+      "geo_name": "C\u00e0 Mau",
+      "keyword": "du l\u1ecbch C\u00e0 Mau",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "0413d5adc5fbefe484567e8602041bc84a41ab8e15396cacb38d16c443263952.csv",
+      "geo_id": "vn-travel-geo:vung-tau",
+      "geo_name": "V\u0169ng T\u00e0u",
+      "keyword": "du l\u1ecbch V\u0169ng T\u00e0u",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "06d3555e0a0039b76d88eea880179902f9f30af95137338bcceb5e118ecc1a26.csv",
+      "geo_id": "vn-travel-geo:phu-tho",
+      "geo_name": "Ph\u00fa Th\u1ecd",
+      "keyword": "du l\u1ecbch Ph\u00fa Th\u1ecd",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "0ffaa6920a5892f1c7a7095fc62db6952c8277be5dffac8649463fd571a54db2.csv",
+      "geo_id": "vn-travel-geo:bac-lieu",
+      "geo_name": "B\u1ea1c Li\u00eau",
+      "keyword": "du l\u1ecbch B\u1ea1c Li\u00eau",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "12664ea60d0bd9167a8b2cab0d8ab2195ce7b0b919bcdd918f688e16d0df1f10.csv",
+      "geo_id": "vn-travel-geo:nam-dinh",
+      "geo_name": "Nam \u0110\u1ecbnh",
+      "keyword": "du l\u1ecbch Nam \u0110\u1ecbnh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "1a90c0c38e1c59587dc7494affffe85c40ac0ce0072da12bdc76e04dbb3db295.csv",
+      "geo_id": "vn-travel-geo:dak-lak",
+      "geo_name": "\u0110\u1eafk L\u1eafk",
+      "keyword": "du l\u1ecbch \u0110\u1eafk L\u1eafk",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "1c71f40a7dfcf5c5fae45dfc85c8c82bf5063078c1b27e37d794dbd4d060632b.csv",
+      "geo_id": "vn-travel-geo:thanh-hoa",
+      "geo_name": "Thanh H\u00f3a",
+      "keyword": "du l\u1ecbch Thanh H\u00f3a",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "20ee633dc5cc02878647f20046b1eee279ca3f721ece3c2302a9873ae37ec920.csv",
+      "geo_id": "vn-travel-geo:kien-giang",
+      "geo_name": "Ki\u00ean Giang",
+      "keyword": "du l\u1ecbch Ki\u00ean Giang",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "217df3d2e28b6b9e1a9d5d33b3d98f7f37fe64001a7eeeb4d40af72503c3dd62.csv",
+      "geo_id": "vn-travel-geo:tien-giang",
+      "geo_name": "Ti\u1ec1n Giang",
+      "keyword": "du l\u1ecbch Ti\u1ec1n Giang",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "22e8561b0a31167635b2f45c167dd181dd4d7ac16914cfc09ce81205f00489cc.csv",
+      "geo_id": "vn-travel-geo:binh-thuan",
+      "geo_name": "B\u00ecnh Thu\u1eadn",
+      "keyword": "du l\u1ecbch B\u00ecnh Thu\u1eadn",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "259af218fa84a1cd23bf8a0a6f6cc1aaf15e09eb112f79062b80c6dbeda0c30a.csv",
+      "geo_id": "vn-travel-geo:hoa-binh",
+      "geo_name": "H\u00f2a B\u00ecnh",
+      "keyword": "du l\u1ecbch H\u00f2a B\u00ecnh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "2c0c94cd484cf788f82bdba815101c3735fee9c7c494f9af45ab1d8c423738ff.csv",
+      "geo_id": "vn-travel-geo:yen-bai",
+      "geo_name": "Y\u00ean B\u00e1i",
+      "keyword": "du l\u1ecbch Y\u00ean B\u00e1i",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "406784b2d27943c6fcc8248c73fdf2a2736767aeb21ececc0c839063c81392b4.csv",
+      "geo_id": "vn-travel-geo:hung-yen",
+      "geo_name": "H\u01b0ng Y\u00ean",
+      "keyword": "du l\u1ecbch H\u01b0ng Y\u00ean",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "40cd947758f534eede9b881a4fc7948904af5e77c52ff5cea4f7623285cca453.csv",
+      "geo_id": "vn-travel-geo:soc-trang",
+      "geo_name": "S\u00f3c Tr\u0103ng",
+      "keyword": "du l\u1ecbch S\u00f3c Tr\u0103ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "4455954b8c38641072795da4d559f23b407a4c23de0c92bd1518622bf0d279ad.csv",
+      "geo_id": "vn-travel-geo:kon-tum",
+      "geo_name": "Kon Tum",
+      "keyword": "du l\u1ecbch Kon Tum",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "455bf50b582c1f91189a876d243a4871cd1fa8451f1e5e079d7bf7049c2bec71.csv",
+      "geo_id": "vn-travel-geo:dong-thap",
+      "geo_name": "\u0110\u1ed3ng Th\u00e1p",
+      "keyword": "du l\u1ecbch \u0110\u1ed3ng Th\u00e1p",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "4ae97738e2a1230b8df662078c8a94c5198e98ce3a7aeecf0591d5c92aa2595a.csv",
+      "geo_id": "vn-travel-geo:quang-nam",
+      "geo_name": "Qu\u1ea3ng Nam",
+      "keyword": "du l\u1ecbch Qu\u1ea3ng Nam",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "4cc348ccc54dc26dc3c027d248ae9002cbee04bd159942a465cd12d55a063b09.csv",
+      "geo_id": "vn-travel-geo:ben-tre",
+      "geo_name": "B\u1ebfn Tre",
+      "keyword": "du l\u1ecbch B\u1ebfn Tre",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "4f243ebc036901cef0f77155f5255f0f7f4304699c0d763a21bd8d3af29b66bc.csv",
+      "geo_id": "vn-travel-geo:ha-nam",
+      "geo_name": "H\u00e0 Nam",
+      "keyword": "du l\u1ecbch H\u00e0 Nam",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "575a7248b5d27ef18fbf02890df9b53637050d14375bb95f385d042505ea7ede.csv",
+      "geo_id": "vn-travel-geo:long-an",
+      "geo_name": "Long An",
+      "keyword": "du l\u1ecbch Long An",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "5a37b01521c7e9523466b2f937e48c3b3f0fb86aec671575e8ec52d408d9f3bb.csv",
+      "geo_id": "vn-travel-geo:thai-binh",
+      "geo_name": "Th\u00e1i B\u00ecnh",
+      "keyword": "du l\u1ecbch Th\u00e1i B\u00ecnh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "5a6d309eb1243f1f6afd02f8f98ba3c0692822ead1831920da0b17892f7d2ef8.csv",
+      "geo_id": "vn-travel-geo:bac-ninh",
+      "geo_name": "B\u1eafc Ninh",
+      "keyword": "du l\u1ecbch B\u1eafc Ninh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "6485daae6b62ac65d40e2228b52688b2df06bd31f65c15eb81cebc011a47834a.csv",
+      "geo_id": "vn-travel-geo:vinh-long",
+      "geo_name": "V\u0129nh Long",
+      "keyword": "du l\u1ecbch V\u0129nh Long",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "666856dc23b48c3b5422b46f595f33695c802df24deb09ec4290902ffc833cd3.csv",
+      "geo_id": "vn-travel-geo:ha-tinh",
+      "geo_name": "H\u00e0 T\u0129nh",
+      "keyword": "du l\u1ecbch H\u00e0 T\u0129nh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "6eaf638cb5b6dfae4f653ad676dae3db9ce4454cd1df64872b7a222acd6e141b.csv",
+      "geo_id": "vn-travel-geo:lao-cai",
+      "geo_name": "L\u00e0o Cai",
+      "keyword": "du l\u1ecbch L\u00e0o Cai",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "72d9f9b78aada60f5f5d95ec0318bbdef3af3d1b45f0001d22f65fc1f3d04074.csv",
+      "geo_id": "vn-travel-geo:quang-ninh",
+      "geo_name": "Qu\u1ea3ng Ninh",
+      "keyword": "du l\u1ecbch Qu\u1ea3ng Ninh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "7344755d3bdb81acd3daa594b08c8bb4cf21f129a97aff3ee408b4ac9f58ab43.csv",
+      "geo_id": "vn-travel-geo:cao-bang",
+      "geo_name": "Cao B\u1eb1ng",
+      "keyword": "du l\u1ecbch Cao B\u1eb1ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "77ef636ed3a7362cf11442e9afd36e0b6d68cedcb8523329eb5e4bb178d8fe54.csv",
+      "geo_id": "vn-travel-geo:vinh-phuc",
+      "geo_name": "V\u0129nh Ph\u00fac",
+      "keyword": "du l\u1ecbch V\u0129nh Ph\u00fac",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "79324f53b54b5d43ad4a946c1734e14d74395f4ec621cf0bc44c0fa7b5a3397e.csv",
+      "geo_id": "vn-travel-geo:khanh-hoa",
+      "geo_name": "Kh\u00e1nh H\u00f2a",
+      "keyword": "du l\u1ecbch Kh\u00e1nh H\u00f2a",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "79a8258a0da6ba70141b5297a86a52f5eb26e07825e0a22f6b65f43037649a8b.csv",
+      "geo_id": "vn-travel-geo:son-la",
+      "geo_name": "S\u01a1n La",
+      "keyword": "du l\u1ecbch S\u01a1n La",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "81f105d4618d98299f7aab94abbb44f81d5ab65db4b21ed43feaf4921b062ac3.csv",
+      "geo_id": "vn-travel-geo:ha-giang",
+      "geo_name": "H\u00e0 Giang",
+      "keyword": "du l\u1ecbch H\u00e0 Giang",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "81fbd67ec6eeb71dc29f40439541ede4000fa4e4a129edbb4c287a513acb6665.csv",
+      "geo_id": "vn-travel-geo:ho-chi-minh",
+      "geo_name": "H\u1ed3 Ch\u00ed Minh",
+      "keyword": "du l\u1ecbch H\u1ed3 Ch\u00ed Minh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "87d4e7a94583aca913f15dbe2260b96d4c22b06dee58861d05cc9ef5e9650396.csv",
+      "geo_id": "vn-travel-geo:ninh-thuan",
+      "geo_name": "Ninh Thu\u1eadn",
+      "keyword": "du l\u1ecbch Ninh Thu\u1eadn",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "8b473524dab5284996c61a2b28f44efe581ce61d3500568e2441db6edc7a2ebd.csv",
+      "geo_id": "vn-travel-geo:hai-duong",
+      "geo_name": "H\u1ea3i D\u01b0\u01a1ng",
+      "keyword": "du l\u1ecbch H\u1ea3i D\u01b0\u01a1ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "8ff7445e2b545c391e56aac8b5cdbcea7b7d5dfffecbdcd79494b42237a87382.csv",
+      "geo_id": "vn-travel-geo:tuyen-quang",
+      "geo_name": "Tuy\u00ean Quang",
+      "keyword": "du l\u1ecbch Tuy\u00ean Quang",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "923b235c6f8fad57d401a86f653b781b85ec18bb45a8b6f15bd5c51d94be2029.csv",
+      "geo_id": "vn-travel-geo:tra-vinh",
+      "geo_name": "Tr\u00e0 Vinh",
+      "keyword": "du l\u1ecbch Tr\u00e0 Vinh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "93c1acc802bc0f5032c49bcd387ca10950bd8987cf6be56784c44834a893abb8.csv",
+      "geo_id": "vn-travel-geo:binh-phuoc",
+      "geo_name": "B\u00ecnh Ph\u01b0\u1edbc",
+      "keyword": "du l\u1ecbch B\u00ecnh Ph\u01b0\u1edbc",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "96dd57ae0d3e6496b708f064195b416243bb2962911e313c24f1e50d5181ccf5.csv",
+      "geo_id": "vn-travel-geo:thai-nguyen",
+      "geo_name": "Th\u00e1i Nguy\u00ean",
+      "keyword": "du l\u1ecbch Th\u00e1i Nguy\u00ean",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "9ab8b2f05bb88a3358d5aa97f984ef682be9dd932d9ce94d478eefd528526f29.csv",
+      "geo_id": "vn-travel-geo:binh-dinh",
+      "geo_name": "B\u00ecnh \u0110\u1ecbnh",
+      "keyword": "du l\u1ecbch B\u00ecnh \u0110\u1ecbnh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "9b19c0eebf32e8dff8d5e36f800dce2ea3025f4deb4db6e63f792c025b6ba331.csv",
+      "geo_id": "vn-travel-geo:dong-nai",
+      "geo_name": "\u0110\u1ed3ng Nai",
+      "keyword": "du l\u1ecbch \u0110\u1ed3ng Nai",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "9b20f0828fc9037477be913d755339f0a3cd44f118a0836c977854ed193f7e55.csv",
+      "geo_id": "vn-travel-geo:an-giang",
+      "geo_name": "An Giang",
+      "keyword": "du l\u1ecbch An Giang",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "a6468504d5476645d5afa423f3e308e1d6f95574c5b783c1389bbabbd2ef0039.csv",
+      "geo_id": "vn-travel-geo:dien-bien",
+      "geo_name": "\u0110i\u1ec7n Bi\u00ean",
+      "keyword": "du l\u1ecbch \u0110i\u1ec7n Bi\u00ean",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "a75ce70bdcb424a8ebdb928e2fd1e8c43a4f119a5e77c1211c0f513e6014a8f7.csv",
+      "geo_id": "vn-travel-geo:ninh-binh",
+      "geo_name": "Ninh B\u00ecnh",
+      "keyword": "du l\u1ecbch Ninh B\u00ecnh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "a9f6609f397999e5f18362ede2f650298ad54092da7d8cf9f2a4fadc75b5b8da.csv",
+      "geo_id": "vn-travel-geo:thua-thien-hue",
+      "geo_name": "Th\u1eeba Thi\u00ean Hu\u1ebf",
+      "keyword": "du l\u1ecbch Th\u1eeba Thi\u00ean Hu\u1ebf",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "aa48dd585144056ea6e77c50f01eb7acb8719eaf5c66bd7ab4492ab5f8c853aa.csv",
+      "geo_id": "vn-travel-geo:lam-dong",
+      "geo_name": "L\u00e2m \u0110\u1ed3ng",
+      "keyword": "du l\u1ecbch L\u00e2m \u0110\u1ed3ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "af0a70d42c56829cbf5c15b672456737689c082f8f0005f553bf344e9a8e58c0.csv",
+      "geo_id": "vn-travel-geo:da-nang",
+      "geo_name": "\u0110\u00e0 N\u1eb5ng",
+      "keyword": "du l\u1ecbch \u0110\u00e0 N\u1eb5ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "b73376968dd59fa00af6df104c2e656153a438edbea888f1c11fd8baff08052a.csv",
+      "geo_id": "vn-travel-geo:ha-noi",
+      "geo_name": "H\u00e0 N\u1ed9i",
+      "keyword": "du l\u1ecbch H\u00e0 N\u1ed9i",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "b9fb1f436fe80fa1de3ce82376a2e861b76e5fd02f7a762e992d7490a2bb6e79.csv",
+      "geo_id": "vn-travel-geo:phu-yen",
+      "geo_name": "Ph\u00fa Y\u00ean",
+      "keyword": "du l\u1ecbch Ph\u00fa Y\u00ean",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "ba9bdacb422d8822be1a7a4a3defd3acc171229dd974a524b93f8996ce4ef7eb.csv",
+      "geo_id": "vn-travel-geo:gia-lai",
+      "geo_name": "Gia Lai",
+      "keyword": "du l\u1ecbch Gia Lai",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "bee8e35f404a6986af8eed3c2b418b1c28f57dc6d5db533c94533eefb7143be1.csv",
+      "geo_id": "vn-travel-geo:hai-phong",
+      "geo_name": "H\u1ea3i Ph\u00f2ng",
+      "keyword": "du l\u1ecbch H\u1ea3i Ph\u00f2ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "c12a39bca0f61341a59c010f2204a580f77225850eef78d98abe9c3eb96f888b.csv",
+      "geo_id": "vn-travel-geo:dak-nong",
+      "geo_name": "\u0110\u1eafk N\u00f4ng",
+      "keyword": "du l\u1ecbch \u0110\u1eafk N\u00f4ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "c3dd8012236d2ad84d689c331b3e875734265c92eb2bc8090c496aabab5d8d08.csv",
+      "geo_id": "vn-travel-geo:quang-ngai",
+      "geo_name": "Qu\u1ea3ng Ng\u00e3i",
+      "keyword": "du l\u1ecbch Qu\u1ea3ng Ng\u00e3i",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "c40e4748edb397df858cfe457b3b701b9cc6a96bf5b5f9049c090235198899b7.csv",
+      "geo_id": "vn-travel-geo:bac-giang",
+      "geo_name": "B\u1eafc Giang",
+      "keyword": "du l\u1ecbch B\u1eafc Giang",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "c610c20993ec6e7f8cd3a54486164964cdf0e8bb30fd4f575baac78e870ab004.csv",
+      "geo_id": "vn-travel-geo:can-tho",
+      "geo_name": "C\u1ea7n Th\u01a1",
+      "keyword": "du l\u1ecbch C\u1ea7n Th\u01a1",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "c918dd956ef477c413b9ac5c99fcb81cb5fc69e06c2519a78149af9cf7371d35.csv",
+      "geo_id": "vn-travel-geo:phu-quoc",
+      "geo_name": "Ph\u00fa Qu\u1ed1c",
+      "keyword": "du l\u1ecbch Ph\u00fa Qu\u1ed1c",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "cafecd426d55854e267fe5dd9e94ed27fec1c51421a6a50fd3d9c812dbc7d7fe.csv",
+      "geo_id": "vn-travel-geo:quang-binh",
+      "geo_name": "Qu\u1ea3ng B\u00ecnh",
+      "keyword": "du l\u1ecbch Qu\u1ea3ng B\u00ecnh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "cd1829fbaf67f6d7101ebc3fd8b4a2bbb76b7e99cc3fc4baabdf5a3e990a8690.csv",
+      "geo_id": "vn-travel-geo:quang-tri",
+      "geo_name": "Qu\u1ea3ng Tr\u1ecb",
+      "keyword": "du l\u1ecbch Qu\u1ea3ng Tr\u1ecb",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "d2d9eb190cc3ae304309d2cac48a94bab8cb0fc5e75f3624092cc47954f63e57.csv",
+      "geo_id": "vn-travel-geo:nghe-an",
+      "geo_name": "Ngh\u1ec7 An",
+      "keyword": "du l\u1ecbch Ngh\u1ec7 An",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "df630793498b1e850d343b728761961466de961dd0b611a586f627c6ae78b036.csv",
+      "geo_id": "vn-travel-geo:binh-duong",
+      "geo_name": "B\u00ecnh D\u01b0\u01a1ng",
+      "keyword": "du l\u1ecbch B\u00ecnh D\u01b0\u01a1ng",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "e3a807d32931d645e0b429563621714cbc4f36096ab8e9454ff65e5169fabd32.csv",
+      "geo_id": "vn-travel-geo:tay-ninh",
+      "geo_name": "T\u00e2y Ninh",
+      "keyword": "du l\u1ecbch T\u00e2y Ninh",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "e5fd59775e9961a465e0221a5d6cd9a894efd47d4e5c9bf59a55ee77a1d81e81.csv",
+      "geo_id": "vn-travel-geo:hau-giang",
+      "geo_name": "H\u1eadu Giang",
+      "keyword": "du l\u1ecbch H\u1eadu Giang",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "e9c76f36550fc37c9a61b9c81328c23ac011a41a1494174f78c0fbb99f15dbb9.csv",
+      "geo_id": "vn-travel-geo:bac-kan",
+      "geo_name": "B\u1eafc K\u1ea1n",
+      "keyword": "du l\u1ecbch B\u1eafc K\u1ea1n",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "ef24f3c5c26232151b967d9cafb80acda3d323d492575c53a2999f0f1ca718d5.csv",
+      "geo_id": "vn-travel-geo:lai-chau",
+      "geo_name": "Lai Ch\u00e2u",
+      "keyword": "du l\u1ecbch Lai Ch\u00e2u",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    },
+    {
+      "file": "f173ff1118a46719c7929583a2d56efa27ef7f99288b709847caf8d3d5a0acd0.csv",
+      "geo_id": "vn-travel-geo:lang-son",
+      "geo_name": "L\u1ea1ng S\u01a1n",
+      "keyword": "du l\u1ecbch L\u1ea1ng S\u01a1n",
+      "first_month": "2020-01-01",
+      "last_month": "2026-11-01",
+      "rows": 83,
+      "open_period_rows": 1
+    }
+  ],
+  "input_files": [
+    {
+      "file": "019b14d3178d46b45cf2cecb2c95815eabf6592e9fd57b4f6df2282247bbbcb7.csv",
+      "sha256": "5f23ba947edacec0154d4c16cce66663e6ac2781ffb2c9711ac2445523c3c4c1"
+    },
+    {
+      "file": "0413d5adc5fbefe484567e8602041bc84a41ab8e15396cacb38d16c443263952.csv",
+      "sha256": "ce011d5770714fc512daacec99392f08864ba136a045a89f939dc25b456423ba"
+    },
+    {
+      "file": "06d3555e0a0039b76d88eea880179902f9f30af95137338bcceb5e118ecc1a26.csv",
+      "sha256": "a6bf2af3ef284b15a122d57136d1bdf3b8b431da00e6b57a33b25aeb49fb1908"
+    },
+    {
+      "file": "0ffaa6920a5892f1c7a7095fc62db6952c8277be5dffac8649463fd571a54db2.csv",
+      "sha256": "4b41c16fbea22796ae9a290a4f8b5d80380fa1216e2d5904dc2027b604cb4c10"
+    },
+    {
+      "file": "12664ea60d0bd9167a8b2cab0d8ab2195ce7b0b919bcdd918f688e16d0df1f10.csv",
+      "sha256": "3331b0c2433a17559ec8e22120e443dbaf1d63f2298908886a7cdfc29b435507"
+    },
+    {
+      "file": "1a90c0c38e1c59587dc7494affffe85c40ac0ce0072da12bdc76e04dbb3db295.csv",
+      "sha256": "605299c355b88bee567cc2d269d43dc8e7b6a67677a5c228b0039715203e4405"
+    },
+    {
+      "file": "1c71f40a7dfcf5c5fae45dfc85c8c82bf5063078c1b27e37d794dbd4d060632b.csv",
+      "sha256": "33bfdafae2dcd53feb7545db569228fdf3eb681e31350fa9fbb68d7b2ee1d2d8"
+    },
+    {
+      "file": "20ee633dc5cc02878647f20046b1eee279ca3f721ece3c2302a9873ae37ec920.csv",
+      "sha256": "5f791e2dec8a530b86dc8420112e0bda1bb4e269ce55148400349370d24fb7f2"
+    },
+    {
+      "file": "217df3d2e28b6b9e1a9d5d33b3d98f7f37fe64001a7eeeb4d40af72503c3dd62.csv",
+      "sha256": "719f127cebdb7a5a9cee6ea16d48ced2fb21dfc5d206a3339191ed51f12d2d33"
+    },
+    {
+      "file": "22e8561b0a31167635b2f45c167dd181dd4d7ac16914cfc09ce81205f00489cc.csv",
+      "sha256": "e353025d9102242cc0e48b9a4800528148096dcd7b7b326f829223c4149e7230"
+    },
+    {
+      "file": "259af218fa84a1cd23bf8a0a6f6cc1aaf15e09eb112f79062b80c6dbeda0c30a.csv",
+      "sha256": "41337ab75c5b6d85a185e04a363db68392943c8059b7959b431d46716efd1a45"
+    },
+    {
+      "file": "2c0c94cd484cf788f82bdba815101c3735fee9c7c494f9af45ab1d8c423738ff.csv",
+      "sha256": "7dbddf299657a039280f88ec8b475c97733793c74c0141cb5c20b52f5111ba0f"
+    },
+    {
+      "file": "406784b2d27943c6fcc8248c73fdf2a2736767aeb21ececc0c839063c81392b4.csv",
+      "sha256": "f4d8b1d2171c0a8b0b2f3cb8ac7af33e3f5bff9d07907be542f46bc530f85fb2"
+    },
+    {
+      "file": "40cd947758f534eede9b881a4fc7948904af5e77c52ff5cea4f7623285cca453.csv",
+      "sha256": "92428ece390805d59c3256205151cf0b4053a66c8ea115d773c5e42c78f42968"
+    },
+    {
+      "file": "4455954b8c38641072795da4d559f23b407a4c23de0c92bd1518622bf0d279ad.csv",
+      "sha256": "b0ff16fbff662071ddc298c7078e55936227397fc133904c10f4f6994960f61b"
+    },
+    {
+      "file": "455bf50b582c1f91189a876d243a4871cd1fa8451f1e5e079d7bf7049c2bec71.csv",
+      "sha256": "faf623aacaa6b3dbeb7b8a019cdb4a30bea48c51b053be5375b6c41ce46a5127"
+    },
+    {
+      "file": "4ae97738e2a1230b8df662078c8a94c5198e98ce3a7aeecf0591d5c92aa2595a.csv",
+      "sha256": "4b1e6eeee261dc489b13cd1e9b79e1bf60e0e9863bd43d2bde21cc26573387f3"
+    },
+    {
+      "file": "4cc348ccc54dc26dc3c027d248ae9002cbee04bd159942a465cd12d55a063b09.csv",
+      "sha256": "66d39b46823e43a32bed2b4fb64d33bd336499b744d4441aef2ee4d33232fef5"
+    },
+    {
+      "file": "4f243ebc036901cef0f77155f5255f0f7f4304699c0d763a21bd8d3af29b66bc.csv",
+      "sha256": "5da17298108ff2d103d19daab94f1c927bf8c9de99b6d14858b8c76b196c35c6"
+    },
+    {
+      "file": "575a7248b5d27ef18fbf02890df9b53637050d14375bb95f385d042505ea7ede.csv",
+      "sha256": "8f95f5b3cc4c7dfd39b2077cd13cd48e43d5391e0045c10e0339fd75a9a2fa05"
+    },
+    {
+      "file": "5a37b01521c7e9523466b2f937e48c3b3f0fb86aec671575e8ec52d408d9f3bb.csv",
+      "sha256": "bc473fcddd41a842fb99851c5ddeafd616449b67c5e9c4a1dc116ee8ffd2cd99"
+    },
+    {
+      "file": "5a6d309eb1243f1f6afd02f8f98ba3c0692822ead1831920da0b17892f7d2ef8.csv",
+      "sha256": "c9271b7115f3dddbe2d68742d43c08e25397b62e0c5e93a258e5d8f587a2527d"
+    },
+    {
+      "file": "6485daae6b62ac65d40e2228b52688b2df06bd31f65c15eb81cebc011a47834a.csv",
+      "sha256": "70655fb2a6a8c0b1b7de67b831bb2b0b89b9ff1789a1275b873493ed9f80dd94"
+    },
+    {
+      "file": "666856dc23b48c3b5422b46f595f33695c802df24deb09ec4290902ffc833cd3.csv",
+      "sha256": "e47118076dd20b7ddfdc1b9be2103ab697bbc06be8d3b69b563beda3137b9094"
+    },
+    {
+      "file": "6eaf638cb5b6dfae4f653ad676dae3db9ce4454cd1df64872b7a222acd6e141b.csv",
+      "sha256": "c5e2624bdbe0b475402d109cd593a52b6a28819be5f60d3575944eca83888b4e"
+    },
+    {
+      "file": "72d9f9b78aada60f5f5d95ec0318bbdef3af3d1b45f0001d22f65fc1f3d04074.csv",
+      "sha256": "b2c42393db870258a53dd919f4e8823c5d7515bcb77cc8e1e2e75fdef3aefaed"
+    },
+    {
+      "file": "7344755d3bdb81acd3daa594b08c8bb4cf21f129a97aff3ee408b4ac9f58ab43.csv",
+      "sha256": "ed3597fa87b329180e2e284c47e9c2f34035c0b507a18cc595b4c62cb2efe324"
+    },
+    {
+      "file": "77ef636ed3a7362cf11442e9afd36e0b6d68cedcb8523329eb5e4bb178d8fe54.csv",
+      "sha256": "da8b36a6c6a360be362091c5537f03d18f6933e1d8db5a8bfa934e99ba2443ad"
+    },
+    {
+      "file": "79324f53b54b5d43ad4a946c1734e14d74395f4ec621cf0bc44c0fa7b5a3397e.csv",
+      "sha256": "072063051e1121f7fbb15c1905931052627b0cc7414ab461b08690861a59d5c6"
+    },
+    {
+      "file": "79a8258a0da6ba70141b5297a86a52f5eb26e07825e0a22f6b65f43037649a8b.csv",
+      "sha256": "04cf9b13eda4e7634cab2324365d69eea411475cb9b117696c0b6880028c82fa"
+    },
+    {
+      "file": "81f105d4618d98299f7aab94abbb44f81d5ab65db4b21ed43feaf4921b062ac3.csv",
+      "sha256": "84c6fd0d8fcfdff5d55a407aa7e0b90fe31ca86a6df4c1aebef3f78a6182d968"
+    },
+    {
+      "file": "81fbd67ec6eeb71dc29f40439541ede4000fa4e4a129edbb4c287a513acb6665.csv",
+      "sha256": "2c8470a7d54ff178a9a45c09cd0b08b4896043448c31089fde7a1d07189e21f9"
+    },
+    {
+      "file": "87d4e7a94583aca913f15dbe2260b96d4c22b06dee58861d05cc9ef5e9650396.csv",
+      "sha256": "00256da28d715b217db94c03545cdb54471d962921660109a5f83cdb319cbfa6"
+    },
+    {
+      "file": "8b473524dab5284996c61a2b28f44efe581ce61d3500568e2441db6edc7a2ebd.csv",
+      "sha256": "04c05d97fd0912cd05d865b12e438f18dfa43cc45c3a1290b9724f09bef723f2"
+    },
+    {
+      "file": "8ff7445e2b545c391e56aac8b5cdbcea7b7d5dfffecbdcd79494b42237a87382.csv",
+      "sha256": "9997f0b84487c2491e21fcab9112eb67a56474170add6f6fb7a82d38bf5e1eee"
+    },
+    {
+      "file": "923b235c6f8fad57d401a86f653b781b85ec18bb45a8b6f15bd5c51d94be2029.csv",
+      "sha256": "fecc0d7b3e1f6c8cfa82619ba027449f238c24ff3db9620496ff87f04f279f35"
+    },
+    {
+      "file": "93c1acc802bc0f5032c49bcd387ca10950bd8987cf6be56784c44834a893abb8.csv",
+      "sha256": "f25291f519e11ec7d1a1c19277c5b1c2241bcd5b1a50154d3e79514e2b9f2e9b"
+    },
+    {
+      "file": "96dd57ae0d3e6496b708f064195b416243bb2962911e313c24f1e50d5181ccf5.csv",
+      "sha256": "daac27321726d80d9c0366245153395edfdd49f2bbb5fed60e1425bf9ebea7d3"
+    },
+    {
+      "file": "9ab8b2f05bb88a3358d5aa97f984ef682be9dd932d9ce94d478eefd528526f29.csv",
+      "sha256": "417eb676a5722c5c858a252a63e279539cbefa4c5c7a54bfb13e8b788c780eed"
+    },
+    {
+      "file": "9b19c0eebf32e8dff8d5e36f800dce2ea3025f4deb4db6e63f792c025b6ba331.csv",
+      "sha256": "9ebb77f76731417787c85d445ef68594319f104f900d5c585ceb7ef91248cf89"
+    },
+    {
+      "file": "9b20f0828fc9037477be913d755339f0a3cd44f118a0836c977854ed193f7e55.csv",
+      "sha256": "8919f5761eb1d9861e1e3e8a34395fa90d60b46d5352731a2bb044d553f1c7ed"
+    },
+    {
+      "file": "a6468504d5476645d5afa423f3e308e1d6f95574c5b783c1389bbabbd2ef0039.csv",
+      "sha256": "a3f1fd098a37937659213c38c4355c44ad13fbe93c76c5b1b381eefbd5327b67"
+    },
+    {
+      "file": "a75ce70bdcb424a8ebdb928e2fd1e8c43a4f119a5e77c1211c0f513e6014a8f7.csv",
+      "sha256": "f663c716c4f65d8cd095e62295c23975a3d8123cccb80ed07eeecf9511398cb7"
+    },
+    {
+      "file": "a9f6609f397999e5f18362ede2f650298ad54092da7d8cf9f2a4fadc75b5b8da.csv",
+      "sha256": "f03569368eab4bae1059dce5a6b09119e9420645fcf4b41869d79cfd28a2c8d6"
+    },
+    {
+      "file": "aa48dd585144056ea6e77c50f01eb7acb8719eaf5c66bd7ab4492ab5f8c853aa.csv",
+      "sha256": "22f679ab2806827647d685ac8993eb2e43cc4714ec7d0c9e70ce96c59b517794"
+    },
+    {
+      "file": "af0a70d42c56829cbf5c15b672456737689c082f8f0005f553bf344e9a8e58c0.csv",
+      "sha256": "b72b1b9e26d8406ab46bf7b6092c2900da101aad95037eccb3d1f0779b58e40c"
+    },
+    {
+      "file": "b73376968dd59fa00af6df104c2e656153a438edbea888f1c11fd8baff08052a.csv",
+      "sha256": "663490bd8e94e0b2ed057d86967e86e504e79832504df329e8d8bda0aa8d8cd6"
+    },
+    {
+      "file": "b9fb1f436fe80fa1de3ce82376a2e861b76e5fd02f7a762e992d7490a2bb6e79.csv",
+      "sha256": "85a601e9b0af5456f5ac798e9a0b6844a9ab4c42416f82928b1ff5b46c7e6ef9"
+    },
+    {
+      "file": "ba9bdacb422d8822be1a7a4a3defd3acc171229dd974a524b93f8996ce4ef7eb.csv",
+      "sha256": "860f0c0af9e041c88b0c141e8e993b9b5b20ab4be904e5d07bcbc998e86ace1d"
+    },
+    {
+      "file": "bee8e35f404a6986af8eed3c2b418b1c28f57dc6d5db533c94533eefb7143be1.csv",
+      "sha256": "bc5db2d932a66d447aa1564ce62d3b15781487ed4959f827f58ea57131ba90ca"
+    },
+    {
+      "file": "c12a39bca0f61341a59c010f2204a580f77225850eef78d98abe9c3eb96f888b.csv",
+      "sha256": "da29532389d8d66f0282850ac4e3c7fe9a1ed7b2486b54d081a4bc8ded143e38"
+    },
+    {
+      "file": "c3dd8012236d2ad84d689c331b3e875734265c92eb2bc8090c496aabab5d8d08.csv",
+      "sha256": "ed540b47bf746e372911a4eb9cbae25864d0b9b6d2240e36b63c7d936da65feb"
+    },
+    {
+      "file": "c40e4748edb397df858cfe457b3b701b9cc6a96bf5b5f9049c090235198899b7.csv",
+      "sha256": "f64421998c35e1305ef797da6366192c53879e0989f3805112d25e20c1397fd2"
+    },
+    {
+      "file": "c610c20993ec6e7f8cd3a54486164964cdf0e8bb30fd4f575baac78e870ab004.csv",
+      "sha256": "a81d4a21c5b33d344d0058d078cdce66a737aef5c02209f4921da0a71e8baf52"
+    },
+    {
+      "file": "c918dd956ef477c413b9ac5c99fcb81cb5fc69e06c2519a78149af9cf7371d35.csv",
+      "sha256": "886c19c6811dea54231b3619b84239d46fa97c713e7a22018a5171de011ea900"
+    },
+    {
+      "file": "cafecd426d55854e267fe5dd9e94ed27fec1c51421a6a50fd3d9c812dbc7d7fe.csv",
+      "sha256": "3fb3cae0b7681843b6be7591b3836e0948e7125e503bfc635a893277c15d41d6"
+    },
+    {
+      "file": "cd1829fbaf67f6d7101ebc3fd8b4a2bbb76b7e99cc3fc4baabdf5a3e990a8690.csv",
+      "sha256": "f2b5ea1dae84bda93c553e4f6b078426455bba63f32d1484c45b2e4e50734954"
+    },
+    {
+      "file": "d2d9eb190cc3ae304309d2cac48a94bab8cb0fc5e75f3624092cc47954f63e57.csv",
+      "sha256": "16c739ae6da6847808332a2dd9541f7354ad3d048c3d94fe1eac9b4520a435d3"
+    },
+    {
+      "file": "df630793498b1e850d343b728761961466de961dd0b611a586f627c6ae78b036.csv",
+      "sha256": "74fe71c28acc5b97b1df234d580ffdd98c90508ce53373eb05a517053a5302bd"
+    },
+    {
+      "file": "e3a807d32931d645e0b429563621714cbc4f36096ab8e9454ff65e5169fabd32.csv",
+      "sha256": "e8e5c0f4b95d3464dbc01185ca12986d99aa4468c6eae53d37f3515f48a2120b"
+    },
+    {
+      "file": "e5fd59775e9961a465e0221a5d6cd9a894efd47d4e5c9bf59a55ee77a1d81e81.csv",
+      "sha256": "d793eeccd1243347e077e4f883e264f12ef99740b1aa8cd85f23da1abf7dc4bb"
+    },
+    {
+      "file": "e9c76f36550fc37c9a61b9c81328c23ac011a41a1494174f78c0fbb99f15dbb9.csv",
+      "sha256": "27d79d63e6f07235b3cb4d5a3239cbe635210ac6242308572e0c92fab943a702"
+    },
+    {
+      "file": "ef24f3c5c26232151b967d9cafb80acda3d323d492575c53a2999f0f1ca718d5.csv",
+      "sha256": "c04d809a82e1975979506579aa54efd3c6a0c760bfb711b91574b72153ee2252"
+    },
+    {
+      "file": "f173ff1118a46719c7929583a2d56efa27ef7f99288b709847caf8d3d5a0acd0.csv",
+      "sha256": "8f21f1a4a3e3b10b42936cb0ca4f2592bb83d99bad2b03517de5a3b7f8836e79"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "write_result": {
+    "status": "plan_only",
+    "snapshot_id": null,
+    "spark_snapshot_verified": false
+  },
+  "target": "travel.silver_v2.google_trends_monthly",
+  "silver_build_id": "sha256:26424446ff38f9b85aaa81014c63ff2ea794b874e57f3d679fd15e8bcaeff816",
+  "bronze_pins": [
+    {
+      "manifest_key": "bronze/_manifests/google_trends/b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2.json",
+      "manifest_sha256": "sha256:1b9cdb6708402b9c5ed7ae5778df6e009bed2725d5025edda49f7ea02119ff97",
+      "parquet_key": "bronze/google_trends/monthly_interest_csv_v1/ingest_date=2026-11-25/batch_id=b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2/part-00000.parquet",
+      "parquet_sha256": "sha256:34c94ce7ee2e91bab6feaeeea2a9c08d431a3b2f85905b59838bbc8f7da1c3aa"
+    }
+  ],
+  "build_inputs": {
+    "bronze_pins": [
+      {
+        "manifest_key": "bronze/_manifests/google_trends/b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2.json",
+        "manifest_sha256": "sha256:1b9cdb6708402b9c5ed7ae5778df6e009bed2725d5025edda49f7ea02119ff97",
+        "parquet_key": "bronze/google_trends/monthly_interest_csv_v1/ingest_date=2026-11-25/batch_id=b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2/part-00000.parquet",
+        "parquet_sha256": "sha256:34c94ce7ee2e91bab6feaeeea2a9c08d431a3b2f85905b59838bbc8f7da1c3aa"
+      }
+    ],
+    "mapper_sha256": "7de2ebd0b9fe67931c726095b45d33501e9953354ed9a5948166353153b460b5",
+    "ddl_sha256": "25d34f8b5c017a18e5720fa9cb8b7d4886ce452301c8afec81cef0c3ff297dc1",
+    "contract_version": "google-trends-silver-v1"
+  },
+  "bronze_rows": 5312,
+  "mapped_rows": 5312,
+  "unique_keys": 5312,
+  "series_count": 64,
+  "open_period_rows": 64,
+  "closed_period_rows": 5248,
+  "unknown_source_partial_rows": 5312,
+  "spark_schema_verified": true,
+  "spark_row_count": 5312,
+  "iceberg_write_verified": false,
+  "trino_verified": false
+}
