@@ -61,6 +61,54 @@ to `local[2]` only outside the Compose Standalone runtime.
 Product logic, source ingestion, orchestration, and serving applications remain
 out of scope.
 
+## Weather Kafka connectivity check
+
+The `weather-kafka` Compose project runs a single Kafka KRaft broker with a
+persistent volume. The Python smoke producer connects from the host at
+`127.0.0.1:29092`. The Spark smoke consumer connects on the Compose network at
+`kafka:9092`. Use this project for synthetic connectivity messages.
+
+From the repository root, start Kafka and create the two weather topics:
+
+```bash
+docker compose -p weather-kafka -f infra/compose/compose.kafka.yaml \
+  up -d --wait --wait-timeout 120 kafka
+scripts/kafka/create_topic.sh
+```
+
+The topic script is safe to rerun. It creates `weather.raw.hourly` and
+`weather.raw.daily` with one partition each.
+
+With the existing `travel-lakehouse-g01-spark:latest` image available, check
+both topics. Each check starts a short-lived Spark container on the Kafka
+network, resolves the Kafka connector from Maven, and runs a Structured
+Streaming query in local mode.
+
+```bash
+for topic in weather.raw.hourly weather.raw.daily; do
+  message_id="smoke-$(python3 -c 'from uuid import uuid4; print(uuid4())')"
+  uv run --no-project --with-requirements scripts/kafka/requirements.txt \
+    python scripts/kafka/produce_smoke.py --topic "$topic" --message-id "$message_id"
+  docker run --rm --pull never --network weather-kafka_default \
+    --mount "type=bind,src=$PWD/scripts/kafka,dst=/checks,readonly" \
+    --entrypoint /opt/spark/bin/spark-submit travel-lakehouse-g01-spark:latest \
+    --master 'local[2]' --conf spark.eventLog.enabled=false \
+    --conf spark.jars.ivy=/tmp/weather-kafka-ivy \
+    --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.9 \
+    /checks/check_spark_connection.py \
+    --topic "$topic" --message-id "$message_id"
+done
+```
+
+The producer and consumer print matching `topic`, `partition`, `offset`, and
+`message_id` values for each message. The Spark check exits with an error if the
+specified message is absent or the query times out. To stop the Kafka broker
+while keeping its topics and messages on disk, run:
+
+```bash
+docker compose -p weather-kafka -f infra/compose/compose.kafka.yaml stop kafka
+```
+
 ## Qdrant infrastructure
 
 The Compose stack includes pinned Qdrant image qdrant/qdrant:v1.14.1, bound to
