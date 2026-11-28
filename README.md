@@ -13,20 +13,11 @@ uv run pytest
 uv run python -c "import travel_intelligence; print(travel_intelligence.__name__)"
 ```
 
-## G01 lakehouse compatibility spike
+## Lakehouse runtime
 
-TASK-001 adds a minimal MinIO, PostgreSQL JDBC Catalog, Spark/Iceberg, and Trino
-integration stack. Copy `.env.example` to `.env`, replace every credential, and
-run the complete compatibility gate:
-
-```bash
-./scripts/g01/run-g01.sh
-```
-
-The runner builds and starts the stack, executes G01-01 through G01-08, restarts
-the persistent services without deleting volumes, and writes non-secret evidence
-to `tests/e2e/evidence/g01/`. See `docs/technical/compatibility-matrix.md` for the
-verified dependency set and `infra/runtime.lock` for the runtime lock manifest.
+The Compose stack connects MinIO, the PostgreSQL JDBC Catalog, Spark/Iceberg,
+and Trino. Copy `.env.example` to `.env` and set the credentials before starting
+the stack. See `infra/runtime.lock` for the runtime versions.
 
 The Spark History Server is available at `http://localhost:18080`. Spark event
 logs are stored in the persistent `spark_events` volume and remain available
@@ -46,20 +37,9 @@ docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   up -d spark-master spark-worker spark
 ```
 
-Submit Python jobs from the stable `spark` driver service so executors can
-connect back to its fixed RPC and block-manager ports:
-
-```bash
-docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
-  exec -T spark /opt/entrypoint.sh driver \
-  /workspace/scripts/smoke/spark_iceberg_smoke.py verify
-```
-
-Application code chooses `SPARK_MASTER_URL` from the environment and falls back
-to `local[2]` only outside the Compose Standalone runtime.
-
-Product logic, source ingestion, orchestration, and serving applications remain
-out of scope.
+Submit Python jobs from the `spark` driver service so executors can connect to
+its RPC and block-manager ports. Application code chooses `SPARK_MASTER_URL`
+from the environment and falls back to `local[2]` outside Compose.
 
 ## Qdrant infrastructure
 
@@ -328,15 +308,12 @@ Read-only live tests (after startup) and an opt-in disposable clean-volume check
 
 ```bash
 SEMANTIC_API_TEST_URL=http://127.0.0.1:8000 uv run pytest -q tests/integration/test_semantic_api.py
-node tests/e2e/semantic_playground.mjs
 uv run python -m scripts.smoke.semantic_clean_volume --execute
 ```
 
-The browser test requires Chrome and Node22; paths/URLs can be configured using
-`CHROME_BIN`, `SEMANTIC_UI_TEST_URL`, `SEMANTIC_BROWSER_OUTPUT`. Screenshots are
-local artifacts that can contain displayed review text. The clean-volume check
-creates a unique test volume, proves missing state fails closed, provisions the
-real model through the existing downloader, and compares its actual fingerprint.
+The clean-volume check creates a unique test volume, proves missing state fails
+closed, provisions the real model through the existing downloader, and compares
+its actual fingerprint.
 It never indexes or copies ACTIVE state; it leaves the test model volume for
 inspection and stops only its own disposable API container.
 
@@ -573,20 +550,9 @@ include the matching Hadoop 3.3.4 client JARs:
   /workspace/scripts/weather/consume_forecasts.py
 ```
 
-If Ivy reports `Host repo1.maven.org not found`, check Maven resolution from
-`spark`. This command fills the same Ivy cache and prints the smoke script's
-help without starting a streaming query:
-
-```bash
-"${compose[@]}" exec -T spark /opt/spark/bin/spark-submit \
-  --conf spark.jars.ivy=/tmp/weather-streaming-ivy \
-  --exclude-packages org.apache.hadoop:hadoop-client-api,org.apache.hadoop:hadoop-client-runtime \
-  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.9 \
-  /workspace/scripts/kafka/check_spark_connection.py --help
-```
-
-When the dependency check succeeds, retry the consumer in the same container
-to reuse the downloaded JARs.
+If Ivy reports `Host repo1.maven.org not found`, check DNS and access to Maven
+Central from `spark`. Once access is restored, retry the consumer in the same
+container to reuse the Ivy cache.
 
 Run the weather producer for Hanoi and allow a 60-second trigger interval.
 The consumer skips invalid messages with their topic, partition, and offset.
