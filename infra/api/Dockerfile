@@ -7,6 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN pip install --no-cache-dir \
+      asyncpg==0.32.0 \
       fastapi==0.162.0 \
       pyyaml==6.0.2 \
       trino==0.340.0 \

@@ -6,6 +6,7 @@ services:
       dockerfile: infra/api/Dockerfile
     environment:
       TRINO_HOST: trino
+      WEATHER_DATABASE_URL: ${WEATHER_DATABASE_URL:-}
       FOODY_MAP_BUILD_ID: ${FOODY_MAP_BUILD_ID:-}
       FOODY_MAP_SNAPSHOT_ID: ${FOODY_MAP_SNAPSHOT_ID:-}
       TRINO_PORT: "8080"

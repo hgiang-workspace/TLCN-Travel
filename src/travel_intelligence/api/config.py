@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def _integer(name: str, default: int) -> int:
@@ -39,6 +39,7 @@ class ApiSettings:
     semantic_enabled: bool = False
     qdrant_request_timeout_seconds: int = 5
     tripadvisor_source_record_snapshot: int | None = None
+    weather_database_url: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_env(cls) -> ApiSettings:
@@ -51,6 +52,7 @@ class ApiSettings:
         if scheme not in {"http", "https"}:
             raise ValueError("TRINO_HTTP_SCHEME must be http or https")
         return cls(
+            weather_database_url=os.getenv("WEATHER_DATABASE_URL", "").strip() or None,
             tripadvisor_source_record_snapshot=(
                 _integer("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT", 1)
                 if os.getenv("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT")

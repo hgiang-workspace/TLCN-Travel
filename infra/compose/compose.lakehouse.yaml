@@ -1,4 +1,7 @@
-name: travel-lakehouse-g01
+name: travel-lakehouse
+
+include:
+  - compose.kafka.yaml
 
 services:
   postgres:
@@ -7,14 +10,17 @@ services:
       POSTGRES_DB: iceberg_catalog
       POSTGRES_USER: ${ICEBERG_DB_USER:?ICEBERG_DB_USER is required}
       POSTGRES_PASSWORD: ${ICEBERG_DB_PASSWORD:?ICEBERG_DB_PASSWORD is required}
+      WEATHER_DATABASE_URL: ${WEATHER_DATABASE_URL:-}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 20
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - ../../ingestion/collectors/openmeteo/province_long_lat.csv:/run/weather-cities.csv:ro
+      - ../../scripts/postgres/weather_api_role.sql:/run/weather-api-role.sql:ro
     restart: unless-stopped
 
   minio-volume-init:
@@ -284,6 +290,7 @@ services:
       - ../spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ../..:/workspace:ro
       - qdrant_generation_state:/var/lib/travel-qdrant
+      - weather_checkpoints:/var/lib/weather-checkpoints
     expose:
       - "37001"
       - "37002"
@@ -302,3 +309,4 @@ volumes:
   spark_events:
   qdrant_data:
   qdrant_generation_state:
+  weather_checkpoints:

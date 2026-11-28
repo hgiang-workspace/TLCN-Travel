@@ -63,6 +63,9 @@ services:
       - qdrant_generation_state:/var/lib/travel-qdrant:ro
       - ${DAGSTER_OBSERVATION_INPUT_DIR:-../../data/dagster-observation-inputs}:/opt/dagster/inputs:ro
     command: ["dagster", "api", "grpc", "-h", "0.0.0.0", "-p", "4000", "-m", "orchestration.dagster.definitions"]
+    depends_on:
+      trino:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "dagster", "api", "grpc-health-check", "-h", "localhost", "-p", "4000"]
       interval: 10s

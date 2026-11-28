@@ -1,0 +1,23 @@
+# Use on hosts that already have data in the original Compose projects.
+volumes:
+  minio_data:
+    name: travel-lakehouse-g01_minio_data
+    external: true
+  postgres_data:
+    name: travel-lakehouse-g01_postgres_data
+    external: true
+  spark_events:
+    name: travel-lakehouse-g01_spark_events
+    external: true
+  qdrant_data:
+    name: travel-lakehouse-g01_qdrant_data
+    external: true
+  qdrant_generation_state:
+    name: travel-lakehouse-g01_qdrant_generation_state
+    external: true
+  dagster_home:
+    name: travel-lakehouse-g01_dagster_home
+    external: true
+  kafka_data:
+    name: weather-kafka_kafka_data
+    external: true

@@ -1,6 +1,6 @@
 services:
   kafka:
-    container_name: kafka
+    container_name: ${COMPOSE_PROJECT_NAME}-kafka
     image: apache/kafka:4.2.0
     environment:
       KAFKA_NODE_ID: "1"

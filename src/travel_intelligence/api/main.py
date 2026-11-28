@@ -6,11 +6,13 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Any
 
+import asyncpg
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
+from travel_intelligence.api.events import router as events_router
 from travel_intelligence.api.routes.foody import router as foody_router
 from travel_intelligence.api.routes.health import router as health_router
 from travel_intelligence.api.routes.places import router as places_router
@@ -18,7 +20,8 @@ from travel_intelligence.api.routes.search import router as search_router
 from travel_intelligence.api.routes.social import router as social_router
 from travel_intelligence.api.routes.transport import router as transport_router
 from travel_intelligence.api.routes.trends import router as trends_router
-from travel_intelligence.api.events import router as events_router
+from travel_intelligence.api.routes.weather import router as weather_router
+
 
 def create_app(
     settings: ApiSettings | None = None,
@@ -40,7 +43,18 @@ def create_app(
                 logging.getLogger(__name__).warning(
                     "Semantic initialization unavailable"
                 )
-        yield
+        if resolved_settings.weather_database_url:
+            app.state.weather_pool = await asyncpg.create_pool(
+                dsn=resolved_settings.weather_database_url,
+                min_size=0,
+                max_size=4,
+            )
+        try:
+            yield
+        finally:
+            if app.state.weather_pool is not None:
+                await app.state.weather_pool.close()
+                app.state.weather_pool = None
 
     app = FastAPI(
         title="Travel Intelligence API",
@@ -51,6 +65,7 @@ def create_app(
     app.state.settings = resolved_settings
     app.state.database = database or TrinoDatabase(resolved_settings)
     app.state.semantic_search = semantic_service
+    app.state.weather_pool = None
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.cors_origins),
@@ -66,6 +81,7 @@ def create_app(
     app.include_router(foody_router)
     app.include_router(trends_router)
     app.include_router(events_router)
+    app.include_router(weather_router)
 
     return app
 

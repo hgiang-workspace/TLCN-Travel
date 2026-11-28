@@ -3,7 +3,7 @@ set -euo pipefail
 
 if (( $# == 0 )); then
     repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-    set -- -p weather-kafka -f "$repo_root/infra/compose/compose.kafka.yaml"
+    set -- --env-file "$repo_root/.env" -f "$repo_root/infra/compose/compose.lakehouse.yaml"
 fi
 
 for topic in weather.raw.hourly weather.raw.daily; do

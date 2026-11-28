@@ -340,8 +340,29 @@ real model through the existing downloader, and compares its actual fingerprint.
 It never indexes or copies ACTIVE state; it leaves the test model volume for
 inspection and stops only its own disposable API container.
 
-The application services extend the existing lakehouse Compose project; they
-do not initialize or mutate lakehouse data. Copy `.env.example` to `.env`, keep
+The application services extend the `travel-lakehouse` Compose project. The
+base Compose file includes Kafka, available as `kafka:9092` within the project
+and as `travel-lakehouse-kafka` in Docker.
+
+From the repository root, manage the full project with:
+
+```bash
+docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.dagster.yaml \
+  -f infra/compose/compose.app.yaml \
+  up -d
+```
+
+On a host upgrading from `travel-lakehouse-g01` and `weather-kafka`, keep both
+old projects stopped. Add `-f infra/compose/compose.reuse-volumes.yaml` after
+the other Compose files whenever creating or recreating services so they reuse
+the existing volumes. Include both the Dagster file and the volume override
+when using the override. Fresh installations use new project volumes.
+
+The application services read published lakehouse data. They
+do not initialize or mutate lakehouse data. On a fresh installation, copy
+`.env.example` to `.env`. Keep
 the approved TripAdvisor build/snapshot pins, then run:
 
 ```bash
@@ -381,6 +402,276 @@ Rebuild `dagster-code` after changing `src/` or `configs/` because those paths a
 copied into its image; restarting only reloads bind-mounted orchestration/scripts.
 No fresh-machine end-to-end acceptance is claimed from current-host service health.
 
+
+## Weather streaming PostgreSQL schema
+
+On a fresh machine with an empty PostgreSQL volume, the Compose `postgres`
+service creates the `weather_streaming` database and all five tables in its
+`weather_streaming` schema during startup. It loads the locations in
+`ingestion/collectors/openmeteo/province_long_lat.csv` with their matching
+ingestion status rows. Start PostgreSQL and verify it from the repository root:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml up -d --wait postgres
+python3 scripts/postgres/weather_streaming_schema.py --compose --database weather_streaming --check
+```
+
+An existing PostgreSQL volume skips the initial bootstrap. For an existing
+database, `--apply` can initialize the same schema using the shared SQL file.
+
+To load the city CSV into an existing `weather_streaming` database, stream it
+to the same seed script from the repository root:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -v seed_from_stdin=1 -U "$POSTGRES_USER" -d weather_streaming -f /docker-entrypoint-initdb.d/load-weather-cities.sql' \
+  < ingestion/collectors/openmeteo/province_long_lat.csv
+```
+
+The seed uses the travel geography ID as `city_id` and sets the timezone to
+`Asia/Ho_Chi_Minh` for new rows. Reruns preserve existing city and ingestion
+status rows.
+
+Use `scripts/postgres/weather_streaming_schema.py` with the name of an existing
+database. `--check` verifies the five tables, column types, nullability, and keys
+in a read-only transaction. `--apply` creates the `weather_streaming` schema and
+its tables in one transaction, or verifies an existing installation. A partial
+or incompatible installation is reported as an error.
+
+For a database in the Compose `postgres` service, set `WEATHER_DB` to its name
+and run from the repository root:
+
+```bash
+python3 scripts/postgres/weather_streaming_schema.py --compose --database "$WEATHER_DB" --apply
+python3 scripts/postgres/weather_streaming_schema.py --compose --database "$WEATHER_DB" --check
+```
+
+For a direct connection, omit `--compose` and configure the local `psql` client
+with `PGHOST`, `PGPORT`, `PGUSER`, and a libpq password file if required.
+
+Insert each `weather_streaming.cities` row and its matching
+`weather_streaming.ingestion_status` row in the same transaction. The foreign
+key from `cities` to `ingestion_status` is checked at commit, so an ingestion
+status row can be inserted after its city while enforcing the one-to-one
+relationship.
+
+## Open-Meteo forecast client
+
+With Compose PostgreSQL running and `weather_streaming.cities` seeded, run one
+fetch from the repository root. The city filter is useful for a live check:
+
+```bash
+uv run --locked --with-requirements scripts/weather/requirements.txt \
+  python -m travel_intelligence.ingestion.openmeteo_forecast \
+  --city-id vn-travel-geo:ha-noi
+```
+
+The JSON contains `hourly` (24 rows for today in Vietnam, with temperature and
+rain) and `daily` (seven rows from tomorrow, with temperature min/max, rain and
+maximum 10 m wind speed). `forecast_time` and `fetched_at` are UTC timestamps.
+`forecast_date` is a Vietnam calendar date. Omit `--city-id` to fetch the catalog
+one city at a time. This client runs once per invocation and prints to stdout.
+
+Run the focused unit tests with `uv run --locked pytest -q
+tests/unit/test_openmeteo_forecast.py`.
+
+## Weather Kafka producer
+
+With PostgreSQL, Kafka and both weather topics ready, start a Kafka reader in
+one terminal before running the producer. Use `weather.raw.daily` in place of
+`weather.raw.hourly` to inspect daily messages:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server kafka:9092 --topic weather.raw.hourly \
+  --partition 0 --offset latest --property print.key=true --timeout-ms 90000
+```
+
+From another terminal at the repository root, run one real publish for Hanoi:
+
+```bash
+flock -n /tmp/travel-weather-producer.lock \
+  uv run --locked --with-requirements scripts/weather/requirements.txt \
+  --with-requirements scripts/kafka/requirements.txt \
+  python -m travel_intelligence.ingestion.weather_producer \
+  --city-id vn-travel-geo:ha-noi
+```
+
+The producer prints one result per city. When a city's forecast is unchanged,
+it reports `unchanged` with `published: 0`, and the reader sees no new message
+for that city. Check the saved metrics and ingestion status:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d weather_streaming' <<'SQL'
+SELECT record_key, last_payload, published_at
+FROM weather_streaming.producer_state
+WHERE city_id = 'vn-travel-geo:ha-noi'
+ORDER BY published_at DESC LIMIT 10;
+
+SELECT city_id, status, last_checked_at, last_success_at, last_published_at, error_message
+FROM weather_streaming.ingestion_status
+WHERE city_id = 'vn-travel-geo:ha-noi';
+SQL
+```
+
+`last_payload` contains only the weather metrics. The producer saves state for
+acknowledged Kafka messages in the same PostgreSQL statement as the ingestion
+status. If a process stops after an acknowledgment and before the save, a
+subsequent run may send that record again.
+
+For hourly operation, add this line with `crontab -e` after replacing the repo
+path and verifying the paths to `flock` and `uv`. The cron run processes the
+full catalog and uses the same lock as the manual run:
+
+```cron
+0 * * * * cd /absolute/path/to/travel-intelligent-lakehouse && /usr/bin/flock -n /tmp/travel-weather-producer.lock /usr/bin/uv run --locked --with-requirements scripts/weather/requirements.txt --with-requirements scripts/kafka/requirements.txt python -m travel_intelligence.ingestion.weather_producer >> "$HOME/weather-producer.log" 2>&1
+```
+
+If you changed the Kafka host port, pass `--bootstrap-server 127.0.0.1:<port>`.
+
+## Weather Spark consumer
+
+Use the Compose files that started the current project. For a project reusing
+the earlier volumes, include the volume override as shown below. For a fresh
+project, omit the last `-f` pair. From the repository root, define `compose`
+in each Bash terminal where you use the array:
+
+```bash
+compose=(docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.dagster.yaml \
+  -f infra/compose/compose.app.yaml \
+  -f infra/compose/compose.reuse-volumes.yaml)
+```
+
+To attach the checkpoint volume for the first time, wait for any application
+using the `spark` driver to finish and recreate just that container. Set the
+mount owner to the Spark UID once:
+
+```bash
+"${compose[@]}" up -d --no-deps --force-recreate --wait spark
+"${compose[@]}" exec -T --user 0 spark chown 185:185 /var/lib/weather-checkpoints
+```
+
+Start the consumer in a terminal. Use one instance at a time for the two
+checkpoints. The first launch reads the retained Kafka offsets and Maven may
+download the Kafka connector. The Spark driver and worker images already
+include the matching Hadoop 3.3.4 client JARs:
+
+```bash
+"${compose[@]}" exec \
+  -e SPARK_APPLICATION_CORES=1 -e SPARK_EXECUTOR_CORES=1 -e SPARK_EXECUTOR_MEMORY=1g \
+  -e SPARK_DRIVER_PORT=0 -e SPARK_BLOCK_MANAGER_PORT=0 \
+  spark /opt/spark/bin/spark-submit \
+  --conf spark.jars.ivy=/tmp/weather-streaming-ivy \
+  --exclude-packages org.apache.hadoop:hadoop-client-api,org.apache.hadoop:hadoop-client-runtime \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.9 \
+  /workspace/scripts/weather/consume_forecasts.py
+```
+
+If Ivy reports `Host repo1.maven.org not found`, check Maven resolution from
+`spark`. This command fills the same Ivy cache and prints the smoke script's
+help without starting a streaming query:
+
+```bash
+"${compose[@]}" exec -T spark /opt/spark/bin/spark-submit \
+  --conf spark.jars.ivy=/tmp/weather-streaming-ivy \
+  --exclude-packages org.apache.hadoop:hadoop-client-api,org.apache.hadoop:hadoop-client-runtime \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.9 \
+  /workspace/scripts/kafka/check_spark_connection.py --help
+```
+
+When the dependency check succeeds, retry the consumer in the same container
+to reuse the downloaded JARs.
+
+Run the weather producer for Hanoi and allow a 60-second trigger interval.
+The consumer skips invalid messages with their topic, partition, and offset.
+Hourly forecasts before today's Vietnam date and daily forecasts through today
+are expired. The hourly `rain` and daily `rain_sum` fields are stored as
+`precipitation` and `precipitation_sum`, respectively. Check the stored rows
+in PostgreSQL:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d weather_streaming' <<'SQL'
+SELECT city_id, forecast_time, temperature_2m, precipitation, fetched_at, processed_at
+FROM weather_streaming.hourly_forecast
+WHERE city_id = 'vn-travel-geo:ha-noi' ORDER BY forecast_time LIMIT 5;
+
+SELECT city_id, forecast_date, temperature_2m_max, temperature_2m_min,
+       precipitation_sum, wind_speed_10m_max, fetched_at, processed_at
+FROM weather_streaming.daily_forecast
+WHERE city_id = 'vn-travel-geo:ha-noi' ORDER BY forecast_date LIMIT 7;
+SQL
+```
+
+To check recovery, stop the consumer with Ctrl+C and run the same `spark-submit`
+command. The queries resume from their `hourly` and `daily` checkpoints. Verify
+that the same or older `fetched_at` leaves existing rows and `processed_at`
+unchanged. A PostgreSQL failure fails the transaction and leaves the Spark batch
+eligible for replay from its checkpoint.
+
+## Weather REST API
+
+In `.env`, set `WEATHER_DATABASE_URL` to
+`postgresql://weather_api:<url-encoded-password>@postgres:5432/weather_streaming`,
+replacing the placeholder with the password. Set it before the first Compose
+startup to provision the reader automatically. On a fresh PostgreSQL volume,
+`provision-weather-api-role.sh` runs after the city seed, applies the reader
+grants, and sets the password from that URL. A blank DSN or a DSN for an external
+server skips local provisioning.
+
+For an existing PostgreSQL volume that still needs a reader, run the same grants
+script from the repository root and set the password interactively. Reapplying
+the grants leaves an existing password in place.
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d weather_streaming' \
+  < scripts/postgres/weather_api_role.sql
+
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec postgres sh -ec \
+  'exec psql -X -U "$POSTGRES_USER" -d weather_streaming -c "\password weather_api"'
+```
+
+With an existing stack running, rebuild the API service using the same Compose
+files used to start it. Include the existing volume override if the stack uses it.
+
+```bash
+docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.app.yaml \
+  up -d --no-deps --build api
+```
+
+```bash
+api=http://localhost:8000
+weather="$api/api/v1/weather"
+city=vn-travel-geo:ha-noi
+
+curl -fsS "$weather/cities"
+curl -fsS "$weather/cities/$city/hourly"
+curl -fsS "$weather/cities/$city/daily"
+curl -fsS "$weather/cities/$city/ingestion-status"
+curl -i "$weather/cities/unknown-city/hourly"
+curl -i "$api/ready"
+```
+
+Hourly returns today's Vietnam window with an expected count of 24. Daily
+starts tomorrow and covers the next seven Vietnam calendar days. UTC timestamps
+use `Z`. Temperature is in Celsius, rain in millimeters and wind in km/h. A known
+city without forecast rows returns `200` with `items: []`. An unknown city
+returns `404`. Weather returns `503` if the database connection or query fails.
+Subsequent requests can acquire a new connection when PostgreSQL is back.
+`/ready` continues to check Gold on Trino. `last_published_at` tracks the Kafka
+producer, while each forecast's `processed_at` tracks the stored forecast.
 
 ## Import JSON snapshots into Bronze through Dagster
 
