@@ -1,0 +1,12 @@
+﻿{
+  "mode": "PLAN",
+  "batch_id": "b_tourism_events_e74a144170047aad7c7fdc4e1fd22f64692c8633ec343ee3d09821aa97a99f41",
+  "input_sha256": "f7bb38339117c55ddfef42569aab56c22ff91e3456acfbe7926145d598693d73",
+  "row_count": 58,
+  "unique_event_ids": 58,
+  "source_location_labels": 18,
+  "first_start_date": "2025-01-01",
+  "last_end_date": "2026-12-31",
+  "geography_mapping_applied": false,
+  "date_precision_verified": false
+}

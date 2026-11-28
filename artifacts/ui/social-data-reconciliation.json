@@ -1,0 +1,297 @@
+{
+  "province_count": 31,
+  "fields_compared": [
+    "collected_video_count",
+    "relevant_video_count",
+    "uncertain_video_count",
+    "irrelevant_video_count",
+    "unreviewed_video_count",
+    "complete_relevant_video_count",
+    "relevant_engagement_sum"
+  ],
+  "silver_snapshot": 4824859557089623515,
+  "gold_snapshot": 5876913705798453303,
+  "api_snapshot": 5876913705798453303,
+  "mismatches": [],
+  "provinces": [
+    {
+      "province": "Huế",
+      "collected": 104,
+      "relevant": 28,
+      "complete": 20,
+      "total": 100959,
+      "rate": 26.923076923076923,
+      "average": 5047.95
+    },
+    {
+      "province": "Đắk Lắk",
+      "collected": 104,
+      "relevant": 25,
+      "complete": 16,
+      "total": 10829,
+      "rate": 24.03846153846154,
+      "average": 676.8125
+    },
+    {
+      "province": "Ninh Bình",
+      "collected": 125,
+      "relevant": 24,
+      "complete": 21,
+      "total": 45435,
+      "rate": 19.2,
+      "average": 2163.5714285714284
+    },
+    {
+      "province": "Hải Phòng",
+      "collected": 99,
+      "relevant": 20,
+      "complete": 14,
+      "total": 47293,
+      "rate": 20.2020202020202,
+      "average": 3378.0714285714284
+    },
+    {
+      "province": "Đồng Nai",
+      "collected": 100,
+      "relevant": 20,
+      "complete": 16,
+      "total": 39744,
+      "rate": 20.0,
+      "average": 2484.0
+    },
+    {
+      "province": "Điện Biên",
+      "collected": 100,
+      "relevant": 19,
+      "complete": 15,
+      "total": 17673,
+      "rate": 19.0,
+      "average": 1178.2
+    },
+    {
+      "province": "Hà Tĩnh",
+      "collected": 82,
+      "relevant": 18,
+      "complete": 15,
+      "total": 8998,
+      "rate": 21.951219512195124,
+      "average": 599.8666666666667
+    },
+    {
+      "province": "Bắc Ninh",
+      "collected": 100,
+      "relevant": 17,
+      "complete": 12,
+      "total": 14101,
+      "rate": 17.0,
+      "average": 1175.0833333333333
+    },
+    {
+      "province": "Cần Thơ",
+      "collected": 89,
+      "relevant": 15,
+      "complete": 15,
+      "total": 85672,
+      "rate": 16.853932584269664,
+      "average": 5711.466666666666
+    },
+    {
+      "province": "Hà Nội",
+      "collected": 103,
+      "relevant": 15,
+      "complete": 13,
+      "total": 33406,
+      "rate": 14.563106796116504,
+      "average": 2569.6923076923076
+    },
+    {
+      "province": "Thái Nguyên",
+      "collected": 127,
+      "relevant": 13,
+      "complete": 13,
+      "total": 24503,
+      "rate": 10.236220472440944,
+      "average": 1884.8461538461538
+    },
+    {
+      "province": "Đồng Tháp",
+      "collected": 100,
+      "relevant": 13,
+      "complete": 12,
+      "total": 12658,
+      "rate": 13.0,
+      "average": 1054.8333333333333
+    },
+    {
+      "province": "An Giang",
+      "collected": 96,
+      "relevant": 12,
+      "complete": 12,
+      "total": 24851,
+      "rate": 12.5,
+      "average": 2070.9166666666665
+    },
+    {
+      "province": "Hồ Chí Minh",
+      "collected": 101,
+      "relevant": 12,
+      "complete": 9,
+      "total": 14768,
+      "rate": 11.881188118811881,
+      "average": 1640.888888888889
+    },
+    {
+      "province": "Quảng Ninh",
+      "collected": 101,
+      "relevant": 11,
+      "complete": 6,
+      "total": 3370,
+      "rate": 10.891089108910892,
+      "average": 561.6666666666666
+    },
+    {
+      "province": "Đà Nẵng",
+      "collected": 98,
+      "relevant": 11,
+      "complete": 11,
+      "total": 28461,
+      "rate": 11.224489795918368,
+      "average": 2587.3636363636365
+    },
+    {
+      "province": "Cà Mau",
+      "collected": 60,
+      "relevant": 9,
+      "complete": 9,
+      "total": 16078,
+      "rate": 15.0,
+      "average": 1786.4444444444443
+    },
+    {
+      "province": "Tây Ninh",
+      "collected": 114,
+      "relevant": 9,
+      "complete": 9,
+      "total": 12737,
+      "rate": 7.894736842105263,
+      "average": 1415.2222222222222
+    },
+    {
+      "province": "Gia Lai",
+      "collected": 110,
+      "relevant": 8,
+      "complete": 8,
+      "total": 23403,
+      "rate": 7.2727272727272725,
+      "average": 2925.375
+    },
+    {
+      "province": "Hưng Yên",
+      "collected": 110,
+      "relevant": 8,
+      "complete": 6,
+      "total": 5825,
+      "rate": 7.2727272727272725,
+      "average": 970.8333333333334
+    },
+    {
+      "province": "Lâm Đồng",
+      "collected": 141,
+      "relevant": 8,
+      "complete": 8,
+      "total": 15343,
+      "rate": 5.673758865248227,
+      "average": 1917.875
+    },
+    {
+      "province": "Khánh Hòa",
+      "collected": 98,
+      "relevant": 7,
+      "complete": 5,
+      "total": 2859,
+      "rate": 7.142857142857142,
+      "average": 571.8
+    },
+    {
+      "province": "Lai Châu",
+      "collected": 101,
+      "relevant": 7,
+      "complete": 6,
+      "total": 2416,
+      "rate": 6.9306930693069315,
+      "average": 402.6666666666667
+    },
+    {
+      "province": "Cao Bằng",
+      "collected": 103,
+      "relevant": 5,
+      "complete": 5,
+      "total": 2602,
+      "rate": 4.854368932038835,
+      "average": 520.4
+    },
+    {
+      "province": "Lạng Sơn",
+      "collected": 106,
+      "relevant": 5,
+      "complete": 4,
+      "total": 563,
+      "rate": 4.716981132075472,
+      "average": 140.75
+    },
+    {
+      "province": "Quảng Ngãi",
+      "collected": 109,
+      "relevant": 3,
+      "complete": 3,
+      "total": 2649,
+      "rate": 2.7522935779816518,
+      "average": 883.0
+    },
+    {
+      "province": "Quảng Trị",
+      "collected": 70,
+      "relevant": 3,
+      "complete": 2,
+      "total": 2876,
+      "rate": 4.285714285714286,
+      "average": 1438.0
+    },
+    {
+      "province": "Tuyên Quang",
+      "collected": 95,
+      "relevant": 3,
+      "complete": 2,
+      "total": 1686,
+      "rate": 3.1578947368421053,
+      "average": 843.0
+    },
+    {
+      "province": "Lào Cai",
+      "collected": 86,
+      "relevant": 1,
+      "complete": 1,
+      "total": 123,
+      "rate": 1.1627906976744187,
+      "average": 123.0
+    },
+    {
+      "province": "Vĩnh Long",
+      "collected": 107,
+      "relevant": 1,
+      "complete": 1,
+      "total": 293,
+      "rate": 0.9345794392523363,
+      "average": 293.0
+    },
+    {
+      "province": "Sơn La",
+      "collected": 50,
+      "relevant": 0,
+      "complete": 0,
+      "total": null,
+      "rate": 0.0,
+      "average": null
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+﻿{
+  "mode": "PLAN",
+  "target": "travel.gold_v2.fact_search_interest_monthly",
+  "gold_build_id": "sha256:760bcaeef72cd9a367eb2b719a5450b205e9f1a4e02ce1b500d0a9f83e7f7891",
+  "build_inputs": {
+    "source": "travel.silver_v2.google_trends_monthly",
+    "silver_snapshot_id": "8602204462755146857",
+    "silver_build_id": "sha256:26424446ff38f9b85aaa81014c63ff2ea794b874e57f3d679fd15e8bcaeff816",
+    "builder_sha256": "e320beb49b9cc4898ee9b59757e212320a77498fcab63f334a5afafd96d2a866",
+    "ddl_sha256": "378c51886e93d097419beb9addd70e08d87f277e7667b5929510cbc28d6823fe",
+    "contract_version": "google-trends-gold-v1"
+  },
+  "silver_rows": 5312,
+  "gold_rows": 5248,
+  "excluded_rows": 64,
+  "first_month": "2020-01-01",
+  "last_month": "2026-10-01",
+  "series_count": 64,
+  "gold_ddl_verified": true,
+  "write_result": {
+    "status": "plan_only",
+    "snapshot_id": null,
+    "spark_snapshot_verified": false
+  },
+  "trino_verified": false
+}

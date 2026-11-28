@@ -234,9 +234,12 @@ class ViSoBERTClassifier:
                     for row in probabilities:
                         values = tuple(_finite_probability(value) for value in row)
                         index = max(range(3), key=values.__getitem__)
+                        # Aggregation consumes LABELS order, not checkpoint class order.
+                        by_label = {self.label_map[i]: value for i, value in enumerate(values)}
+                        canonical_values = tuple(by_label[label] for label in LABELS)
                         results.append(
                             SentimentPrediction(
-                                self.label_map[index], values[index], values
+                                self.label_map[index], values[index], canonical_values
                             )
                         )
         except InferenceFailure:

@@ -1,0 +1,20 @@
+[
+  {
+    "source_url": "https://www.foody.vn/ho-chi-minh/moon-fast-food-mon-han-truong-chinh",
+    "html_sha256": "4caf2e2ae1f7c7687f80c418a960260be35e257a00cddc0387bd7d2e1e75d620",
+    "best_rating": "10",
+    "price_html": "12,000 đ - 30,000 đ                                            \r"
+  },
+  {
+    "source_url": "https://www.foody.vn/ho-chi-minh/jumbo-seafood-tran-hung-dao",
+    "html_sha256": "59c8d058c328443e57d281eea811abdf1b4f6570c529ada41ebcca23a58cef5f",
+    "best_rating": "10",
+    "price_html": null
+  },
+  {
+    "source_url": "https://www.foody.vn/ho-chi-minh/com-tam-ba-ghien-khong-chi-nhanh-84-dang-van-ngu",
+    "html_sha256": "e0cce9803eb81f2bb4965afccbe62e01c0e4fd88cce517be0e90488549e66911",
+    "best_rating": "10",
+    "price_html": null
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "status": "candidate_not_published",
+  "boundary_year_represented": 2020,
+  "boundary_id": "VNM-ADM1-80891907",
+  "source": "Government of Viet Nam, HDX via geoBoundaries gbHumanitarian",
+  "commit": "9469f09",
+  "license": "CC BY 3.0 IGO",
+  "metadata_url": "https://www.geoboundaries.org/api/current/gbHumanitarian/VNM/ADM1/",
+  "download_url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09/releaseData/gbHumanitarian/VNM/ADM1/geoBoundaries-VNM-ADM1_simplified.geojson",
+  "sha256": "86e99fa21f20e74d951c4ba2448faf0b3ae55a616ccdf6e8594cba37dabc77cf",
+  "feature_count": 63,
+  "matched_provinces": 63,
+  "unmatched": 0,
+  "checks": "Unique province mapping, polygon types, ring closure and coordinate ranges. Not full topology, island completeness or 2024 boundary certification.",
+  "attribution": "Government of Viet Nam / HDX; geoBoundaries gbHumanitarian; CC BY 3.0 IGO. Derived name crosswalk to project vn63 IDs."
+}

@@ -1,0 +1,64 @@
+shape_id,shape_name,province_id,province_name
+80891907B88524163723846,Ha Noi,vn63:ha-noi,Hà Nội
+80891907B83521686955161,Hai Phong city,vn63:hai-phong,Hải Phòng
+80891907B96308820470444,Vinh Phuc,vn63:vinh-phuc,Vĩnh Phúc
+80891907B68919720940076,Bac Ninh,vn63:bac-ninh,Bắc Ninh
+80891907B67516045218271,Hai Duong,vn63:hai-duong,Hải Dương
+80891907B44494243017525,Hung Yen,vn63:hung-yen,Hưng Yên
+80891907B12107111916395,Ha Nam,vn63:ha-nam,Hà Nam
+80891907B20746110231329,Nam Dinh,vn63:nam-dinh,Nam Định
+80891907B20616531840607,Thai Binh,vn63:thai-binh,Thái Bình
+80891907B41574483521441,Ninh Binh,vn63:ninh-binh,Ninh Bình
+80891907B2460165200518,Ha Giang,vn63:ha-giang,Hà Giang
+80891907B1361738734679,Cao Bang,vn63:cao-bang,Cao Bằng
+80891907B42676652118328,Lao Cai,vn63:lao-cai,Lào Cai
+80891907B4759892125349,Bac Kan,vn63:bac-kan,Bắc Kạn
+80891907B88361205501198,Lang Son,vn63:lang-son,Lạng Sơn
+80891907B73616464654527,Tuyen Quang,vn63:tuyen-quang,Tuyên Quang
+80891907B36384395722912,Yen Bai,vn63:yen-bai,Yên Bái
+80891907B17233922132357,Thai Nguyen,vn63:thai-nguyen,Thái Nguyên
+80891907B28646400052348,Phu Tho,vn63:phu-tho,Phú Thọ
+80891907B62111271042496,Bac Giang,vn63:bac-giang,Bắc Giang
+80891907B81921848301353,Quang Ninh,vn63:quang-ninh,Quảng Ninh
+80891907B53499237908836,Lai Chau,vn63:lai-chau,Lai Châu
+80891907B43959947796344,Dien Bien,vn63:dien-bien,Điện Biên
+80891907B468177984494,Son La,vn63:son-la,Sơn La
+80891907B6309440870014,Hoa Binh,vn63:hoa-binh,Hòa Bình
+80891907B14601182429662,Thanh Hoa,vn63:thanh-hoa,Thanh Hóa
+80891907B97833110077401,Nghe An,vn63:nghe-an,Nghệ An
+80891907B87087531133117,Ha Tinh,vn63:ha-tinh,Hà Tĩnh
+80891907B65693439337447,Quang Binh,vn63:quang-binh,Quảng Bình
+80891907B44896738513023,Quang Tri,vn63:quang-tri,Quảng Trị
+80891907B45787052577523,Thua Thien Hue,vn63:thua-thien-hue,Thừa Thiên Huế
+80891907B50429603760085,Da Nang city,vn63:da-nang,Đà Nẵng
+80891907B81090783675893,Quang Nam,vn63:quang-nam,Quảng Nam
+80891907B75668302912706,Quang Ngai,vn63:quang-ngai,Quảng Ngãi
+80891907B74203908632215,Binh Dinh,vn63:binh-dinh,Bình Định
+80891907B98489387811888,Phu Yen,vn63:phu-yen,Phú Yên
+80891907B10360554271582,Khanh Hoa,vn63:khanh-hoa,Khánh Hòa
+80891907B99097564233841,Kon Tum,vn63:kon-tum,Kon Tum
+80891907B65944102779481,Gia Lai,vn63:gia-lai,Gia Lai
+80891907B27925407123619,Dak Lak,vn63:dak-lak,Đắk Lắk
+80891907B97204404646484,Dak Nong,vn63:dak-nong,Đắk Nông
+80891907B27972968793997,Lam Dong,vn63:lam-dong,Lâm Đồng
+80891907B30341580753291,Ho Chi Minh city,vn63:ho-chi-minh,Hồ Chí Minh
+80891907B10372127640352,Ninh Thuan,vn63:ninh-thuan,Ninh Thuận
+80891907B91533185921664,Binh Phuoc,vn63:binh-phuoc,Bình Phước
+80891907B68831130498504,Tay Ninh,vn63:tay-ninh,Tây Ninh
+80891907B72472272151030,Binh Duong,vn63:binh-duong,Bình Dương
+80891907B18994607263782,Dong Nai,vn63:dong-nai,Đồng Nai
+80891907B66755059201060,Binh Thuan,vn63:binh-thuan,Bình Thuận
+80891907B65814596254146,Ba Ria - Vung Tau,vn63:ba-ria-vung-tau,Bà Rịa - Vũng Tàu
+80891907B70412767084504,Long An,vn63:long-an,Long An
+80891907B9719971169594,Dong Thap,vn63:dong-thap,Đồng Tháp
+80891907B61647312176937,An Giang,vn63:an-giang,An Giang
+80891907B92903016018094,Tien Giang,vn63:tien-giang,Tiền Giang
+80891907B40962937393015,Vinh Long,vn63:vinh-long,Vĩnh Long
+80891907B38836907429723,Ben Tre,vn63:ben-tre,Bến Tre
+80891907B27465896611770,Kien Giang,vn63:kien-giang,Kiên Giang
+80891907B92937877455266,Can Tho city,vn63:can-tho,Cần Thơ
+80891907B83870711995154,Hau Giang,vn63:hau-giang,Hậu Giang
+80891907B54636768110772,Tra Vinh,vn63:tra-vinh,Trà Vinh
+80891907B18522696029042,Soc Trang,vn63:soc-trang,Sóc Trăng
+80891907B25525264729444,Bac Lieu,vn63:bac-lieu,Bạc Liêu
+80891907B69653549619538,Ca Mau,vn63:ca-mau,Cà Mau

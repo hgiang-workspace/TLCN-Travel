@@ -1,0 +1,670 @@
+{
+  "scope": "bus URLs; identification is not full ticket geography verification",
+  "routes": [
+    {
+      "destination": "Vũng Tàu",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": true
+    },
+    {
+      "destination": "Bà Rịa",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": true
+    },
+    {
+      "destination": "Biên Hòa",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bien-hoa-dong-nai-129t21741.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bien-hoa-dong-nai-129t21741.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": true
+    },
+    {
+      "destination": "Đồng Nai",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-nai-129t1191.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-nai-129t1191.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": true
+    },
+    {
+      "destination": "Long Khánh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-khanh-dong-nai-129t21771.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-khanh-dong-nai-129t21771.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Bình Dương",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-duong-129t74.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-duong-129t191.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Thủ Dầu Một",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thu-dau-mot-binh-duong-129t741.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thu-dau-mot-binh-duong-129t2781.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Tây Ninh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Bình Phước",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-phuoc-129t1101.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-phuoc-129t1101.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Long An",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-an-129t80.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-an-129t1391.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Tân An",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tan-an-long-an-129t801.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tan-an-long-an-129t801.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Tiền Giang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tien-giang-129t82.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tien-giang-129t1581.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Mỹ Tho",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-my-tho-tien-giang-129t26631.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-my-tho-tien-giang-129t26631.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Bến Tre",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ben-tre-129t83.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ben-tre-129t83.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Trà Vinh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t84.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t1591.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Vĩnh Long",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-long-129t86.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-long-129t1611.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Đồng Tháp",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t87.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t1201.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Cao Lãnh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cao-lanh-dong-thap-129t871.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cao-lanh-dong-thap-129t871.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Sa Đéc",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-sa-dec-dong-thap-129t872.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-sa-dec-dong-thap-129t872.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "An Giang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-an-giang-129t89.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-an-giang-129t111.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Long Xuyên",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Châu Đốc",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-chau-doc-an-giang-129t892.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-chau-doc-an-giang-129t892.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Kiên Giang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t91.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Rạch Giá",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t911.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Hà Tiên",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-tien-kien-giang-129t912.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-tien-kien-giang-129t912.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Cần Thơ",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-can-tho-129t13.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-can-tho-129t13.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Hậu Giang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hau-giang-129t93.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hau-giang-129t1281.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Sóc Trăng",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-soc-trang-129t94.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-soc-trang-129t1511.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Bạc Liêu",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t95.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Cà Mau",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t96.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Phan Thiết",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t159.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Mũi Né",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t1592.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Bình Thuận",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-thuan-129t15.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-thuan-129t15.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Phan Rang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-rang-ninh-thuan-129t58.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-rang-ninh-thuan-129t58.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Ninh Thuận",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ninh-thuan-129t58.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ninh-thuan-129t1431.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Nha Trang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Khánh Hòa",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-khanh-hoa-129t58.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-khanh-hoa-129t1321.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Cam Ranh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cam-ranh-khanh-hoa-129t582.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cam-ranh-khanh-hoa-129t582.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Đà Lạt",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Lâm Đồng",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t23.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t1361.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Bảo Lộc",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t231.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Buôn Ma Thuột",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Đắk Lắk",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t21.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t21.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Đắk Nông",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-nong-129t72.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-nong-129t1171.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Gia Lai",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-gia-lai-129t27.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-gia-lai-129t1211.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Pleiku",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-pleiku-gia-lai-129t274.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-pleiku-gia-lai-129t22131.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Kon Tum",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t28.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Phú Yên",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-yen-129t22.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-yen-129t1451.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Tuy Hòa",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t221.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t25081.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Bình Định",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-dinh-129t181.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-dinh-129t181.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Quy Nhơn",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t181.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Quảng Ngãi",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t51.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Quảng Nam",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-nam-129t49.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-nam-129t1471.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Hội An",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Tam Kỳ",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t492.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Đà Nẵng",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Huế",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hue-thua-thien-hue-129t33.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hue-thua-thien-hue-129t26471.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Thừa Thiên Huế",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thua-thien-hue-129t33.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thua-thien-hue-129t1571.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Quảng Trị",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-tri-129t32.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-tri-129t1501.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Đông Hà",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-ha-quang-tri-129t25651.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-ha-quang-tri-129t25651.html",
+      "evidence": "official_vexere_page_or_live",
+      "live_verified": false
+    },
+    {
+      "destination": "Quảng Bình",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-binh-129t31.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-binh-129t1461.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Đồng Hới",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-hoi-quang-binh-129t311.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-hoi-quang-binh-129t25101.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Hà Tĩnh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-tinh-129t30.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-tinh-129t1251.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Nghệ An",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nghe-an-129t29.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nghe-an-129t1411.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Vinh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-nghe-an-129t291.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-nghe-an-129t24701.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Thanh Hóa",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thanh-hoa-129t38.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thanh-hoa-129t1561.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Ninh Bình",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ninh-binh-129t37.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ninh-binh-129t1421.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Nam Định",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nam-dinh-129t36.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nam-dinh-129t36.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Thái Bình",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-binh-129t34.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-binh-129t1541.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Hà Nam",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-nam-129t35.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-nam-129t1231.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Hà Nội",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-noi-129t24.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-noi-129t1241.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Hải Phòng",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hai-phong-129t31.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hai-phong-129t31.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Quảng Ninh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ninh-129t22.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ninh-129t22.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Hạ Long",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-long-quang-ninh-129t221.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-long-quang-ninh-129t221.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Cát Bà",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cat-ba-hai-phong-129t312.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cat-ba-hai-phong-129t312.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Hải Dương",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hai-duong-129t30.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hai-duong-129t1261.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Hưng Yên",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hung-yen-129t33.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hung-yen-129t33.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Bắc Ninh",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-ninh-129t27.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-ninh-129t161.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Vĩnh Phúc",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-phuc-129t26.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-phuc-129t26.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Phú Thọ",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-tho-129t25.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-tho-129t25.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Thái Nguyên",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-nguyen-129t19.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-nguyen-129t19.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Bắc Giang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-giang-129t24.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-giang-129t131.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Lạng Sơn",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lang-son-129t20.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lang-son-129t20.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Cao Bằng",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cao-bang-129t4.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cao-bang-129t4.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Bắc Kạn",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-kan-129t6.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-kan-129t6.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Tuyên Quang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuyen-quang-129t8.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuyen-quang-129t8.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Hà Giang",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-giang-129t2.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-giang-129t2.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Lào Cai",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lao-cai-129t10.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lao-cai-129t1381.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Sa Pa",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-sa-pa-lao-cai-129t101.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-sa-pa-lao-cai-129t24241.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    },
+    {
+      "destination": "Yên Bái",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-yen-bai-129t15.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-yen-bai-129t15.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Sơn La",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-son-la-129t14.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-son-la-129t14.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Điện Biên",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dien-bien-129t11.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dien-bien-129t11.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Lai Châu",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lai-chau-129t12.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lai-chau-129t12.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Hòa Bình",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoa-binh-129t17.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoa-binh-129t17.html",
+      "evidence": "pending_no_unambiguous_source",
+      "live_verified": false
+    },
+    {
+      "destination": "Phú Quốc",
+      "previous_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-quoc-kien-giang-129t912.html",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-quoc-kien-giang-129t23731.html",
+      "evidence": "official_vexere_search_url",
+      "live_verified": false
+    }
+  ]
+}

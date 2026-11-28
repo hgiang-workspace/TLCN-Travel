@@ -1,0 +1,20 @@
+{
+  "url": "http://localhost:5173/market",
+  "viewport_width": 1440,
+  "figma_destination": "https://www.figma.com/design/xDq9nYcPjdd3GCOtloM04G/Untitled?node-id=0-1",
+  "remote_write_completed": false,
+  "captures": [
+    {
+      "tab": 1,
+      "file": "artifacts\\figma-ui\\01-tourism-trends.png"
+    },
+    {
+      "tab": 2,
+      "file": "artifacts\\figma-ui\\02-marketing-events.png"
+    },
+    {
+      "tab": 3,
+      "file": "artifacts\\figma-ui\\03-quality-transport.png"
+    }
+  ]
+}

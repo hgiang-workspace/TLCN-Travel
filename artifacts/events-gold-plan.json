@@ -1,0 +1,27 @@
+﻿{
+  "mode": "PLAN",
+  "target": "travel.gold_v2.fact_tourism_event",
+  "gold_build_id": "sha256:40420b0add49493384d1f6dc7e3b2db829a0d8d8f3deb67a3b23b65fb2ff7e46",
+  "build_inputs": {
+    "source": "travel.silver_v2.tourism_event",
+    "silver_snapshot_id": "2932882296083739855",
+    "silver_build_id": "sha256:f8516fd69293efd4efb4fc7403fb3d5fa3d4b10de5a4381c757f798f7ce8198e",
+    "builder_sha256": "fad059a5b899d076f79124fde06d069a1aa550f80461394abfa770c2760b0d6e",
+    "ddl_sha256": "510eed44a75b18dae1473492dde0090e5294db0bf008e04231983a050ccdefe9",
+    "contract_version": "tourism-events-gold-v1"
+  },
+  "silver_rows": 58,
+  "gold_rows": 57,
+  "excluded_rows": 1,
+  "geography_count": 14,
+  "first_start_date": "2025-01-01",
+  "last_end_date": "2026-12-31",
+  "gold_ddl_verified": true,
+  "write_result": {
+    "status": "plan_only",
+    "snapshot_id": null,
+    "spark_snapshot_verified": false
+  },
+  "trino_verified": false,
+  "note": "Source-reported dates; precision remains unverified. Month fields support monthly overlays, not causal claims."
+}

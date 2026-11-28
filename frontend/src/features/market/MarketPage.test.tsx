@@ -1,29 +1,57 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getTripAdvisorAspects, getTripAdvisorOverview } from '../../api/tripadvisor'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { getGeographies, getTripAdvisorAspects } from '../../api/tripadvisor'
 import { MarketPage } from './MarketPage'
 
-vi.mock('recharts', () => ({ ResponsiveContainer: ({ children }: { children: unknown }) => children, BarChart: ({ children }: { children: unknown }) => children, CartesianGrid: () => null, XAxis: () => null, YAxis: () => null, Tooltip: () => null, Bar: () => null }))
-vi.mock('../../api/tripadvisor', () => ({ getTripAdvisorAspects: vi.fn(), getTripAdvisorOverview: vi.fn() }))
+vi.mock('../../api/tripadvisor', () => ({ getGeographies: vi.fn(), getTripAdvisorAspects: vi.fn() }))
+vi.mock('./SocialDashboard', () => ({ SocialDashboard: () => <div>Social</div> }))
+vi.mock('./TikTokVideoCharts', () => ({ TikTokVideoCharts: () => <div>Video charts</div> }))
+vi.mock('./FoodyProvinceMap', () => ({ FoodyProvinceMap: () => <div>Foody map</div> }))
+vi.mock('./TransportComparison', () => ({ TransportComparison: () => <div>Transport charts</div> }))
 
-const overview = { total_places: 4001, places_with_eligible_reviews: 2532, total_eligible_review_occurrences: 17495, positive_review_count: 134, neutral_review_count: 16060, negative_review_count: 1301, positive_review_share: 134 / 17495, neutral_review_share: 16060 / 17495, negative_review_share: 1301 / 17495, places_with_source_rating: 3871, average_source_rating: 4.615138 }
-const aspects = [{ aspect_code: 'service', aspect_review_count: 6008, positive_review_count: 5140, neutral_review_count: 266, negative_review_count: 602, total_mention_count: 9192, positive_review_share: 5140 / 6008, negative_review_share: 602 / 6008 }]
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  vi.mocked(getGeographies).mockResolvedValue({ items: [{ geo_id: 'hue', geo_name: 'Huế', geo_kind: 'travel', place_count: 2 }] })
+  vi.mocked(getTripAdvisorAspects).mockResolvedValue([{ aspect_code: 'service', aspect_review_count: 6008, positive_review_count: 5140, neutral_review_count: 266, negative_review_count: 602, total_mention_count: 9192, positive_review_share: 5140 / 6008, negative_review_share: 602 / 6008 }])
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+function show() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(<QueryClientProvider client={client}><MarketPage /></QueryClientProvider>)
+}
 
-function renderPage() { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); return render(<QueryClientProvider client={client}><MarketPage /></QueryClientProvider>) }
+it('keeps one aspect chart and removes the old TripAdvisor appendix', async () => {
+  show()
+  await screen.findByRole('img', { name: 'Số review theo khía cạnh' })
+  expect(screen.getAllByRole('img', { name: 'Số review theo khía cạnh' })).toHaveLength(1)
+  expect(screen.queryByText(/Dữ liệu TripAdvisor hiện có/)).toBeNull()
+  expect(screen.queryByText('Bảng chi tiết khía cạnh')).toBeNull()
+  expect(screen.queryByText('Địa điểm và độ phủ review')).toBeNull()
+  expect(screen.getByText('Foody map')).toBeTruthy()
+  expect(screen.getByText('Transport charts')).toBeTruthy()
+  expect(screen.getByRole('article', { name: 'Khách hàng nhắc đến khía cạnh nào?' }).textContent).toContain('không chia thành tỷ lệ 100%')
+})
 
-describe('MarketPage', () => {
-  beforeEach(() => { vi.mocked(getTripAdvisorOverview).mockResolvedValue(overview); vi.mocked(getTripAdvisorAspects).mockResolvedValue(aspects) })
-  it('renders real sentiment and aspect metrics without fake trends', async () => {
-    renderPage()
-    expect(await screen.findByText('17.495')).toBeTruthy()
-    expect(screen.getAllByText('134').length).toBeGreaterThan(0)
-    expect(screen.getByText('6.008')).toBeTruthy()
-    expect(screen.queryByText('Xu hướng cảm xúc')).toBeNull()
-  })
-  it('keeps unsupported domain and geography behavior explicit', async () => {
-    renderPage()
-    expect(await screen.findByText(/đang chờ taxonomy domain/)).toBeTruthy()
-    expect((screen.getByLabelText('Lĩnh vực') as HTMLSelectElement).disabled).toBe(true)
-  })
+it('filters the aspect chart by geography', async () => {
+  show()
+  await screen.findByRole('option', { name: 'Huế' })
+  fireEvent.change(screen.getByLabelText('Địa lý cho biểu đồ khía cạnh'), { target: { value: 'hue' } })
+  await waitFor(() => expect(getTripAdvisorAspects).toHaveBeenLastCalledWith({ geo_id: ['hue'] }))
+})
+
+it('supports aspect errors and retry', async () => {
+  vi.mocked(getTripAdvisorAspects).mockRejectedValueOnce(new Error('offline'))
+  show()
+  await screen.findByRole('alert')
+  fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  await screen.findByRole('img', { name: 'Số review theo khía cạnh' })
+})
+
+it('shows empty aspects without inventing zero bars', async () => {
+  vi.mocked(getTripAdvisorAspects).mockResolvedValue([])
+  show()
+  await screen.findByText('Chưa có review đề cập khía cạnh trong vùng đã chọn.')
+  expect(screen.queryByRole('img', { name: 'Số review theo khía cạnh' })).toBeNull()
 })

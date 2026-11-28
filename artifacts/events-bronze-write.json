@@ -1,0 +1,20 @@
+﻿{
+  "mode": "WRITE",
+  "batch_id": "b_tourism_events_e74a144170047aad7c7fdc4e1fd22f64692c8633ec343ee3d09821aa97a99f41",
+  "input_sha256": "f7bb38339117c55ddfef42569aab56c22ff91e3456acfbe7926145d598693d73",
+  "row_count": 58,
+  "unique_event_ids": 58,
+  "source_location_labels": 18,
+  "first_start_date": "2025-01-01",
+  "last_end_date": "2026-12-31",
+  "geography_mapping_applied": false,
+  "date_precision_verified": false,
+  "publication": {
+    "batch_id": "b_tourism_events_e74a144170047aad7c7fdc4e1fd22f64692c8633ec343ee3d09821aa97a99f41",
+    "status": "published",
+    "parquet_key": "bronze/tourism_events/event_csv_v1/ingest_date=2026-11-26/batch_id=b_tourism_events_e74a144170047aad7c7fdc4e1fd22f64692c8633ec343ee3d09821aa97a99f41/part-00000.parquet",
+    "manifest_key": "bronze/_manifests/tourism_events/b_tourism_events_e74a144170047aad7c7fdc4e1fd22f64692c8633ec343ee3d09821aa97a99f41.json",
+    "row_count": 58,
+    "nested_review_count": 0
+  }
+}

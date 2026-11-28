@@ -1,0 +1,182 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "target": "travel.gold_v2.fact_tiktok_comment_term",
+  "gold_build_id": "sha256:85c20ee94b0c317000c29f01005c96177e98dbea990d51c1d8883b0f55ca569b",
+  "build_inputs": {
+    "source": "travel.silver_v2.tiktok_comment",
+    "silver_snapshot_id": "715064891720855514",
+    "silver_build_id": "sha256:509fe6fbe81b75235a256176474a2191aa3bfd3d741ba51e7131ca34a836708a",
+    "processor_sha256": "8936109161ebb74e26750532990c0b424f0e5d2710ed18b710eb008c434ddc21",
+    "builder_sha256": "bbdcb9b801e5e0c555346c255fdd3810fe9264eedcda8a4ebbc7d6d82683c32b",
+    "ddl_sha256": "2474a0450c9a6fd3190679e0b3c7ea4f68cc6f6ae579acdb06d648246382998b",
+    "tokenizer_version": "9.5.0",
+    "contract_version": "tiktok-comment-terms-gold-v1"
+  },
+  "silver_comment_count": 13241,
+  "silver_video_count": 2256,
+  "empty_comments": 0,
+  "comments_with_terms": 11497,
+  "gold_rows": 10629,
+  "cloud_eligible_terms": 10624,
+  "gold_ddl_verified": true,
+  "write_result": {
+    "status": "plan_only",
+    "snapshot_id": null,
+    "spark_snapshot_verified": false
+  },
+  "trino_verified": false,
+  "top_cloud_terms": [
+    {
+      "term": "\u0111\u1eb9p",
+      "comment_count": 1115,
+      "video_count": 627
+    },
+    {
+      "term": "gi\u00e1",
+      "comment_count": 381,
+      "video_count": 200
+    },
+    {
+      "term": "hay",
+      "comment_count": 378,
+      "video_count": 295
+    },
+    {
+      "term": "ng\u01b0\u1eddi",
+      "comment_count": 341,
+      "video_count": 278
+    },
+    {
+      "term": "nh\u00e0",
+      "comment_count": 296,
+      "video_count": 228
+    },
+    {
+      "term": "ch\u1ed7",
+      "comment_count": 283,
+      "video_count": 227
+    },
+    {
+      "term": "nhi\u1ec1u",
+      "comment_count": 261,
+      "video_count": 234
+    },
+    {
+      "term": "v\u00e9",
+      "comment_count": 259,
+      "video_count": 162
+    },
+    {
+      "term": "sao",
+      "comment_count": 255,
+      "video_count": 220
+    },
+    {
+      "term": "tui",
+      "comment_count": 255,
+      "video_count": 205
+    },
+    {
+      "term": "ng\u00e0y",
+      "comment_count": 252,
+      "video_count": 218
+    },
+    {
+      "term": "c\u00e1i",
+      "comment_count": 250,
+      "video_count": 200
+    },
+    {
+      "term": "m\u1ea5y",
+      "comment_count": 237,
+      "video_count": 199
+    },
+    {
+      "term": "ph\u1ea3i",
+      "comment_count": 237,
+      "video_count": 211
+    },
+    {
+      "term": "\u0111c",
+      "comment_count": 226,
+      "video_count": 205
+    },
+    {
+      "term": "th\u1ea5y",
+      "comment_count": 221,
+      "video_count": 200
+    },
+    {
+      "term": "l\u1ea1i",
+      "comment_count": 206,
+      "video_count": 183
+    },
+    {
+      "term": "nam m\u00f4 a di \u0111\u00e0 ph\u1eadt",
+      "comment_count": 202,
+      "video_count": 89
+    },
+    {
+      "term": "ch\u00f9a",
+      "comment_count": 199,
+      "video_count": 96
+    },
+    {
+      "term": "n\u0103m",
+      "comment_count": 199,
+      "video_count": 164
+    },
+    {
+      "term": "l\u1ea7n",
+      "comment_count": 197,
+      "video_count": 162
+    },
+    {
+      "term": "tuy\u1ec7t v\u1eddi",
+      "comment_count": 196,
+      "video_count": 147
+    },
+    {
+      "term": "mu\u1ed1n",
+      "comment_count": 195,
+      "video_count": 174
+    },
+    {
+      "term": "l\u00e0m",
+      "comment_count": 193,
+      "video_count": 167
+    },
+    {
+      "term": "nh\u01b0",
+      "comment_count": 193,
+      "video_count": 174
+    },
+    {
+      "term": "r\u1ea5t",
+      "comment_count": 189,
+      "video_count": 162
+    },
+    {
+      "term": "c\u00e1c",
+      "comment_count": 187,
+      "video_count": 153
+    },
+    {
+      "term": "g\u1ea7n",
+      "comment_count": 186,
+      "video_count": 149
+    },
+    {
+      "term": "b\u00e0",
+      "comment_count": 178,
+      "video_count": 130
+    },
+    {
+      "term": "gi\u1edd",
+      "comment_count": 178,
+      "video_count": 160
+    }
+  ],
+  "note": "Frequency by distinct comment key, not sentiment. Identical text under different keys remains separate. Sequential reruns are idempotent; do not run concurrent writers."
+}

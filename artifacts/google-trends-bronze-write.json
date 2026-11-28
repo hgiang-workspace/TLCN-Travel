@@ -1,0 +1,17 @@
+﻿{
+  "mode": "WRITE",
+  "batch_id": "b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2",
+  "input_sha256": "7dc89c4cd421fc1e1e1170854c5bccf01f0fc27a6b45f169eea9d7642ae73cc8",
+  "file_count": 64,
+  "row_count": 5312,
+  "request_context_verified": true,
+  "ready_for_dashboard": false,
+  "publication": {
+    "batch_id": "b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2",
+    "status": "published",
+    "parquet_key": "bronze/google_trends/monthly_interest_csv_v1/ingest_date=2026-11-25/batch_id=b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2/part-00000.parquet",
+    "manifest_key": "bronze/_manifests/google_trends/b_google_trends_efa11ee76a700d6460bd14a24ece14c0a766079988623c60c7812d458aea22c2.json",
+    "row_count": 5312,
+    "nested_review_count": 0
+  }
+}

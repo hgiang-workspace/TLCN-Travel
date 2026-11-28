@@ -11,10 +11,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
+from travel_intelligence.api.routes.foody import router as foody_router
 from travel_intelligence.api.routes.health import router as health_router
 from travel_intelligence.api.routes.places import router as places_router
 from travel_intelligence.api.routes.search import router as search_router
-
+from travel_intelligence.api.routes.social import router as social_router
+from travel_intelligence.api.routes.transport import router as transport_router
+from travel_intelligence.api.routes.trends import router as trends_router
+from travel_intelligence.api.events import router as events_router
 
 def create_app(
     settings: ApiSettings | None = None,
@@ -57,6 +61,12 @@ def create_app(
     app.include_router(health_router)
     app.include_router(places_router)
     app.include_router(search_router)
+    app.include_router(social_router)
+    app.include_router(transport_router)
+    app.include_router(foody_router)
+    app.include_router(trends_router)
+    app.include_router(events_router)
+
     return app
 
 
