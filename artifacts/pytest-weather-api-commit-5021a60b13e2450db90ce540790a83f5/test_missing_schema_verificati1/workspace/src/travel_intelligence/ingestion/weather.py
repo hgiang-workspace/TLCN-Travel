@@ -1,0 +1,1 @@
+fixture bytes csv_adapter_sha256

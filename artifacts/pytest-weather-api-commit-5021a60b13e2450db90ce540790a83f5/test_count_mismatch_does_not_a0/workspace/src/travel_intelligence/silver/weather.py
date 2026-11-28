@@ -1,0 +1,1 @@
+fixture bytes shared_digest_sha256

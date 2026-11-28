@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "response_verified": false,
+  "http_status": 429,
+  "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.0&longitude=106.0&start_date=2020-01-01&end_date=2020-01-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "response_file": "attempt_0001-response.json",
+  "retrieved_at_utc": "2026-11-28T14:16:28.535559+00:00",
+  "response_headers": {
+    "retry-after": "3600"
+  },
+  "response_sha256": "ac5c23aeecfb35b1b0337352dbeb040393fd4f2a4df9d0659a55e63b70acd3ab",
+  "error": "HTTP 429: provider rate limit",
+  "retry_wait_seconds": 3600.0,
+  "will_retry": false
+}

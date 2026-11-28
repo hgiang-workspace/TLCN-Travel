@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "L\u1ea1ng S\u01a1n",
+  "requested_latitude": 21.852876,
+  "requested_longitude": 106.759746,
+  "reference_csv": "L\u1ea1ng S\u01a1n.csv",
+  "reference_csv_sha256": "fb2429ef5ca87aa1a7fd250d457c1b94821afa12596f5b09479d8e85bfd3c6cc",
+  "request_parameters": {
+    "latitude": "21.852876",
+    "longitude": "106.759746",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=21.852876&longitude=106.759746&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T14:28:57.980177+00:00"
+}

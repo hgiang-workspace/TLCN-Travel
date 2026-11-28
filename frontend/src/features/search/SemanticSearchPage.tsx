@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
 import { getSemanticStatus, semanticSearch } from '../../api/semantic'
 import { PageIntro, PanelTitle, StateView } from '../../shared/components/UI'
 import type { SearchMode, SemanticHit, SemanticQuery } from '../../types/semantic'
@@ -19,7 +18,7 @@ export function SemanticSearchPage() {
   })
   const available = status.data?.ready === true && status.data.model_compatible
   return <div>
-    <PageIntro title="Semantic Search Playground" subtitle="Khám phá địa điểm qua đánh giá từ TripAdvisor" page="05" />
+    <PageIntro title="Tìm kiếm ngữ nghĩa" subtitle="Tìm địa điểm qua nội dung đánh giá." />
     <form className="panel mt-4 flex flex-wrap items-end gap-4 p-5" onSubmit={(event) => { event.preventDefault(); if (query.trim()) setSubmitted({ q: query.trim(), mode, top_k: topK }) }}>
       <label className="min-w-48 flex-1 text-xs">Câu tìm kiếm (Việt / Anh)
         <input aria-label="Câu tìm kiếm" required value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Khách sạn sạch sẽ gần biển…" className="mt-2 w-full rounded-lg border border-line p-3 text-sm" />
@@ -29,14 +28,13 @@ export function SemanticSearchPage() {
           <option value="reviews">Đánh giá</option><option value="aspects">Khía cạnh</option><option value="both">Cả hai</option>
         </select>
       </label>
-      <label className="text-xs">Số kết quả tìm kiếm mỗi nhóm
-        <select aria-label="Top K" className="mt-2 block rounded-lg border border-line p-3" value={topK} onChange={(event) => setTopK(Number(event.target.value))}>
+      <label className="text-xs">Số kết quả
+        <select aria-label="Số kết quả" className="mt-2 block rounded-lg border border-line p-3" value={topK} onChange={(event) => setTopK(Number(event.target.value))}>
           {[5, 10, 20].map((value) => <option key={value} value={value}>{value}</option>)}
         </select>
       </label>
       <button disabled={!available || !query.trim() || search.isFetching} className="rounded-lg bg-brand px-5 py-3 text-sm text-white disabled:opacity-50">Tìm kiếm</button>
     </form>
-    <p className="mt-3 text-xs text-muted">Các đánh giá phù hợp được nhóm theo địa điểm. Cảm xúc và khía cạnh là kết quả phân tích của từng đánh giá.</p>
     <div className="mt-5" aria-live="polite">
       {status.isPending && <StateView state="loading" />}
       {submitted && available && search.isFetching && <StateView state="loading" />}
@@ -79,7 +77,6 @@ function ResultGroup({ title, items }: { title: string; items: SemanticHit[] }) 
             {hit.aspect_code ? `${aspectLabels[hit.aspect_code] ?? hit.aspect_code}: ` : 'Cảm xúc: '}{sentimentLabels[hit.sentiment] ?? hit.sentiment} · Độ tin cậy {(hit.confidence * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%
           </span>)}</div>
         </div>)}
-        <Link className="inline-block text-xs text-brand" to={`/places?id=${encodeURIComponent(place.place_id)}`}>Chi tiết địa điểm →</Link>
       </article>)}
     </div>
   </section>

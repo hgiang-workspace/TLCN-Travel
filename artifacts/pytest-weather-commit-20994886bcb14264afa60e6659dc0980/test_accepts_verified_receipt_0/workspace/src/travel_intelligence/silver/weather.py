@@ -1,0 +1,1 @@
+fixture bytes: mapper_sha256

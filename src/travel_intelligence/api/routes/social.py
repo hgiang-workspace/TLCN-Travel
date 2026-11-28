@@ -60,6 +60,41 @@ def _group_terms_release():
     }
 
 
+@router.get("/video-comment-samples")
+def get_video_comment_samples(
+    request: Request,
+    source_video_id: str = Query(pattern=r"^[0-9]{1,30}$"),
+    q: str = Query(default="", max_length=100),
+    limit: int = Query(default=20, ge=1, le=50),
+):
+    """Read only existing Gold term-evidence samples, never claim all comments."""
+    sql = """
+        WITH samples AS (
+            SELECT e.comment_sk, e.video_sk, e.comment_text, e.content_url
+            FROM travel.gold_v2.fact_tiktok_group_comment_term
+            FOR VERSION AS OF ? f
+            CROSS JOIN UNNEST(f.evidence_sample)
+                AS e(comment_sk, video_sk, comment_text, content_url)
+            WHERE f.gold_build_id = ?
+              AND regexp_extract(e.content_url, '/video/([0-9]+)', 1) = ?
+              AND strpos(lower(e.comment_text), lower(?)) > 0
+            GROUP BY e.comment_sk, e.video_sk, e.comment_text, e.content_url
+        )
+        SELECT comment_sk, video_sk, comment_text, content_url,
+               count(*) OVER () AS matching_sample_count
+        FROM samples ORDER BY comment_sk LIMIT ?
+    """
+    rows = fetch(request, sql, [GROUP_TERMS_SNAPSHOT, GROUP_TERMS_BUILD, source_video_id, q.strip(), limit])
+    total = int(rows[0]["matching_sample_count"]) if rows else 0
+    return {
+        "items": [{key: value for key, value in row.items() if key != "matching_sample_count"} for row in rows],
+        "source_video_id": source_video_id,
+        "matching_sample_count": total, "limit": limit, "q": q.strip(),
+        **_group_terms_release(),
+        "evidence_scope": "stored_term_evidence_samples_only_not_all_video_comments",
+    }
+
+
 @router.get("/comment-term-groups")
 def get_comment_term_groups(request: Request):
     rows = fetch(request, """

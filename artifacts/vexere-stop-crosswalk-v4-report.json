@@ -1,0 +1,804 @@
+{
+  "row_count": 2614,
+  "status_counts": {
+    "unresolved": 2266,
+    "accepted": 348
+  },
+  "previous_accepted_rows": 322,
+  "newly_accepted_rows": 26,
+  "previously_accepted_now_unresolved": 0,
+  "crosswalk_sha256": "4f4b4e4aea78447045309b300f43f58ee2e5ce97c040866e5a3ecf5a196b38f3",
+  "gold_or_api_changed": false,
+  "note": "Candidate source-stop screening only; Gold still requires quality checks.",
+  "destinations": [
+    {
+      "destination": "An Giang",
+      "raw_rows": 46,
+      "raw_operators": 12,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 46
+    },
+    {
+      "destination": "Biên Hòa",
+      "raw_rows": 46,
+      "raw_operators": 12,
+      "previous_accepted_rows": 5,
+      "accepted_rows": 5,
+      "accepted_operators": [
+        "Trường Thịnh Limousine"
+      ],
+      "unresolved_rows": 41
+    },
+    {
+      "destination": "Buôn Ma Thuột",
+      "raw_rows": 62,
+      "raw_operators": 34,
+      "previous_accepted_rows": 8,
+      "accepted_rows": 8,
+      "accepted_operators": [
+        "Kumho Samco",
+        "Lục Mão",
+        "Nhất Anh",
+        "Quý Thảo (Đắk Lắk)",
+        "VietJet Air",
+        "Vietnam Airlines",
+        "Điều Hòa"
+      ],
+      "unresolved_rows": 54
+    },
+    {
+      "destination": "Bà Rịa",
+      "raw_rows": 45,
+      "raw_operators": 16,
+      "previous_accepted_rows": 6,
+      "accepted_rows": 6,
+      "accepted_operators": [
+        "Hiếu Limo Travel",
+        "Thành Vinh (Vũng Tàu)",
+        "Toàn Thắng - Vũng Tàu"
+      ],
+      "unresolved_rows": 39
+    },
+    {
+      "destination": "Bình Dương",
+      "raw_rows": 36,
+      "raw_operators": 9,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 36
+    },
+    {
+      "destination": "Bình Phước",
+      "raw_rows": 44,
+      "raw_operators": 15,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 44
+    },
+    {
+      "destination": "Bình Định",
+      "raw_rows": 60,
+      "raw_operators": 32,
+      "previous_accepted_rows": 2,
+      "accepted_rows": 2,
+      "accepted_operators": [
+        "Ngàn Hà (Bình Định)",
+        "Tài Phát Limousine"
+      ],
+      "unresolved_rows": 58
+    },
+    {
+      "destination": "Bạc Liêu",
+      "raw_rows": 43,
+      "raw_operators": 13,
+      "previous_accepted_rows": 17,
+      "accepted_rows": 17,
+      "accepted_operators": [
+        "Anh Tuấn (Bạc Liêu)",
+        "Cúc Tùng",
+        "Hảo",
+        "Ngọc Ánh (Sài Gòn)",
+        "Phương Trang",
+        "Trí Nhân",
+        "Trí Nhân Limousine",
+        "Tuấn Hưng"
+      ],
+      "unresolved_rows": 26
+    },
+    {
+      "destination": "Bảo Lộc",
+      "raw_rows": 50,
+      "raw_operators": 21,
+      "previous_accepted_rows": 13,
+      "accepted_rows": 13,
+      "accepted_operators": [
+        "Bảo Lộc Limousine",
+        "Nhật Đoan Limousine",
+        "Trung Đức Phát Limousine",
+        "Trọng Minh"
+      ],
+      "unresolved_rows": 37
+    },
+    {
+      "destination": "Bắc Giang",
+      "raw_rows": 5,
+      "raw_operators": 1,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 5
+    },
+    {
+      "destination": "Bắc Ninh",
+      "raw_rows": 2,
+      "raw_operators": 1,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 2
+    },
+    {
+      "destination": "Cà Mau",
+      "raw_rows": 43,
+      "raw_operators": 11,
+      "previous_accepted_rows": 21,
+      "accepted_rows": 21,
+      "accepted_operators": [
+        "Giáp Diệp",
+        "Hảo",
+        "Ngọc Ánh (Sài Gòn)",
+        "Phương Trang",
+        "Thảo Vy",
+        "Tuấn Hưng"
+      ],
+      "unresolved_rows": 22
+    },
+    {
+      "destination": "Côn Đảo",
+      "raw_rows": 5,
+      "raw_operators": 1,
+      "previous_accepted_rows": 5,
+      "accepted_rows": 5,
+      "accepted_operators": [
+        "Vietnam Airlines"
+      ],
+      "unresolved_rows": 0
+    },
+    {
+      "destination": "Gia Lai",
+      "raw_rows": 57,
+      "raw_operators": 26,
+      "previous_accepted_rows": 5,
+      "accepted_rows": 5,
+      "accepted_operators": [
+        "Kính Diên Hồng",
+        "Phương Trang"
+      ],
+      "unresolved_rows": 52
+    },
+    {
+      "destination": "Huế",
+      "raw_rows": 38,
+      "raw_operators": 12,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 38
+    },
+    {
+      "destination": "Hà Nam",
+      "raw_rows": 5,
+      "raw_operators": 4,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 5
+    },
+    {
+      "destination": "Hà Nội",
+      "raw_rows": 51,
+      "raw_operators": 14,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Tân Aba (An Sương)"
+      ],
+      "unresolved_rows": 50
+    },
+    {
+      "destination": "Hà Tĩnh",
+      "raw_rows": 34,
+      "raw_operators": 10,
+      "previous_accepted_rows": 2,
+      "accepted_rows": 2,
+      "accepted_operators": [
+        "Hoàng Long 36"
+      ],
+      "unresolved_rows": 32
+    },
+    {
+      "destination": "Hải Dương",
+      "raw_rows": 1,
+      "raw_operators": 1,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 1
+    },
+    {
+      "destination": "Hải Phòng",
+      "raw_rows": 10,
+      "raw_operators": 4,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 10
+    },
+    {
+      "destination": "Hậu Giang",
+      "raw_rows": 42,
+      "raw_operators": 13,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 42
+    },
+    {
+      "destination": "Hội An",
+      "raw_rows": 27,
+      "raw_operators": 8,
+      "previous_accepted_rows": 10,
+      "accepted_rows": 10,
+      "accepted_operators": [
+        "Bảo Ngọc",
+        "Tân Kim Chi",
+        "Tân Quang Dũng"
+      ],
+      "unresolved_rows": 17
+    },
+    {
+      "destination": "Khánh Hòa",
+      "raw_rows": 60,
+      "raw_operators": 30,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 60
+    },
+    {
+      "destination": "Kiên Giang",
+      "raw_rows": 48,
+      "raw_operators": 17,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 16,
+      "accepted_operators": [
+        "Bốn Luyện Express",
+        "Chuônl Ẩn",
+        "Gia Huệ",
+        "Liên Hưng",
+        "Phương Trang",
+        "Thiện Thành Limousine",
+        "Tuấn Nga (Kiên Giang)",
+        "Tân Niên"
+      ],
+      "unresolved_rows": 32
+    },
+    {
+      "destination": "Kon Tum",
+      "raw_rows": 37,
+      "raw_operators": 10,
+      "previous_accepted_rows": 12,
+      "accepted_rows": 12,
+      "accepted_operators": [
+        "Nhật Tân",
+        "Phương Hồng Linh",
+        "Phương Trang",
+        "Tân Anh",
+        "Tây Nguyên",
+        "Việt Tân Phát"
+      ],
+      "unresolved_rows": 25
+    },
+    {
+      "destination": "Long An",
+      "raw_rows": 37,
+      "raw_operators": 11,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 37
+    },
+    {
+      "destination": "Long Khánh",
+      "raw_rows": 34,
+      "raw_operators": 9,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Tân Niên"
+      ],
+      "unresolved_rows": 33
+    },
+    {
+      "destination": "Long Xuyên",
+      "raw_rows": 14,
+      "raw_operators": 5,
+      "previous_accepted_rows": 4,
+      "accepted_rows": 5,
+      "accepted_operators": [
+        "Bốn Luyện Express",
+        "Mai Quyên",
+        "Phương Trang",
+        "Tân Niên"
+      ],
+      "unresolved_rows": 9
+    },
+    {
+      "destination": "Lâm Đồng",
+      "raw_rows": 55,
+      "raw_operators": 26,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 55
+    },
+    {
+      "destination": "Mũi Né",
+      "raw_rows": 44,
+      "raw_operators": 11,
+      "previous_accepted_rows": 20,
+      "accepted_rows": 20,
+      "accepted_operators": [
+        "Cao Lâm Limousine",
+        "MexBus",
+        "Phương Trang",
+        "Toàn Khải",
+        "Tâm Hạnh"
+      ],
+      "unresolved_rows": 24
+    },
+    {
+      "destination": "Mỹ Tho",
+      "raw_rows": 21,
+      "raw_operators": 6,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 21
+    },
+    {
+      "destination": "Nghệ An",
+      "raw_rows": 34,
+      "raw_operators": 10,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 34
+    },
+    {
+      "destination": "Nha Trang",
+      "raw_rows": 67,
+      "raw_operators": 33,
+      "previous_accepted_rows": 3,
+      "accepted_rows": 3,
+      "accepted_operators": [
+        "Hoàng Kim (Nha Trang)",
+        "Sao Limousine",
+        "Tâm Hạnh"
+      ],
+      "unresolved_rows": 64
+    },
+    {
+      "destination": "Ninh Bình",
+      "raw_rows": 28,
+      "raw_operators": 8,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 28
+    },
+    {
+      "destination": "Ninh Thuận",
+      "raw_rows": 59,
+      "raw_operators": 30,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Đại Nhật Thiên Triều"
+      ],
+      "unresolved_rows": 58
+    },
+    {
+      "destination": "Phan Thiết",
+      "raw_rows": 61,
+      "raw_operators": 32,
+      "previous_accepted_rows": 18,
+      "accepted_rows": 18,
+      "accepted_operators": [
+        "Cao Lâm Limousine",
+        "Lâm Cường",
+        "Sơn Lâm (Phan Thiết)",
+        "Toàn Khải",
+        "Tàu SPT2",
+        "Tâm Hạnh"
+      ],
+      "unresolved_rows": 43
+    },
+    {
+      "destination": "Phú Quốc",
+      "raw_rows": 20,
+      "raw_operators": 5,
+      "previous_accepted_rows": 15,
+      "accepted_rows": 15,
+      "accepted_operators": [
+        "Unknown",
+        "VietJet Air",
+        "Vietnam Airlines"
+      ],
+      "unresolved_rows": 5
+    },
+    {
+      "destination": "Phú Thọ",
+      "raw_rows": 17,
+      "raw_operators": 4,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 17
+    },
+    {
+      "destination": "Phú Yên",
+      "raw_rows": 60,
+      "raw_operators": 32,
+      "previous_accepted_rows": 2,
+      "accepted_rows": 2,
+      "accepted_operators": [
+        "Hoàng Long 36",
+        "Nam Tiên"
+      ],
+      "unresolved_rows": 58
+    },
+    {
+      "destination": "Pleiku",
+      "raw_rows": 57,
+      "raw_operators": 24,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Vương Tấn Dũng"
+      ],
+      "unresolved_rows": 56
+    },
+    {
+      "destination": "Quy Nhơn",
+      "raw_rows": 66,
+      "raw_operators": 33,
+      "previous_accepted_rows": 19,
+      "accepted_rows": 19,
+      "accepted_operators": [
+        "Bình Minh Tải",
+        "Khang Thịnh",
+        "Mạnh Hùng",
+        "Nguyên Khang Limousine",
+        "Ngàn Hà (Bình Định)",
+        "Phương Trang",
+        "Quốc Phong Limousine",
+        "Thảo Mạnh Hùng",
+        "Trọng Thủy Limousine"
+      ],
+      "unresolved_rows": 47
+    },
+    {
+      "destination": "Quảng Bình",
+      "raw_rows": 31,
+      "raw_operators": 10,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Tân Quang Dũng"
+      ],
+      "unresolved_rows": 30
+    },
+    {
+      "destination": "Quảng Nam",
+      "raw_rows": 49,
+      "raw_operators": 20,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Thanh Tỉnh"
+      ],
+      "unresolved_rows": 48
+    },
+    {
+      "destination": "Quảng Ngãi",
+      "raw_rows": 57,
+      "raw_operators": 27,
+      "previous_accepted_rows": 14,
+      "accepted_rows": 15,
+      "accepted_operators": [
+        "Bình Tâm",
+        "Bến Dầu",
+        "Khang Thịnh",
+        "Khang Vy Limousine",
+        "Mai Quyên",
+        "Phương Trang",
+        "Quang Dũng VIP Limousine",
+        "Rạng Đông Buslines",
+        "Xuân Hải Limousine"
+      ],
+      "unresolved_rows": 42
+    },
+    {
+      "destination": "Quảng Trị",
+      "raw_rows": 29,
+      "raw_operators": 7,
+      "previous_accepted_rows": 4,
+      "accepted_rows": 4,
+      "accepted_operators": [
+        "Tân Quang Dũng"
+      ],
+      "unresolved_rows": 25
+    },
+    {
+      "destination": "Rạch Giá",
+      "raw_rows": 44,
+      "raw_operators": 13,
+      "previous_accepted_rows": 6,
+      "accepted_rows": 12,
+      "accepted_operators": [
+        "Phương Trang",
+        "Thiện Thành Limousine",
+        "Tuấn Nga (Kiên Giang)",
+        "Tân Niên"
+      ],
+      "unresolved_rows": 32
+    },
+    {
+      "destination": "Sóc Trăng",
+      "raw_rows": 43,
+      "raw_operators": 13,
+      "previous_accepted_rows": 3,
+      "accepted_rows": 3,
+      "accepted_operators": [
+        "Mỹ Duyên",
+        "Phương Trang"
+      ],
+      "unresolved_rows": 40
+    },
+    {
+      "destination": "Tam Kỳ",
+      "raw_rows": 45,
+      "raw_operators": 18,
+      "previous_accepted_rows": 7,
+      "accepted_rows": 7,
+      "accepted_operators": [
+        "Bốn Luyện Express",
+        "Hoàng Long 36",
+        "Phương Trang",
+        "Tân Kim Chi"
+      ],
+      "unresolved_rows": 38
+    },
+    {
+      "destination": "Thanh Hóa",
+      "raw_rows": 36,
+      "raw_operators": 12,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 36
+    },
+    {
+      "destination": "Thái Bình",
+      "raw_rows": 14,
+      "raw_operators": 3,
+      "previous_accepted_rows": 9,
+      "accepted_rows": 9,
+      "accepted_operators": [
+        "Hoàng Long (Đỏ)",
+        "Tân Aba"
+      ],
+      "unresolved_rows": 5
+    },
+    {
+      "destination": "Thủ Dầu Một",
+      "raw_rows": 22,
+      "raw_operators": 5,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 22
+    },
+    {
+      "destination": "Thừa Thiên Huế",
+      "raw_rows": 39,
+      "raw_operators": 13,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 39
+    },
+    {
+      "destination": "Tiền Giang",
+      "raw_rows": 50,
+      "raw_operators": 19,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 50
+    },
+    {
+      "destination": "Trà Vinh",
+      "raw_rows": 20,
+      "raw_operators": 5,
+      "previous_accepted_rows": 10,
+      "accepted_rows": 10,
+      "accepted_operators": [
+        "Kim Hoàng",
+        "Phương Trang",
+        "Tân Thanh Thuỷ"
+      ],
+      "unresolved_rows": 10
+    },
+    {
+      "destination": "Tuy Hòa",
+      "raw_rows": 60,
+      "raw_operators": 32,
+      "previous_accepted_rows": 6,
+      "accepted_rows": 6,
+      "accepted_operators": [
+        "Bình Phương",
+        "Mộc Thảo",
+        "Sao Limousine"
+      ],
+      "unresolved_rows": 54
+    },
+    {
+      "destination": "Tây Ninh",
+      "raw_rows": 39,
+      "raw_operators": 10,
+      "previous_accepted_rows": 4,
+      "accepted_rows": 4,
+      "accepted_operators": [
+        "Huệ Nghĩa Limousine",
+        "Phương Anh (Phan Thiết)",
+        "Phương Trang"
+      ],
+      "unresolved_rows": 35
+    },
+    {
+      "destination": "Vinh",
+      "raw_rows": 33,
+      "raw_operators": 9,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 33
+    },
+    {
+      "destination": "Vĩnh Long",
+      "raw_rows": 43,
+      "raw_operators": 14,
+      "previous_accepted_rows": 5,
+      "accepted_rows": 5,
+      "accepted_operators": [
+        "Ngọc Phát Limousine 68"
+      ],
+      "unresolved_rows": 38
+    },
+    {
+      "destination": "Vũng Tàu",
+      "raw_rows": 47,
+      "raw_operators": 17,
+      "previous_accepted_rows": 17,
+      "accepted_rows": 18,
+      "accepted_operators": [
+        "Anh Quốc Limousine",
+        "Ba Đời",
+        "Bến Thành Travel",
+        "Hiếu Limo Travel",
+        "Phương Trang",
+        "Thành Vinh (Vũng Tàu)",
+        "Toàn Thắng - Vũng Tàu",
+        "Tuấn Hiệp",
+        "Xe Nhà Mình 72"
+      ],
+      "unresolved_rows": 29
+    },
+    {
+      "destination": "Đà Lạt",
+      "raw_rows": 53,
+      "raw_operators": 23,
+      "previous_accepted_rows": 4,
+      "accepted_rows": 6,
+      "accepted_operators": [
+        "An Hoà Hiệp",
+        "Phương Trang",
+        "Thiện Thành Limousine",
+        "Trung Đức Phát Limousine"
+      ],
+      "unresolved_rows": 47
+    },
+    {
+      "destination": "Đà Nẵng",
+      "raw_rows": 71,
+      "raw_operators": 27,
+      "previous_accepted_rows": 32,
+      "accepted_rows": 32,
+      "accepted_operators": [
+        "Bốn Luyện Express",
+        "Tàu SE10",
+        "Tàu SE2",
+        "Tàu SE22",
+        "Tàu SE4",
+        "Tàu SE6",
+        "Tàu SE8",
+        "Tân Hiệp",
+        "Tân Quang Dũng",
+        "Unknown",
+        "VietJet Air",
+        "Vietnam Airlines",
+        "Vietravel Airlines"
+      ],
+      "unresolved_rows": 39
+    },
+    {
+      "destination": "Đông Hà",
+      "raw_rows": 29,
+      "raw_operators": 7,
+      "previous_accepted_rows": 4,
+      "accepted_rows": 4,
+      "accepted_operators": [
+        "Quang Dũng VIP Limousine"
+      ],
+      "unresolved_rows": 25
+    },
+    {
+      "destination": "Đắk Nông",
+      "raw_rows": 60,
+      "raw_operators": 30,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Anh Phụng"
+      ],
+      "unresolved_rows": 59
+    },
+    {
+      "destination": "Đồng Hới",
+      "raw_rows": 27,
+      "raw_operators": 9,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Vietnam Airlines"
+      ],
+      "unresolved_rows": 26
+    },
+    {
+      "destination": "Đồng Nai",
+      "raw_rows": 54,
+      "raw_operators": 26,
+      "previous_accepted_rows": 1,
+      "accepted_rows": 1,
+      "accepted_operators": [
+        "Phương Anh (Phan Thiết)"
+      ],
+      "unresolved_rows": 53
+    },
+    {
+      "destination": "Đồng Tháp",
+      "raw_rows": 48,
+      "raw_operators": 14,
+      "previous_accepted_rows": 0,
+      "accepted_rows": 0,
+      "accepted_operators": [],
+      "unresolved_rows": 48
+    }
+  ]
+}

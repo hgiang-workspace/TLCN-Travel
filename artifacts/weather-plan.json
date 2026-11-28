@@ -1,0 +1,1192 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "declared_provider": "open_meteo",
+  "provider_basis": "owner_statement",
+  "input_sha256": "975a5f3cdfce6014d404e778eb70d10d8962ce342db161b46428220e9004c075",
+  "file_count": 63,
+  "row_count": 158823,
+  "location_label_count": 63,
+  "first_date": "2020-01-01",
+  "last_date": "2026-11-25",
+  "data_checks_passed": true,
+  "issue_counts": {},
+  "issue_examples": [],
+  "complete_file_months": 5166,
+  "incomplete_file_months": 63,
+  "incomplete_month_examples": [
+    {
+      "file": "B\u00ecnh D\u01b0\u01a1ng.csv",
+      "month": "2026-11",
+      "available_days": 25,
+      "expected_days": 30
+    },
+    {
+      "file": "B\u00ecnh Ph\u01b0\u1edbc.csv",
+      "month": "2026-11",
+      "available_days": 25,
+      "expected_days": 30
+    },
+    {
+      "file": "B\u00ecnh Thu\u1eadn.csv",
+      "month": "2026-11",
+      "available_days": 25,
+      "expected_days": 30
+    },
+    {
+      "file": "B\u00ecnh \u0110\u1ecbnh.csv",
+      "month": "2026-11",
+      "available_days": 25,
+      "expected_days": 30
+    },
+    {
+      "file": "B\u1ea1c Li\u00eau.csv",
+      "month": "2026-11",
+      "available_days": 25,
+      "expected_days": 30
+    }
+  ],
+  "temperature_unit": null,
+  "rain_unit": null,
+  "timezone": null,
+  "request_context_verified": false,
+  "geography_mapping_applied": false,
+  "ready_for_dashboard": false,
+  "note": "CSV inventory only, not a Bronze publication plan. Provider defaults do not verify this export's units, timezone, endpoint, model or collection time. Coordinates are source points, not province means. Month completeness counts dates, not validated weather values.",
+  "input_files": [
+    {
+      "file": "B\u00ecnh D\u01b0\u01a1ng.csv",
+      "sha256": "776fef63d1900e845b9abb37ceb4f9201e5f850c7ad18c9ee66a3e4dc4a7b896",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u00ecnh D\u01b0\u01a1ng"
+      ],
+      "coordinates": [
+        [
+          10.980843,
+          106.653748
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u00ecnh Ph\u01b0\u1edbc.csv",
+      "sha256": "d07439f302b344c24af031d08f0a322c4134f2732ada82fc0bca514ed0e5a577",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u00ecnh Ph\u01b0\u1edbc"
+      ],
+      "coordinates": [
+        [
+          11.538958,
+          106.904738
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u00ecnh Thu\u1eadn.csv",
+      "sha256": "21a15d12d300fdd1d0e26157e0a3a8c563d0bce3b3552fb69a6c8dbe4aea5f71",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u00ecnh Thu\u1eadn"
+      ],
+      "coordinates": [
+        [
+          10.931025,
+          108.101463
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u00ecnh \u0110\u1ecbnh.csv",
+      "sha256": "d93ea041ccaf08c087deb007bc74c8bd77d7582c3a2d9d2829048b9a6c1b943b",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u00ecnh \u0110\u1ecbnh"
+      ],
+      "coordinates": [
+        [
+          13.770409,
+          109.232667
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u1ea1c Li\u00eau.csv",
+      "sha256": "46c32f54ec2f35f57937721aa2fe8b064793b1696f4051ecf73c09b40bf3cffa",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u1ea1c Li\u00eau"
+      ],
+      "coordinates": [
+        [
+          9.282488,
+          105.726069
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u1eafc Giang.csv",
+      "sha256": "b97a42844000ec8d43cca17bea696357974748c4f0f1bfd247a19e1356c3500a",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u1eafc Giang"
+      ],
+      "coordinates": [
+        [
+          21.277931,
+          106.193881
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u1eafc K\u1ea1n.csv",
+      "sha256": "068027561b10085f7bc71f628069c05ee50a99e1530e00a1e117d54d0917d6b3",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u1eafc K\u1ea1n"
+      ],
+      "coordinates": [
+        [
+          22.149492,
+          105.837248
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u1eafc Ninh.csv",
+      "sha256": "9b22bf1b93c42f0ec4f90ed7246c5c0e64d11aa5b8da293d8556ccc26ea099e4",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u1eafc Ninh"
+      ],
+      "coordinates": [
+        [
+          21.184124,
+          106.071879
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "B\u1ebfn Tre.csv",
+      "sha256": "2233f0f8ddd527a836b403fe7179b4eff92b1ba277d53b15daf466388b47bae7",
+      "row_count": 2521,
+      "location_labels": [
+        "B\u1ebfn Tre"
+      ],
+      "coordinates": [
+        [
+          10.244821,
+          106.373482
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Cao B\u1eb1ng.csv",
+      "sha256": "38a4314688c64a34db29a2d905d3cc1a35b19649b1df02b48af4db0198c54aa0",
+      "row_count": 2521,
+      "location_labels": [
+        "Cao B\u1eb1ng"
+      ],
+      "coordinates": [
+        [
+          22.666662,
+          106.258804
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "C\u00e0 Mau.csv",
+      "sha256": "937b39f671bb9ade452d31682cdd65fc9c1c2e943da745873b72951ff7a285d0",
+      "row_count": 2521,
+      "location_labels": [
+        "C\u00e0 Mau"
+      ],
+      "coordinates": [
+        [
+          9.179221,
+          105.145791
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "C\u1ea7n Th\u01a1.csv",
+      "sha256": "1319fb8117f21b494bc017ddd01f0dfd6c53bb7d6e771c526a00f82c24271b95",
+      "row_count": 2521,
+      "location_labels": [
+        "C\u1ea7n Th\u01a1"
+      ],
+      "coordinates": [
+        [
+          10.045186,
+          105.744894
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Gia Lai.csv",
+      "sha256": "a7c2414248f2653f16604a25faa5b87eef22a2388e325ca7f6c64b0412b2f6a6",
+      "row_count": 2521,
+      "location_labels": [
+        "Gia Lai"
+      ],
+      "coordinates": [
+        [
+          13.971598,
+          108.01436
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u00e0 Giang.csv",
+      "sha256": "2836bb282217556ed57dc2738cd1f6237bfff71e9829c4e52085ee529542945b",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u00e0 Giang"
+      ],
+      "coordinates": [
+        [
+          22.826459,
+          104.984634
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u00e0 Nam.csv",
+      "sha256": "b1e661fad566f5eb3969a56728b0a9006243a498cecf8bc5644b32f1ffc3951a",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u00e0 Nam"
+      ],
+      "coordinates": [
+        [
+          20.544721,
+          105.915517
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u00e0 N\u1ed9i.csv",
+      "sha256": "f39b1b9e29ce92affc4cf01b91c64412412ca109865e3926d941d08abec90623",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u00e0 N\u1ed9i"
+      ],
+      "coordinates": [
+        [
+          21.02945,
+          105.854444
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u00e0 T\u0129nh.csv",
+      "sha256": "07f23b80201c9d7b28b7d1c6cb79fca8d6b63cae6d63dcfc697fd65678a89593",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u00e0 T\u0129nh"
+      ],
+      "coordinates": [
+        [
+          18.345275,
+          105.901948
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u00f2a B\u00ecnh.csv",
+      "sha256": "370557d598d3153acc699ce39ae10aed8ab510130832742b8ba45d02323c3cfb",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u00f2a B\u00ecnh"
+      ],
+      "coordinates": [
+        [
+          20.813001,
+          105.345297
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u01b0ng Y\u00ean.csv",
+      "sha256": "22bce140d916b94213ec5e712ff0de4c8c4b9287f268d0700d82f289ca9b3405",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u01b0ng Y\u00ean"
+      ],
+      "coordinates": [
+        [
+          20.649098,
+          106.050995
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u1ea3i D\u01b0\u01a1ng.csv",
+      "sha256": "095aaa88d568bd6574bbbbc13e6c14c735eb62b1dcf0ae7098e24ea748b00e54",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u1ea3i D\u01b0\u01a1ng"
+      ],
+      "coordinates": [
+        [
+          20.943088,
+          106.322539
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u1ea3i Ph\u00f2ng.csv",
+      "sha256": "dc261280e484fa71c9e6c818d3bf1cde15320c22acd647b26e81b897c4a15946",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u1ea3i Ph\u00f2ng"
+      ],
+      "coordinates": [
+        [
+          20.858864,
+          106.674959
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u1eadu Giang.csv",
+      "sha256": "11416426f4fb05d9b4d9089692019f7b44c626d359154228e4296d29fe247496",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u1eadu Giang"
+      ],
+      "coordinates": [
+        [
+          9.783223,
+          105.467035
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "H\u1ed3 Ch\u00ed Minh.csv",
+      "sha256": "41e99816579e1f414601030dae756e107761c01092ea3d295c8f49ce2db5af30",
+      "row_count": 2521,
+      "location_labels": [
+        "H\u1ed3 Ch\u00ed Minh"
+      ],
+      "coordinates": [
+        [
+          10.775844,
+          106.701756
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Kh\u00e1nh H\u00f2a.csv",
+      "sha256": "2a40197971d147b9331dad7ec7c902298ad58ece977de7969f981ebab1d2b812",
+      "row_count": 2521,
+      "location_labels": [
+        "Kh\u00e1nh H\u00f2a"
+      ],
+      "coordinates": [
+        [
+          12.243169,
+          109.189868
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ki\u00ean Giang.csv",
+      "sha256": "9363c1c26ac07a4826792d967f73802965d112b4d83470d588bf581a7a7439e9",
+      "row_count": 2521,
+      "location_labels": [
+        "Ki\u00ean Giang"
+      ],
+      "coordinates": [
+        [
+          10.01071,
+          105.083262
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Kon Tum.csv",
+      "sha256": "6f893cb9aec8e65c93ceb1cfc6e708c77b38ac29e3192be65b5989a1e8b7d8c0",
+      "row_count": 2521,
+      "location_labels": [
+        "Kon Tum"
+      ],
+      "coordinates": [
+        [
+          14.361526,
+          108.00391
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Lai Ch\u00e2u.csv",
+      "sha256": "bf399cf9899201b3061c4f3be0f4a2ef0ac1130124497680996822b7543f8712",
+      "row_count": 2521,
+      "location_labels": [
+        "Lai Ch\u00e2u"
+      ],
+      "coordinates": [
+        [
+          22.399661,
+          103.451688
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Long An.csv",
+      "sha256": "9807040984f0c9fb865940ae531a7424546e2146b3e263741fecaec54d3d161e",
+      "row_count": 2521,
+      "location_labels": [
+        "Long An"
+      ],
+      "coordinates": [
+        [
+          10.535965,
+          106.404754
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "L\u00e0o Cai.csv",
+      "sha256": "af3fdd26e43ce1fd09ffe9268e36a50d60f49ebbf5911cc1c7c56cf3a5baea3a",
+      "row_count": 2521,
+      "location_labels": [
+        "L\u00e0o Cai"
+      ],
+      "coordinates": [
+        [
+          22.499745,
+          103.965692
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "L\u00e2m \u0110\u1ed3ng.csv",
+      "sha256": "34b726a8a546b16d2268526aaac68e0f426b314e83c6abcb407dab95425994fb",
+      "row_count": 2521,
+      "location_labels": [
+        "L\u00e2m \u0110\u1ed3ng"
+      ],
+      "coordinates": [
+        [
+          11.940242,
+          108.437576
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "L\u1ea1ng S\u01a1n.csv",
+      "sha256": "fb2429ef5ca87aa1a7fd250d457c1b94821afa12596f5b09479d8e85bfd3c6cc",
+      "row_count": 2521,
+      "location_labels": [
+        "L\u1ea1ng S\u01a1n"
+      ],
+      "coordinates": [
+        [
+          21.852876,
+          106.759746
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Nam \u0110\u1ecbnh.csv",
+      "sha256": "bef3a517d0dfd072473c400197dad08294881dd622c1d7f66d5ad9e0ebfd6717",
+      "row_count": 2521,
+      "location_labels": [
+        "Nam \u0110\u1ecbnh"
+      ],
+      "coordinates": [
+        [
+          20.423264,
+          106.168851
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ngh\u1ec7 An.csv",
+      "sha256": "8baeab98ca139c35191aae2778a016539cd86da2d23374be6b0a0045bb2044f1",
+      "row_count": 2521,
+      "location_labels": [
+        "Ngh\u1ec7 An"
+      ],
+      "coordinates": [
+        [
+          18.669245,
+          105.688159
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ninh B\u00ecnh.csv",
+      "sha256": "08660e059b144ac082ebc85b968ef2ec8268cd8ac464a0e618919a0963d04f9d",
+      "row_count": 2521,
+      "location_labels": [
+        "Ninh B\u00ecnh"
+      ],
+      "coordinates": [
+        [
+          20.254542,
+          105.976485
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ninh Thu\u1eadn.csv",
+      "sha256": "6ca4f3751c77f296cc8dc90d18b3b24fbb77576eb9d56c84452119e08e3796e0",
+      "row_count": 2521,
+      "location_labels": [
+        "Ninh Thu\u1eadn"
+      ],
+      "coordinates": [
+        [
+          11.576983,
+          108.986539
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ph\u00fa Qu\u1ed1c.csv",
+      "sha256": "2714435efd07d8bb9800d8f240cc9f3c24bfec9a896f080742cd5eee3a933b01",
+      "row_count": 2521,
+      "location_labels": [
+        "Ph\u00fa Qu\u1ed1c"
+      ],
+      "coordinates": [
+        [
+          10.215309,
+          103.988044
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ph\u00fa Th\u1ecd.csv",
+      "sha256": "4bb661463b171f6b83d32b2d8ca471fd6e76d9036781c6120c50f1cde6635236",
+      "row_count": 2521,
+      "location_labels": [
+        "Ph\u00fa Th\u1ecd"
+      ],
+      "coordinates": [
+        [
+          21.324229,
+          105.388139
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ph\u00fa Y\u00ean.csv",
+      "sha256": "1392ec2a5189b70d5e12c16392df2bcfc317e818ec5457239b07275fbbffe6f2",
+      "row_count": 2521,
+      "location_labels": [
+        "Ph\u00fa Y\u00ean"
+      ],
+      "coordinates": [
+        [
+          13.087723,
+          109.299358
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Qu\u1ea3ng B\u00ecnh.csv",
+      "sha256": "6cfb45e4b2e77e8bf7dcd849d5be7abb6ff5c2c67187d2861395606058daaeb7",
+      "row_count": 2521,
+      "location_labels": [
+        "Qu\u1ea3ng B\u00ecnh"
+      ],
+      "coordinates": [
+        [
+          17.469505,
+          106.617778
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Qu\u1ea3ng Nam.csv",
+      "sha256": "8a3c628dab6f0e8fc99a7392de67aa692b36335993bd126bf60ee9974c6d0545",
+      "row_count": 2521,
+      "location_labels": [
+        "Qu\u1ea3ng Nam"
+      ],
+      "coordinates": [
+        [
+          15.567373,
+          108.484213
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Qu\u1ea3ng Ng\u00e3i.csv",
+      "sha256": "38b0a473fe3e1240a798dd6db83d0e21fb6bf7fd61cf39e2f3704cebc8b3cb67",
+      "row_count": 2521,
+      "location_labels": [
+        "Qu\u1ea3ng Ng\u00e3i"
+      ],
+      "coordinates": [
+        [
+          15.119004,
+          108.80956
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Qu\u1ea3ng Ninh.csv",
+      "sha256": "34c80dacf3766f624e004c3a1377c755892e6331c5f5fbce286e74ff39550841",
+      "row_count": 2521,
+      "location_labels": [
+        "Qu\u1ea3ng Ninh"
+      ],
+      "coordinates": [
+        [
+          20.952837,
+          107.08
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Qu\u1ea3ng Tr\u1ecb.csv",
+      "sha256": "a8d733c5a8bc3d39f164c43cfab747c7eb81a96951a3869815b0a016c86a1232",
+      "row_count": 2521,
+      "location_labels": [
+        "Qu\u1ea3ng Tr\u1ecb"
+      ],
+      "coordinates": [
+        [
+          16.817285,
+          107.101038
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "S\u00f3c Tr\u0103ng.csv",
+      "sha256": "7403a8059ddf1a1dc379d9d8b0927bcf726478f2c4949ac70155bb9f1ce2c990",
+      "row_count": 2521,
+      "location_labels": [
+        "S\u00f3c Tr\u0103ng"
+      ],
+      "coordinates": [
+        [
+          9.602672,
+          105.973321
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "S\u01a1n La.csv",
+      "sha256": "f1c301cf1b72b94c067511e899857992a9dd5571d246c71748914f60d48e92b1",
+      "row_count": 2521,
+      "location_labels": [
+        "S\u01a1n La"
+      ],
+      "coordinates": [
+        [
+          21.327405,
+          103.91517
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Thanh H\u00f3a.csv",
+      "sha256": "a74f4a19e4f69a4291b24e5ce22ed074371ce398f4ffda0ae89b6899f3f12c5d",
+      "row_count": 2521,
+      "location_labels": [
+        "Thanh H\u00f3a"
+      ],
+      "coordinates": [
+        [
+          19.811719,
+          105.77457
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Th\u00e1i B\u00ecnh.csv",
+      "sha256": "16e20b789cec8a0489046109aa71f5ec26165398f659666e7506e5175dab4dd4",
+      "row_count": 2521,
+      "location_labels": [
+        "Th\u00e1i B\u00ecnh"
+      ],
+      "coordinates": [
+        [
+          20.449288,
+          106.342489
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Th\u00e1i Nguy\u00ean.csv",
+      "sha256": "33710949f7800810149cb4a7ef77d9cacc497aa4e4571385165a4b39a53cca15",
+      "row_count": 2521,
+      "location_labels": [
+        "Th\u00e1i Nguy\u00ean"
+      ],
+      "coordinates": [
+        [
+          21.592477,
+          105.84354
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Th\u1eeba Thi\u00ean Hu\u1ebf.csv",
+      "sha256": "9e1044ffc56dbd1406f1c43286669b10801962f8301402460f1f51a49ad1830f",
+      "row_count": 2521,
+      "location_labels": [
+        "Th\u1eeba Thi\u00ean Hu\u1ebf"
+      ],
+      "coordinates": [
+        [
+          16.463801,
+          107.582191
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Ti\u1ec1n Giang.csv",
+      "sha256": "8640b3a53657840f433dfa37e448772114bcf8bdef3daebd7bda7b84cb091c23",
+      "row_count": 2521,
+      "location_labels": [
+        "Ti\u1ec1n Giang"
+      ],
+      "coordinates": [
+        [
+          10.36062,
+          106.365844
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Tr\u00e0 Vinh.csv",
+      "sha256": "2f4412d17e2654ee9400de43ce91523d0847ef607a67bb561808bc4f5e455c40",
+      "row_count": 2521,
+      "location_labels": [
+        "Tr\u00e0 Vinh"
+      ],
+      "coordinates": [
+        [
+          9.935583,
+          106.339785
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Tuy\u00ean Quang.csv",
+      "sha256": "c7be4027be5fe5bed6d45ad63fce9edf35832e8eaf45792d3f6f91de5251ed59",
+      "row_count": 2521,
+      "location_labels": [
+        "Tuy\u00ean Quang"
+      ],
+      "coordinates": [
+        [
+          21.78797,
+          105.217387
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "T\u00e2y Ninh.csv",
+      "sha256": "d0ddfb5c658ad4969fca261da7896f90bdac8305516a01989df2e7ac1c05f673",
+      "row_count": 2521,
+      "location_labels": [
+        "T\u00e2y Ninh"
+      ],
+      "coordinates": [
+        [
+          11.313829,
+          106.096477
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "V\u0129nh Long.csv",
+      "sha256": "2702d92c43b71581bb3843a553d7343ccab93c095469a343f1748ca70d073552",
+      "row_count": 2521,
+      "location_labels": [
+        "V\u0129nh Long"
+      ],
+      "coordinates": [
+        [
+          10.254428,
+          105.966966
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "V\u0129nh Ph\u00fac.csv",
+      "sha256": "e03c187d257564d85dd94deb2444d0e2fdb59b0a6fbc9b7ed961ffe250cead69",
+      "row_count": 2521,
+      "location_labels": [
+        "V\u0129nh Ph\u00fac"
+      ],
+      "coordinates": [
+        [
+          21.308848,
+          105.591632
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "V\u0169ng T\u00e0u.csv",
+      "sha256": "9d82f3ef87a965eaf0e58fb5adfc9e33f63e5b606ef7ec88416a6751af30333d",
+      "row_count": 2521,
+      "location_labels": [
+        "V\u0169ng T\u00e0u"
+      ],
+      "coordinates": [
+        [
+          10.348648,
+          107.076503
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "Y\u00ean B\u00e1i.csv",
+      "sha256": "87f2fd851260674bf18a69eb73b495f90a09e44a0ce32fdb28399bbc1665f160",
+      "row_count": 2521,
+      "location_labels": [
+        "Y\u00ean B\u00e1i"
+      ],
+      "coordinates": [
+        [
+          21.69611,
+          104.875239
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "\u0110i\u1ec7n Bi\u00ean.csv",
+      "sha256": "cf6c52d2209c81f251e6b4591e1c2e39aa6f598d610cffb5fe0149d7a33adddb",
+      "row_count": 2521,
+      "location_labels": [
+        "\u0110i\u1ec7n Bi\u00ean"
+      ],
+      "coordinates": [
+        [
+          21.387489,
+          103.0185
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "\u0110\u00e0 N\u1eb5ng.csv",
+      "sha256": "f5a4541927fd304fc433dd12a8930983b17a9f8d3916074ab563612e81c1d326",
+      "row_count": 2521,
+      "location_labels": [
+        "\u0110\u00e0 N\u1eb5ng"
+      ],
+      "coordinates": [
+        [
+          16.068,
+          108.212
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "\u0110\u1eafk L\u1eafk.csv",
+      "sha256": "ee2f5decd0a350c4f280ca996efb3d7a8e8fdc37d3c7f5a46eb595eef85d8f52",
+      "row_count": 2521,
+      "location_labels": [
+        "\u0110\u1eafk L\u1eafk"
+      ],
+      "coordinates": [
+        [
+          12.679683,
+          108.044737
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "\u0110\u1eafk N\u00f4ng.csv",
+      "sha256": "3516d4dd3df7f19c7d2236ff48308f3b0be8f024aebfec1bed5f54c05c22beb7",
+      "row_count": 2521,
+      "location_labels": [
+        "\u0110\u1eafk N\u00f4ng"
+      ],
+      "coordinates": [
+        [
+          12.000599,
+          107.696026
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "\u0110\u1ed3ng Nai.csv",
+      "sha256": "ec1385fb5df0524fabb7f236c683ca4f5c8a55f47551257cc2c4374d53eec98c",
+      "row_count": 2521,
+      "location_labels": [
+        "\u0110\u1ed3ng Nai"
+      ],
+      "coordinates": [
+        [
+          10.956945,
+          106.853649
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    },
+    {
+      "file": "\u0110\u1ed3ng Th\u00e1p.csv",
+      "sha256": "40006a3e6de59413ce96775f87daef091826a4144f88fc24077d1bc3ab612154",
+      "row_count": 2521,
+      "location_labels": [
+        "\u0110\u1ed3ng Th\u00e1p"
+      ],
+      "coordinates": [
+        [
+          10.462032,
+          105.635795
+        ]
+      ],
+      "first_date": "2020-01-01",
+      "last_date": "2026-11-25",
+      "unique_dates": 2521,
+      "missing_days_in_range": 0
+    }
+  ]
+}

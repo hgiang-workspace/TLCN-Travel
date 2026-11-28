@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "H\u00e0 Nam",
+  "requested_latitude": 20.544721,
+  "requested_longitude": 105.915517,
+  "reference_csv": "H\u00e0 Nam.csv",
+  "reference_csv_sha256": "b1e661fad566f5eb3969a56728b0a9006243a498cecf8bc5644b32f1ffc3951a",
+  "request_parameters": {
+    "latitude": "20.544721",
+    "longitude": "105.915517",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=20.544721&longitude=105.915517&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T11:18:13.072339+00:00"
+}

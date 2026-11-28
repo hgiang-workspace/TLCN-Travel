@@ -3,17 +3,25 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Too
 type Group = { name: string; mode: string; count: number; low: number; high: number; fast: number; slow: number }
 const palette = ['#33857c', '#6b7dc4', '#c58b39', '#b96c83', '#658b42', '#427ca9', '#9c6eac', '#bc7247']
 
-function OperatorTick({ x = 0, y = 0, payload }: { x?: number | string; y?: number | string; payload?: { value: string } }) {
-  const words = (payload?.value ?? '').split(' ')
+function operatorLines(label: string) {
+  const words = label.split(' ')
   const lines: string[] = []
   for (const word of words) {
     const last = lines.length - 1
-    if (last >= 0 && `${lines[last]} ${word}`.length <= 15) lines[last] += ` ${word}`
+    if (last >= 0 && `${lines[last]} ${word}`.length <= 20) lines[last] += ` ${word}`
     else lines.push(word)
   }
-  return <text x={x} y={Number(y) + 12} textAnchor="middle" fill="#64748b" fontSize={11}>
-    {lines.slice(0, 3).map((line, i) => <tspan key={i} x={x} dy={i ? 13 : 0}>{i === 2 && lines.length > 3 ? `${line}…` : line}</tspan>)}
-  </text>
+  return lines
+}
+
+function OperatorTick({ x = 0, y = 0, payload }: { x?: number | string; y?: number | string; payload?: { value: string } }) {
+  const label = payload?.value ?? ''
+  return <g transform={`translate(${Number(x)}, ${Number(y) + 10})`}>
+    <title>{label}</title>
+    <text transform="rotate(-45)" textAnchor="end" fill="#64748b" fontSize={11}>
+      {operatorLines(label).map((line, i) => <tspan key={i} x={0} dy={i ? 13 : 0}>{line}</tspan>)}
+    </text>
+  </g>
 }
 
 export function OperatorBars({ groups, colorGroups = groups, metric }: { groups: Group[]; colorGroups?: Group[]; metric: 'price' | 'time' }) {
@@ -32,15 +40,20 @@ export function OperatorBars({ groups, colorGroups = groups, metric }: { groups:
   const compact = (value: number) => price
     ? value >= 1000000 ? `${Number((value / 1000000).toFixed(2)).toLocaleString('vi-VN')}tr` : `${Math.round(value / 1000)}k`
     : `${Math.floor(Math.round(value * 60) / 60)}g${Math.round(value * 60) % 60 ? `${Math.round(value * 60) % 60}p` : ''}`
+  const labelLines = data.map(row => operatorLines(row.label))
+  const labelWidth = Math.max(0, ...labelLines.flatMap(lines => lines.map(line => line.length * 6)))
+  const lineCount = Math.max(1, ...labelLines.map(lines => lines.length))
+  const labelHeight = Math.max(112, Math.ceil((labelWidth + lineCount * 13) / Math.SQRT2) + 16)
+  const leftMargin = Math.max(12, Math.ceil(labelWidth / Math.SQRT2) - 44)
   return <article className="min-w-0 rounded-3xl border border-line bg-white p-4 sm:p-5">
     <h4 className="text-xl font-semibold">{price ? 'Giá vé của từng hãng' : 'Thời gian di chuyển của từng hãng'}</h4>
     <p className="mb-2 mt-2 text-sm text-muted">{price ? 'Giá thấp nhất của từng hãng.' : 'Thời lượng ngắn nhất của từng hãng.'} Hiển thị tất cả hãng trong bộ lọc.</p>
     <div className="w-full min-w-0">
-      <div className="h-[320px] w-full min-w-0" role="img" aria-label={price ? 'So sánh giá vé giữa các hãng, mỗi hãng một cột' : 'So sánh thời lượng giữa các hãng, mỗi hãng một cột'}>
+      <div className="w-full min-w-0" style={{ height: 260 + labelHeight }} role="img" aria-label={price ? 'So sánh giá vé giữa các hãng, mỗi hãng một cột' : 'So sánh thời lượng giữa các hãng, mỗi hãng một cột'}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 28, right: 8, bottom: 4, left: 0 }} barGap={4}>
+          <BarChart data={data} margin={{ top: 28, right: 20, bottom: 4, left: leftMargin }} barGap={4}>
             <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8eb" />
-            <XAxis dataKey="label" interval={0} height={64} tick={<OperatorTick />} tickLine={false} />
+            <XAxis dataKey="label" interval={0} height={labelHeight} tick={<OperatorTick />} tickLine={false} />
             <YAxis domain={[0, maximum]} tickFormatter={value => price ? compact(Number(value)) : `${Number(Number(value).toFixed(1))}g`} tick={{ fontSize: 11 }} width={52} tickLine={false} axisLine={false} />
             <Tooltip content={({ active, payload }) => {
               const row = payload?.[0]?.payload as typeof data[number] | undefined
@@ -54,6 +67,5 @@ export function OperatorBars({ groups, colorGroups = groups, metric }: { groups:
         </ResponsiveContainer>
       </div>
     </div>
-    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">{data.map(row => <span key={`${row.mode}-${row.name}`} className="flex items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color(row) }} />{row.label}</span>)}</div>
   </article>
 }

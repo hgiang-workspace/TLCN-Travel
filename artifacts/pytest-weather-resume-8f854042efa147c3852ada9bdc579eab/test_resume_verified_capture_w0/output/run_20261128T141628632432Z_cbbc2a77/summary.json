@@ -1,0 +1,92 @@
+{
+  "mode": "CAPTURE",
+  "network_authorized": true,
+  "writes_authorized": true,
+  "plan_id": "sha256:7c60d6431fde308543d9d493e81640dbf7c9b73c187ac5f8853e62eb9e412900",
+  "run_directory": "D:/TI\u1ec2U LU\u1eacN CHUY\u00caN NG\u00c0NH/TLCN-Travel/artifacts/pytest-weather-resume-8f854042efa147c3852ada9bdc579eab/test_resume_verified_capture_w0/output/run_20261128T141628632432Z_cbbc2a77",
+  "plan_report_sha256": "e9dcc5a9296eadf0dc9f514d11df1e28c58c5b0cbdf1af5f2e8568dce1bf9380",
+  "collector_sha256": "60800ed5aea516ed927269478a8091048b488b412babf05d685fefaa14fc3106",
+  "requested_count": 1,
+  "captured_count": 1,
+  "reused_count": 1,
+  "downloaded_count": 0,
+  "resumed_from": "D:/TI\u1ec2U LU\u1eacN CHUY\u00caN NG\u00c0NH/TLCN-Travel/artifacts/pytest-weather-resume-8f854042efa147c3852ada9bdc579eab/test_resume_verified_capture_w0/output/run_20261128T141628547365Z_a6d332c9",
+  "min_interval_seconds": 60,
+  "max_rate_retries": 2,
+  "complete": true,
+  "interrupted": false,
+  "ready_for_dashboard": false,
+  "items": [
+    {
+      "location_label_raw": "Fixture location",
+      "point_directory": "D:/TI\u1ec2U LU\u1eacN CHUY\u00caN NG\u00c0NH/TLCN-Travel/artifacts/pytest-weather-resume-8f854042efa147c3852ada9bdc579eab/test_resume_verified_capture_w0/output/run_20261128T141628632432Z_cbbc2a77/point_0001",
+      "status": "captured",
+      "response_verified": true,
+      "reused": true,
+      "attempt": 1,
+      "http_status": 200,
+      "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.0&longitude=106.0&start_date=2020-01-01&end_date=2020-01-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+      "response_file": "response.json",
+      "retrieved_at_utc": "2026-11-28T14:16:28.554229+00:00",
+      "response_headers": {},
+      "response_sha256": "69016170851c605e5415ed8305405eb8465abdeeac5932a95a21c7b86ae664f5",
+      "validation": {
+        "request_context_matches": true,
+        "source_units_verified": true,
+        "date_timezone_verified": true,
+        "day_count": 31,
+        "first_date": "2020-01-01",
+        "last_date": "2020-01-31",
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_min": "\u00b0C",
+          "temperature_2m_mean": "\u00b0C",
+          "temperature_2m_max": "\u00b0C",
+          "rain_sum": "mm"
+        },
+        "timezone": "Asia/Ho_Chi_Minh",
+        "utc_offset_seconds": 25200,
+        "returned_latitude": 10.25,
+        "returned_longitude": 106.25,
+        "model_requested": "era5",
+        "model_verification_basis": "explicit_request_not_independent_model_audit"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "response_verified": true,
+          "http_status": 200,
+          "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.0&longitude=106.0&start_date=2020-01-01&end_date=2020-01-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+          "response_file": "attempt_0001-response.json",
+          "retrieved_at_utc": "2026-11-28T14:16:28.554229+00:00",
+          "response_headers": {},
+          "response_sha256": "69016170851c605e5415ed8305405eb8465abdeeac5932a95a21c7b86ae664f5",
+          "validation": {
+            "request_context_matches": true,
+            "source_units_verified": true,
+            "date_timezone_verified": true,
+            "day_count": 31,
+            "first_date": "2020-01-01",
+            "last_date": "2020-01-31",
+            "daily_units": {
+              "time": "iso8601",
+              "temperature_2m_min": "\u00b0C",
+              "temperature_2m_mean": "\u00b0C",
+              "temperature_2m_max": "\u00b0C",
+              "rain_sum": "mm"
+            },
+            "timezone": "Asia/Ho_Chi_Minh",
+            "utc_offset_seconds": 25200,
+            "returned_latitude": 10.25,
+            "returned_longitude": 106.25,
+            "model_requested": "era5",
+            "model_verification_basis": "explicit_request_not_independent_model_audit"
+          }
+        }
+      ],
+      "reused_from": "D:/TI\u1ec2U LU\u1eacN CHUY\u00caN NG\u00c0NH/TLCN-Travel/artifacts/pytest-weather-resume-8f854042efa147c3852ada9bdc579eab/test_resume_verified_capture_w0/output/run_20261128T141628547365Z_a6d332c9/point_0001",
+      "origin_receipt_sha256": "3c50c1c8cdd1140e4f18b3cdc3b3156bbcbfcc1996a8356e1283c1a2ca6b2583"
+    }
+  ],
+  "note": "New native JSON batch only; existing CSV/Bronze/Silver not modified."
+}

@@ -1,0 +1,11 @@
+{
+  "attempt": 1,
+  "response_verified": false,
+  "http_status": 200,
+  "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.0&longitude=106.0&start_date=2020-01-01&end_date=2020-01-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "response_file": "attempt_0001-response.json",
+  "retrieved_at_utc": "2026-11-28T14:16:28.359745+00:00",
+  "response_headers": {},
+  "response_sha256": "9360524d6e69330fa973b9df764b8a621d28805d7a0c7ceb8e8a275515364de9",
+  "error": "ValueError: Returned daily units differ from requested Celsius/mm"
+}

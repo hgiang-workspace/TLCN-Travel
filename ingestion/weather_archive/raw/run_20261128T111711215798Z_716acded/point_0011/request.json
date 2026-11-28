@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "C\u00e0 Mau",
+  "requested_latitude": 9.179221,
+  "requested_longitude": 105.145791,
+  "reference_csv": "C\u00e0 Mau.csv",
+  "reference_csv_sha256": "937b39f671bb9ade452d31682cdd65fc9c1c2e943da745873b72951ff7a285d0",
+  "request_parameters": {
+    "latitude": "9.179221",
+    "longitude": "105.145791",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=9.179221&longitude=105.145791&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T11:17:58.653773+00:00"
+}

@@ -1,0 +1,1 @@
+fixture bytes source_adapter_sha256

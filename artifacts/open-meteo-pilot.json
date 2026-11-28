@@ -1,0 +1,48 @@
+﻿{
+  "mode": "CAPTURE",
+  "network_authorized": true,
+  "writes_authorized": true,
+  "plan_id": "sha256:4388a2cada15cec1be65888f745f16d1701688d2d9cfd8b7afdc01f55a959aa1",
+  "run_directory": "ingestion/weather_archive/raw/run_20261128T111249810322Z_ec74cfff",
+  "plan_report_sha256": "14e86335c7cc87d816abbe331e9f2c719c354794ab3ae9e4f1b919a242127186",
+  "collector_sha256": "12033e7a3afc17be023dfb84c1edbcc488623378c3565134bc79f31229cdf5b4",
+  "requested_count": 1,
+  "captured_count": 1,
+  "complete": true,
+  "interrupted": false,
+  "ready_for_dashboard": false,
+  "items": [
+    {
+      "location_label_raw": "B\u00ecnh D\u01b0\u01a1ng",
+      "point_directory": "ingestion/weather_archive/raw/run_20261128T111249810322Z_ec74cfff/point_0001",
+      "status": "captured",
+      "response_verified": true,
+      "http_status": 200,
+      "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.980843&longitude=106.653748&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+      "retrieved_at_utc": "2026-11-28T11:12:52.310303+00:00",
+      "response_sha256": "194fcdd81b04d2791900fdf8125322a64811ce33ff686ae7b6931ee20a2828aa",
+      "validation": {
+        "request_context_matches": true,
+        "source_units_verified": true,
+        "date_timezone_verified": true,
+        "day_count": 2496,
+        "first_date": "2020-01-01",
+        "last_date": "2026-10-31",
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_min": "\u00b0C",
+          "temperature_2m_mean": "\u00b0C",
+          "temperature_2m_max": "\u00b0C",
+          "rain_sum": "mm"
+        },
+        "timezone": "Asia/Ho_Chi_Minh",
+        "utc_offset_seconds": 25200,
+        "returned_latitude": 11.0,
+        "returned_longitude": 106.75,
+        "model_requested": "era5",
+        "model_verification_basis": "explicit_request_not_independent_model_audit"
+      }
+    }
+  ],
+  "note": "New native JSON batch only; existing CSV/Bronze/Silver not modified."
+}

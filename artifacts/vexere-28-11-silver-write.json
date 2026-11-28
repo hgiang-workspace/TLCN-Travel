@@ -1,0 +1,64 @@
+﻿{
+  "mode": "WRITE",
+  "writes_authorized": true,
+  "write_result": {
+    "status": "already_present",
+    "snapshot_id": 494205684187399408,
+    "spark_snapshot_verified": true
+  },
+  "ddl_schema_verified": true,
+  "trino_verified": false,
+  "target": "travel.silver_v2.vexere_offer",
+  "bronze_pins": [
+    {
+      "manifest_key": "bronze/_manifests/vexere/b_vexere_27bda753c83dd84f1a93232ec5ae02b7220898b8c3ad1d0394475c2de29ed39b.json",
+      "manifest_sha256": "sha256:df0cb4c907ab48d2b0cf9b9f26857fe6d593886ce8ac96c6da58d2b021f0e89a",
+      "parquet_key": "bronze/vexere/transport_offer/ingest_date=2026-11-27/batch_id=b_vexere_27bda753c83dd84f1a93232ec5ae02b7220898b8c3ad1d0394475c2de29ed39b/part-00000.parquet",
+      "parquet_sha256": "sha256:62f6f357388d902177eea376e2c03cd2d608a0f6011e64e7159793b4d914f89d"
+    }
+  ],
+  "row_count": 2614,
+  "unique_record_keys": 2614,
+  "record_types": {
+    "transport_offer": 2614
+  },
+  "mapping_summary": {
+    "silver_build_id": "sha256:38bea9511d65ae69ecc5d59544932de03e0561bd2be7b1e4cf945af61b5f73f4",
+    "mapped_rows": 2614,
+    "unique_offer_keys": 2614,
+    "transport_types": {
+      "bus": 2504,
+      "flight": 103,
+      "train": 7
+    },
+    "route_screening_statuses": {
+      "unresolved": 2292,
+      "accepted": 322
+    },
+    "quality_counts": {
+      "ROUTE_UNRESOLVED": 2292,
+      "INVALID_PRICE": 12,
+      "INVALID_DURATION": 4,
+      "MISSING_OPERATOR": 23
+    }
+  },
+  "build_inputs": {
+    "bronze_pins": [
+      {
+        "manifest_key": "bronze/_manifests/vexere/b_vexere_27bda753c83dd84f1a93232ec5ae02b7220898b8c3ad1d0394475c2de29ed39b.json",
+        "manifest_sha256": "sha256:df0cb4c907ab48d2b0cf9b9f26857fe6d593886ce8ac96c6da58d2b021f0e89a",
+        "parquet_key": "bronze/vexere/transport_offer/ingest_date=2026-11-27/batch_id=b_vexere_27bda753c83dd84f1a93232ec5ae02b7220898b8c3ad1d0394475c2de29ed39b/part-00000.parquet",
+        "parquet_sha256": "sha256:62f6f357388d902177eea376e2c03cd2d608a0f6011e64e7159793b4d914f89d"
+      }
+    ],
+    "mapping_sha256": "ceaaa70f3bccb99e917aea0e1f460063b784e2475ef6c1ba0df056696e4b18ff",
+    "ddl_sha256": "1d7a8fa672a196d65be81c0ebed223465d5401de83e6f324e149ba842a30fffe",
+    "contract_version": "vexere-silver-v2-v1",
+    "route_decisions_sha256": "d0149c2871ff7f8fb700e67cc695c60d33c1d23db99f3f7446e9712cf10f163c",
+    "cleaner_sha256": "a5bfb5f0f1c4a3acd1a188cc0821790a2137d68e0e7f3af79523e4e96e8ca5ee"
+  },
+  "spark_schema_verified": true,
+  "spark_row_count": 2614,
+  "silver_mapping_verified": false,
+  "verification_note": "Bronze, key uniqueness and explicit Spark schema checked; See write_result for Iceberg verification; route screening and Trino verification remain pending."
+}

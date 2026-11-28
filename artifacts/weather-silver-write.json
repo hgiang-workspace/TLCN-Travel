@@ -1,0 +1,40 @@
+﻿{
+  "mode": "WRITE",
+  "writes_authorized": true,
+  "target": "travel.silver_v2.weather_daily",
+  "silver_build_id": "sha256:f91097c3ffbbe423309afff8f2a16f755372db8282e70979642ef308c9a55d2f",
+  "build_inputs": {
+    "bronze_pins": [
+      {
+        "manifest_key": "bronze/_manifests/open_meteo/b_open_meteo_3f371380db79ad506e4ecab001bb3fd400264878a3818917ca6548feee03601c.json",
+        "manifest_sha256": "sha256:7f996de67392d8a15948b6e1dc965f44660e553f2d2cb274873c528ce47911c9",
+        "parquet_key": "bronze/open_meteo/daily_weather_csv_v1/ingest_date=2026-11-28/batch_id=b_open_meteo_3f371380db79ad506e4ecab001bb3fd400264878a3818917ca6548feee03601c/part-00000.parquet",
+        "parquet_sha256": "sha256:74625d501489c2f0c9fc19bdf3ffea0969318f2e0e29878561109c9c79f53c24"
+      }
+    ],
+    "planner_sha256": "d2e1d5ef5b9e4737e735a00514825c8c0b6746c9a9d892b84755a29457ce32d7",
+    "mapper_sha256": "d8bd4de496e41072b8538c14fc951c35341fada400b83f818c15cf715a7ea1f2",
+    "source_adapter_sha256": "6b28f8ed9d9254397909db81626cfa5ef600eecff27362cc79335b872ec3cfbf",
+    "canonical_json_sha256": "6faa84069e2f113ed5d02386af3d1c20967a20347efddb4279b652c3f4bb52f9",
+    "ddl_sha256": "9af46b8367c0c5fb9c5de84f62449cc60062e944a0ac6237935ce9ef8dc9d11b",
+    "contract_version": "weather-source-daily-silver-v1"
+  },
+  "plan_report_sha256": "cb54757e825ae0397c52868de20a493f5bf0a4fae407ac6ebe8e54565b933bad",
+  "writer_sha256": "a5155eb8b679b8dfb3ca8f2524a86f77d3d557673952b9a57322ae5d89b1a218",
+  "plan_verifier_sha256": "0dc43b0bead37a53735d71830ab87fb15b629d8b5dd9f612bf759fcc2c967bf9",
+  "mapped_rows": 158823,
+  "unique_keys": 158823,
+  "source_point_count": 63,
+  "first_date": "2020-01-01",
+  "last_date": "2026-11-25",
+  "spark_schema_verified": true,
+  "ddl_schema_verified": true,
+  "write_result": {
+    "status": "written",
+    "snapshot_id": "7928964088967668671",
+    "spark_snapshot_verified": true
+  },
+  "trino_verified": false,
+  "ready_for_dashboard": false,
+  "note": "Source units/timezone remain unverified; no conversions made."
+}

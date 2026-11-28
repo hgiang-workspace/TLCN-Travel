@@ -1,0 +1,54 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "target": "travel.silver_v2.weather_daily",
+  "silver_build_id": "sha256:c871bc733d309b52c4a5d1ea01607334fe774bcf4fe70657f9e909da71f2d265",
+  "build_inputs": {
+    "bronze_pins": [
+      {
+        "manifest_key": "bronze/_manifests/open_meteo/b_open_meteo_0ce36100723a1cd37271ff40ac3aafd31961cf8d5cf5e9b55601132145e7b909.json",
+        "manifest_sha256": "sha256:b6ad2b6850f9cbc0e305d50c3bd1ac4c62c4da1156b0d7f97ea7435efbba9df7",
+        "parquet_key": "bronze/open_meteo/daily_weather_api_v1/ingest_date=2026-11-28/batch_id=b_open_meteo_0ce36100723a1cd37271ff40ac3aafd31961cf8d5cf5e9b55601132145e7b909/part-00000.parquet",
+        "parquet_sha256": "sha256:5d1d28cdd2a5178c0d2c112aeb736553f045da5f190db63fbc980ae958bbe392"
+      }
+    ],
+    "planner_sha256": "49b052e1a8441d9340cece0346679a029340e0ad11213c822b6ad9fa999f2d52",
+    "mapper_sha256": "0de069b88023df6456e5a6b7c83bd348cf8088ad08e011991878e9c62c2d36e0",
+    "source_adapter_sha256": "f9faed1f9e212a02ac389d27ef71bba046969f9172275b69c4d484c2684e2988",
+    "capture_validator_sha256": "60800ed5aea516ed927269478a8091048b488b412babf05d685fefaa14fc3106",
+    "request_spec_sha256": "5217807dfc43b421bc4e9594fb9544e12443076c223713d89d4af22e9449d61c",
+    "shared_digest_sha256": "d8bd4de496e41072b8538c14fc951c35341fada400b83f818c15cf715a7ea1f2",
+    "csv_adapter_sha256": "6b28f8ed9d9254397909db81626cfa5ef600eecff27362cc79335b872ec3cfbf",
+    "canonical_json_sha256": "6faa84069e2f113ed5d02386af3d1c20967a20347efddb4279b652c3f4bb52f9",
+    "ddl_sha256": "9af46b8367c0c5fb9c5de84f62449cc60062e944a0ac6237935ce9ef8dc9d11b",
+    "contract_version": "weather-api-daily-silver-v1",
+    "coordinate_basis": "requested_source_point"
+  },
+  "bronze_pins": [
+    {
+      "manifest_key": "bronze/_manifests/open_meteo/b_open_meteo_0ce36100723a1cd37271ff40ac3aafd31961cf8d5cf5e9b55601132145e7b909.json",
+      "manifest_sha256": "sha256:b6ad2b6850f9cbc0e305d50c3bd1ac4c62c4da1156b0d7f97ea7435efbba9df7",
+      "parquet_key": "bronze/open_meteo/daily_weather_api_v1/ingest_date=2026-11-28/batch_id=b_open_meteo_0ce36100723a1cd37271ff40ac3aafd31961cf8d5cf5e9b55601132145e7b909/part-00000.parquet",
+      "parquet_sha256": "sha256:5d1d28cdd2a5178c0d2c112aeb736553f045da5f190db63fbc980ae958bbe392"
+    }
+  ],
+  "bronze_rows": 157248,
+  "mapped_rows": 157248,
+  "unique_keys": 157248,
+  "source_point_count": 63,
+  "first_date": "2020-01-01",
+  "last_date": "2026-10-31",
+  "unknown_unit_rows": 0,
+  "unknown_timezone_rows": 0,
+  "coordinate_basis": "requested_source_point",
+  "returned_grid_coordinates_preserved_in": "pinned_bronze_payload",
+  "geography_mapping_applied": false,
+  "spark_schema_verified": true,
+  "ddl_schema_verified": true,
+  "spark_row_count": 157248,
+  "spark_unique_keys": 157248,
+  "iceberg_write_verified": false,
+  "trino_verified": false,
+  "ready_for_dashboard": false,
+  "note": "No data written. Native source dates and Celsius/mm retained. Coordinates identify the requested source point, not a station or province mean. Do not mix this build with the old CSV build."
+}
