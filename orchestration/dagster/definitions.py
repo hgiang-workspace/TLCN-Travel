@@ -1,7 +1,12 @@
-"""One external asset per catalog table; one manual, read-only observation job."""
+"""Dagster definitions for materializable assets and existing catalog tables."""
 
 import dagster as dg
 
+from orchestration.dagster.gold_assets import (
+    DASHBOARD_GOLD_ASSETS,
+    GOLD_SOURCES,
+    build_dashboard_gold,
+)
 from orchestration.dagster.jobs import (
     bronze_ingestion,
     build_dim_geography,
@@ -14,9 +19,17 @@ from orchestration.dagster.jobs import (
     plan_tripadvisor_gold,
 )
 from orchestration.dagster.resources import ObservationResource
+from orchestration.dagster.silver_assets import (
+    ASSET_KEYS,
+    DASHBOARD_SILVER_ASSETS,
+    load_dashboard_silver,
+    load_vexere_silver,
+)
 
 
 def iceberg_key(schema: str, table: str) -> dg.AssetKey:
+    if schema == "silver_v2" and table in ASSET_KEYS:
+        return ASSET_KEYS[table]
     return dg.AssetKey(["iceberg", schema, table])
 
 
@@ -47,6 +60,10 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
         raise ValueError("duplicate physical tables")
     assets = []
     for schema, table in sorted(available):
+        if schema == "silver_v2" and table in ASSET_KEYS:
+            continue
+        if schema == "gold_v2" and table in GOLD_SOURCES:
+            continue
         deps = (
             [dg.AssetKey("bronze_ingestion")]
             if schema == "silver_v2"
@@ -164,7 +181,11 @@ def defs():
     # Native lazy loader: imports/tests need no live catalog. Catalog failures
     # are load errors, not an invented empty inventory or stale snapshot fallback.
     return dg.Definitions(
-        assets=[bronze_ingestion, *table_assets(ObservationResource().discover_tables())],
+        assets=[
+            bronze_ingestion, *DASHBOARD_SILVER_ASSETS,
+            *DASHBOARD_GOLD_ASSETS,
+            *table_assets(ObservationResource().discover_tables()),
+        ],
         jobs=[
             observe_current_v2,
             plan_gold,
@@ -175,6 +196,9 @@ def defs():
             load_tripadvisor_silver_v2,
             index_qdrant,
             import_bronze,
+            load_dashboard_silver,
+            load_vexere_silver,
+            build_dashboard_gold,
         ],
         resources={"observer": ObservationResource()},
     )

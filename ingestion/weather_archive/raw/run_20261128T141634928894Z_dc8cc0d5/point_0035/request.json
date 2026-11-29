@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "Ninh Thu\u1eadn",
+  "requested_latitude": 11.576983,
+  "requested_longitude": 108.986539,
+  "reference_csv": "Ninh Thu\u1eadn.csv",
+  "reference_csv_sha256": "6ca4f3751c77f296cc8dc90d18b3b24fbb77576eb9d56c84452119e08e3796e0",
+  "request_parameters": {
+    "latitude": "11.576983",
+    "longitude": "108.986539",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=11.576983&longitude=108.986539&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T14:33:03.404379+00:00"
+}

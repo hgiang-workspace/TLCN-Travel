@@ -12,6 +12,7 @@ from pyspark.sql import functions as F
 from pyspark.sql.types import StructType
 
 import travel_intelligence.gold.foody_map as measures
+from scripts.gold.build_google_trends_gold import write_gold_build
 from scripts.smoke.spark_iceberg_smoke import build_spark
 from travel_intelligence.gold.foody_map import (
     aggregate,
@@ -32,7 +33,7 @@ def main():
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[2]
-    ddl_path = root / "infra/spark/sql/gold_v2_foody_map_place.sql"
+    ddl_path = root / "infra/spark/sql/gold_foody_map_place.sql"
 
     mapping_path = root / "configs/geography/foody_province_63.csv"
     boundary_path = root / "artifacts/geography/vietnam-adm1-hdx-2020.geojson"
@@ -57,6 +58,9 @@ def main():
     boundary_hash = hashlib.sha256(boundary_bytes).hexdigest()
     build_inputs = {
         "source": SOURCE,
+        "writer_sha256": hashlib.sha256(
+            (root / "scripts/gold/build_google_trends_gold.py").read_bytes()
+        ).hexdigest(),
         "mapping_sha256": mapping_hash,
         "boundary_sha256": boundary_hash,
         "crosswalk_sha256": hashlib.sha256(crosswalk_bytes).hexdigest(),
@@ -80,10 +84,10 @@ def main():
         ).hexdigest()
     )
 
+    if args.expected_build_id is not None and args.expected_build_id != gold_build_id:
+        raise ValueError("Gold build differs from the supplied expected build")
     spark = build_spark()
     try:
-        if args.execute_writes and args.expected_build_id != gold_build_id:
-            raise ValueError("WRITE requires expected build ID from current PLAN")
         spark.conf.set("spark.sql.session.timeZone", "UTC")
 
         source = (
@@ -157,45 +161,9 @@ def main():
             } != {f.name: f.nullable for f in expected}:
                 raise ValueError("Existing Gold schema differs from DDL")
         gold = gold.select(*expected.fieldNames())
-        result = {"status": "plan_only", "snapshot_id": None}
+        result = {"status": "plan_only", "snapshot_id": None, "spark_snapshot_verified": False}
         if args.execute_writes:
-            spark.sql(ddl)
-            existing = (
-                spark.table(TARGET)
-                .where(F.col("gold_build_id") == gold_build_id)
-                .select(*gold.columns)
-            )
-
-            def same(left, right):
-                return (
-                    left.count() == gold_count
-                    and not left.exceptAll(right).limit(1).count()
-                    and not right.exceptAll(left).limit(1).count()
-                )
-
-            if existing.count():
-                if not same(existing, gold):
-                    raise ValueError("Existing build differs; refusing write")
-                result["status"] = "already_present"
-            else:
-                gold.writeTo(TARGET).append()
-                result["status"] = "written"
-            spark.catalog.refreshTable(TARGET)
-            refs = spark.sql(
-                f"SELECT snapshot_id FROM {TARGET}.refs WHERE name = 'main'"
-            ).collect()
-            if len(refs) != 1:
-                raise ValueError("Cannot resolve Gold snapshot; inspect before retry")
-            snapshot_id = int(refs[0]["snapshot_id"])
-            committed = (
-                spark.read.option("snapshot-id", str(snapshot_id))
-                .table(TARGET)
-                .where(F.col("gold_build_id") == gold_build_id)
-                .select(*gold.columns)
-            )
-            if not same(committed, gold):
-                raise ValueError("Gold verification failed; inspect before retry")
-            result.update(snapshot_id=snapshot_id, spark_snapshot_verified=True)
+            result = write_gold_build(spark, TARGET, ddl, expected, gold, gold_build_id, gold_count)
 
         report = {
             "mode": "WRITE" if args.execute_writes else "PLAN",
@@ -203,6 +171,7 @@ def main():
             "write_result": result,
             "trino_verified": False,
             "target": TARGET,
+            "row_counts": {TARGET: gold_count},
             "gold_build_id": gold_build_id,
             "build_inputs": build_inputs,
             "silver_rows": source_count,
@@ -223,7 +192,7 @@ def main():
             json.dumps(
                 report,
                 ensure_ascii=False,
-                indent=2,
+                indent=None if args.execute_writes else 2,
                 default=str,
             )
         )

@@ -1,0 +1,256 @@
+{
+  "route": {
+    "origin": "Hồ Chí Minh",
+    "destination": "Vũng Tàu",
+    "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+    "transport_type": "bus"
+  },
+  "error": "Message: element click intercepted: Element is not clickable at point (855, 6722)\n  (Session info: chrome=158.0.8127.37); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementclickinterceptedexception\n",
+  "geometry": {
+    "ancestors": [
+      {
+        "clientHeight": 35,
+        "element": {
+          "classes": "route__LoadMoreContainer-sc-3icvq2-9 jQbOXc",
+          "id": "",
+          "role": null,
+          "tag": "DIV",
+          "text": "Xem thêm chuyến"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 6740,
+          "height": 35,
+          "left": 490.5,
+          "right": 1220.5,
+          "top": 6705,
+          "width": 730
+        },
+        "scrollHeight": 35,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 6328,
+        "element": {
+          "classes": "",
+          "id": "infinity-scroll",
+          "role": null,
+          "tag": "DIV",
+          "text": "Kết thúc sau\n17:58:36\nHuy Hoàng\n4.7 (3241)\nLimousine 9 chỗ\n09:00\n• Văn phòng Quận 1\n2h20m\n11:20\n• Văn phòng Vũng Tàu\n\nƯu đãi giờ chót\n\nTừ 200.000đ\n220.000đ\n-9%\nfiber_manual_record\nfiber_manual_record\nfiber_manual_record\nfiber_manual_record\n"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 6740,
+          "height": 6328,
+          "left": 490.5,
+          "right": 1220.5,
+          "top": 412,
+          "width": 730
+        },
+        "scrollHeight": 6328,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 6479,
+        "element": {
+          "classes": "route__ColStyled-sc-3icvq2-4 iJeJEK col-right",
+          "id": "",
+          "role": null,
+          "tag": "DIV",
+          "text": "Kết quả:\n\n1258 chuyến\n\nTiêu chí lọc nhanh phổ biến\n\nKết thúc sau\n17:58:36\nHuy Hoàng\n4.7 (3241)\nLimousine 9 chỗ\n09:00\n• Văn phòng Quận 1\n2h20m\n11:20\n• Văn phòng Vũng Tàu\n\nƯu đãi giờ chót\n\nTừ 200.000đ\n220.000đ\n-9%\nfiber_manual_record\nfiber_ma"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 6740,
+          "height": 6479,
+          "left": 490.5,
+          "right": 1220.5,
+          "top": 261,
+          "width": 730
+        },
+        "scrollHeight": 6479,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 6479,
+        "element": {
+          "classes": "route__RowStyled-sc-3icvq2-5 jOnPDd",
+          "id": "",
+          "role": null,
+          "tag": "DIV",
+          "text": "Sắp xếp\n\nMặc định\n\nGiờ đi sớm nhất\n\nGiờ đi muộn nhất\n\nĐánh giá cao nhất\n\nGiá tăng dần\n\nGiá giảm dần\n\nLọc\n\nXóa lọc\n\nGiờ đi\n\nkeyboard_arrow_down\n\nNhà xe\n\nkeyboard_arrow_down\n\nĐiểm đón\n\nkeyboard_arrow_down\n\nĐiểm trả\n\nkeyboard_arrow_down\n\nGiá\n\n"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 6740,
+          "height": 6479,
+          "left": 194.5,
+          "right": 1220.5,
+          "top": 261,
+          "width": 1026
+        },
+        "scrollHeight": 6479,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 10795,
+        "element": {
+          "classes": "route__BodyWrapper-sc-3icvq2-3 fUNzA",
+          "id": "",
+          "role": null,
+          "tag": "DIV",
+          "text": "120K • 25p\n1.620K • 55p\n-30k\nTàu hỏa\nTàu TẾT\nNơi xuất phát\nimport_export\nNơi đến\nCŨ\nNgày đi\n\nNgày đi\n\nT7, 28/11/2026\n\nadd\n\nThêm ngày về\n\nTìm kiếm\nSắp xếp\n\nMặc định\n\nGiờ đi sớm nhất\n\nGiờ đi muộn nhất\n\nĐánh giá cao nhất\n\nGiá tăng dần\n\nGiá giả"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 10866.78125,
+          "height": 10794.78125,
+          "left": 194.5,
+          "right": 1230.5,
+          "top": 72,
+          "width": 1036
+        },
+        "scrollHeight": 10795,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 12796,
+        "element": {
+          "classes": "route__RouteWrapper-sc-3icvq2-0 cmOZcp",
+          "id": "",
+          "role": null,
+          "tag": "DIV",
+          "text": "Cam kết hoàn 150% nếu nhà xe\nkhông cung cấp dịch vụ vận chuyển (*)\ninfo\nĐơn hàng của tôi\nMở bán vé trên Vexere\nTrở thành đối tác\narrow_drop_down\narrow_drop_down\nhelp_outline\nphone\n\nHotline 24/7\n\nĐăng nhập\n120K • 25p\n1.620K • 55p\n-30k\nTàu hỏ"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 12795.78125,
+          "height": 12795.78125,
+          "left": 0,
+          "right": 1425,
+          "top": 0,
+          "width": 1425
+        },
+        "scrollHeight": 12796,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 12796,
+        "element": {
+          "classes": "loading__LoadingContainer-sc-1dclnqz-0 dKZTJA",
+          "id": "loadingContainer",
+          "role": null,
+          "tag": "DIV",
+          "text": "Cam kết hoàn 150% nếu nhà xe\nkhông cung cấp dịch vụ vận chuyển (*)\ninfo\nĐơn hàng của tôi\nMở bán vé trên Vexere\nTrở thành đối tác\narrow_drop_down\narrow_drop_down\nhelp_outline\nphone\n\nHotline 24/7\n\nĐăng nhập\n120K • 25p\n1.620K • 55p\n-30k\nTàu hỏ"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 12795.78125,
+          "height": 12795.78125,
+          "left": 0,
+          "right": 1425,
+          "top": 0,
+          "width": 1425
+        },
+        "scrollHeight": 12796,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 12796,
+        "element": {
+          "classes": "",
+          "id": "__next",
+          "role": null,
+          "tag": "DIV",
+          "text": "Cam kết hoàn 150% nếu nhà xe\nkhông cung cấp dịch vụ vận chuyển (*)\ninfo\nĐơn hàng của tôi\nMở bán vé trên Vexere\nTrở thành đối tác\narrow_drop_down\narrow_drop_down\nhelp_outline\nphone\n\nHotline 24/7\n\nĐăng nhập\n120K • 25p\n1.620K • 55p\n-30k\nTàu hỏ"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 12795.78125,
+          "height": 12795.78125,
+          "left": 0,
+          "right": 1425,
+          "top": 0,
+          "width": 1425
+        },
+        "scrollHeight": 12796,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 619,
+        "element": {
+          "classes": "",
+          "id": "",
+          "role": null,
+          "tag": "BODY",
+          "text": "Cam kết hoàn 150% nếu nhà xe\nkhông cung cấp dịch vụ vận chuyển (*)\ninfo\nĐơn hàng của tôi\nMở bán vé trên Vexere\nTrở thành đối tác\narrow_drop_down\narrow_drop_down\nhelp_outline\nphone\n\nHotline 24/7\n\nĐăng nhập\n120K • 25p\n1.620K • 55p\n-30k\nTàu hỏ"
+        },
+        "overflowY": "auto",
+        "position": "static",
+        "rect": {
+          "bottom": 619,
+          "height": 619,
+          "left": 0,
+          "right": 1425,
+          "top": 0,
+          "width": 1425
+        },
+        "scrollHeight": 12796,
+        "scrollTop": 0
+      },
+      {
+        "clientHeight": 619,
+        "element": {
+          "classes": "",
+          "id": "",
+          "role": null,
+          "tag": "HTML",
+          "text": "Cam kết hoàn 150% nếu nhà xe\nkhông cung cấp dịch vụ vận chuyển (*)\ninfo\nĐơn hàng của tôi\nMở bán vé trên Vexere\nTrở thành đối tác\narrow_drop_down\narrow_drop_down\nhelp_outline\nphone\n\nHotline 24/7\n\nĐăng nhập\n120K • 25p\n1.620K • 55p\n-30k\nTàu hỏ"
+        },
+        "overflowY": "visible",
+        "position": "static",
+        "rect": {
+          "bottom": 619,
+          "height": 619,
+          "left": 0,
+          "right": 1425,
+          "top": 0,
+          "width": 1425
+        },
+        "scrollHeight": 12796,
+        "scrollTop": 0
+      }
+    ],
+    "button": {
+      "classes": "ant-btn Button__StyledButton-sc-139143j-0 load-more ant-btn-primary",
+      "id": "",
+      "role": null,
+      "tag": "BUTTON",
+      "text": "Xem thêm chuyến"
+    },
+    "buttonRect": {
+      "bottom": 6740,
+      "height": 35,
+      "left": 783.65625,
+      "right": 927.34375,
+      "top": 6705,
+      "width": 143.6875
+    },
+    "clippedCenter": null,
+    "hitElement": null,
+    "hitInsideButton": false,
+    "viewport": {
+      "height": 619,
+      "width": 1440
+    }
+  },
+  "screenshot": "D:\\TIỂU LUẬN CHUYÊN NGÀNH\\TLCN-Travel\\artifacts\\vexere-click-debug\\click_20261127T070124276928Z.png"
+}

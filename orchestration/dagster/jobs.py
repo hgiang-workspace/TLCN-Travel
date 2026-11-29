@@ -26,9 +26,10 @@ from travel_intelligence.ingestion.bronze_read import (
     BronzeObjectPin,
 )
 from travel_intelligence.ingestion.import_snapshot import (
-    ADAPTERS,
+    IMPORT_SOURCES,
     prepare_import_batches,
 )
+from travel_intelligence.ingestion.tiktok_reviewed import ReviewedTikTokBatch
 
 
 PIN_CONFIG = dg.Field(
@@ -537,7 +538,8 @@ def _multisource_completion(context, completed, assembly, pins, *, write):
         or summary.get("bronze_pins") != [vars(p) for p in pins]
     ):
         raise dg.Failure("Multi-source result/input identity mismatch")
-    if set(summary.get("plan", {})) != set(assembly.row_counts):
+    expected_targets = set(assembly.row_counts) - {"vexere_offer"}
+    if set(summary.get("plan", {})) != expected_targets:
         raise dg.Failure("Missing authoritative per-table operation plan")
     if write and (
         summary.get("state") != "COMMITTED_VERIFIED"
@@ -547,7 +549,7 @@ def _multisource_completion(context, completed, assembly, pins, *, write):
     if not write and summary.get("state") != "READ_ONLY_PREFLIGHT":
         raise dg.Failure("Multi-source preflight returned an incomplete state")
     snapshots = summary.get("snapshot_ids", {})
-    if set(snapshots) != set(assembly.row_counts) or any(
+    if set(snapshots) != expected_targets or any(
         isinstance(v, bool) or not isinstance(v, int) or v <= 0
         for v in snapshots.values()
     ):
@@ -888,9 +890,11 @@ def index_qdrant():
     config_schema={
         "source": dg.Enum(
             "BronzeImportSource",
-            [dg.EnumValue(name) for name in ADAPTERS],
+            [dg.EnumValue(name) for name in IMPORT_SOURCES],
         ),
         "snapshot": str,
+        "raw_snapshot": dg.Field(str, is_required=False),
+        "cleaned_snapshot": dg.Field(str, is_required=False),
         "ingest_date": str,
         "execute_writes": dg.Field(bool, default_value=False),
     },
@@ -917,10 +921,19 @@ def bronze_importing(context):
         if day.isoformat() != config["ingest_date"]:
             raise ValueError("ingest_date must be YYYY-MM-DD")
         root = Path("/opt/dagster/inputs").resolve()
-        path = (root / config["snapshot"]).resolve()
-        if not path.is_relative_to(root) or not path.is_file():
-            raise ValueError("snapshot must be an existing file under the input mount")
-        batches = prepare_import_batches(config["source"], path)
+
+        def input_path(field: str) -> Path:
+            path = (root / config[field]).resolve()
+            if not path.is_relative_to(root) or not path.is_file():
+                raise ValueError(f"{field} must be an existing file under the input mount")
+            return path
+
+        path = input_path("snapshot")
+        raw_path = input_path("raw_snapshot") if "raw_snapshot" in config else None
+        cleaned_path = input_path("cleaned_snapshot") if "cleaned_snapshot" in config else None
+        batches = prepare_import_batches(
+            config["source"], path, raw_path=raw_path, cleaned_path=cleaned_path
+        )
     except Exception as error:
         raise dg.Failure(
             f"Bronze input validation failed: {_safe_spark_log(str(error))}"
@@ -930,17 +943,38 @@ def bronze_importing(context):
         "batch_count": len(batches),
         "accepted_records": sum(batch.accepted_records for batch in batches),
         "nested_records": sum(batch.nested_review_count for batch in batches),
-        "warning_count": sum(len(batch.warnings) for batch in batches),
+        "warning_count": sum(
+            len(batch.warnings)
+            for batch in batches
+            if not isinstance(batch, ReviewedTikTokBatch)
+        ),
         "ingest_date": day.isoformat(),
         "writes_authorized": config["execute_writes"],
     }
     if len(batches) == 1:
-        summary.update(batch_id=batches[0].batch_id, input_sha256=batches[0].input_sha256)
+        batch = batches[0]
+        summary.update(
+            batch_id=batch.batch_id,
+            input_sha256=batch.input_sha256,
+            record_type=batch.record_type,
+        )
+        if isinstance(batch, ReviewedTikTokBatch):
+            summary.update(
+                keyword_links=batch.association_count,
+                relevance_counts=batch.label_counts,
+            )
+            if batch.cleaned_sha256 is not None:
+                summary["cleaned_sha256"] = batch.cleaned_sha256
+            else:
+                summary.update(
+                    raw_sha256=batch.raw_sha256,
+                    raw_observations=batch.raw_observation_count,
+                )
     if not config["execute_writes"]:
         summary["state"] = "DRY_RUN"
         context.add_output_metadata({"summary": dg.MetadataValue.json(summary)})
         return summary
-    manifest_key = f"bronze/_manifests/{config['source']}/{batches[0].batch_id}.json"
+    manifest_key = f"bronze/_manifests/{batches[0].source_id}/{batches[0].batch_id}.json"
     store = None
     completed_batches = []
     try:
@@ -955,7 +989,9 @@ def bronze_importing(context):
             raise ValueError("Bronze bucket is not initialized; run bootstrap first")
         store = MinioObjectStore(client, bucket)
         summary["bucket"] = bucket
-        reader = BronzeSnapshotReader(store, allowed_sources=[config["source"]])
+        reader = BronzeSnapshotReader(
+            store, allowed_sources={batch.source_id for batch in batches}
+        )
         for batch in batches:
             manifest_key = f"bronze/_manifests/{batch.source_id}/{batch.batch_id}.json"
             publication = publish_bronze(store, batch, ingest_date=day)

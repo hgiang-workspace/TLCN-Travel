@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "Ki\u00ean Giang",
+  "requested_latitude": 10.01071,
+  "requested_longitude": 105.083262,
+  "reference_csv": "Ki\u00ean Giang.csv",
+  "reference_csv_sha256": "9363c1c26ac07a4826792d967f73802965d112b4d83470d588bf581a7a7439e9",
+  "request_parameters": {
+    "latitude": "10.01071",
+    "longitude": "105.083262",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.01071&longitude=105.083262&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T14:22:45.944247+00:00"
+}

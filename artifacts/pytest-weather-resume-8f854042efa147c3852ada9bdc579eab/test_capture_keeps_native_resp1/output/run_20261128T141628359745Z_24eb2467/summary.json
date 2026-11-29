@@ -1,0 +1,50 @@
+{
+  "mode": "CAPTURE",
+  "network_authorized": true,
+  "writes_authorized": true,
+  "plan_id": "sha256:7c60d6431fde308543d9d493e81640dbf7c9b73c187ac5f8853e62eb9e412900",
+  "run_directory": "D:/TI\u1ec2U LU\u1eacN CHUY\u00caN NG\u00c0NH/TLCN-Travel/artifacts/pytest-weather-resume-8f854042efa147c3852ada9bdc579eab/test_capture_keeps_native_resp1/output/run_20261128T141628359745Z_24eb2467",
+  "plan_report_sha256": "e9dcc5a9296eadf0dc9f514d11df1e28c58c5b0cbdf1af5f2e8568dce1bf9380",
+  "collector_sha256": "60800ed5aea516ed927269478a8091048b488b412babf05d685fefaa14fc3106",
+  "requested_count": 1,
+  "captured_count": 0,
+  "reused_count": 0,
+  "downloaded_count": 0,
+  "resumed_from": null,
+  "min_interval_seconds": 60,
+  "max_rate_retries": 2,
+  "complete": false,
+  "interrupted": false,
+  "ready_for_dashboard": false,
+  "items": [
+    {
+      "location_label_raw": "Fixture location",
+      "point_directory": "D:/TI\u1ec2U LU\u1eacN CHUY\u00caN NG\u00c0NH/TLCN-Travel/artifacts/pytest-weather-resume-8f854042efa147c3852ada9bdc579eab/test_capture_keeps_native_resp1/output/run_20261128T141628359745Z_24eb2467/point_0001",
+      "status": "failed",
+      "response_verified": false,
+      "reused": false,
+      "attempt": 1,
+      "http_status": 200,
+      "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.0&longitude=106.0&start_date=2020-01-01&end_date=2020-01-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+      "response_file": "response.json",
+      "retrieved_at_utc": "2026-11-28T14:16:28.359745+00:00",
+      "response_headers": {},
+      "response_sha256": "9360524d6e69330fa973b9df764b8a621d28805d7a0c7ceb8e8a275515364de9",
+      "error": "ValueError: Returned daily units differ from requested Celsius/mm",
+      "attempts": [
+        {
+          "attempt": 1,
+          "response_verified": false,
+          "http_status": 200,
+          "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.0&longitude=106.0&start_date=2020-01-01&end_date=2020-01-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+          "response_file": "attempt_0001-response.json",
+          "retrieved_at_utc": "2026-11-28T14:16:28.359745+00:00",
+          "response_headers": {},
+          "response_sha256": "9360524d6e69330fa973b9df764b8a621d28805d7a0c7ceb8e8a275515364de9",
+          "error": "ValueError: Returned daily units differ from requested Celsius/mm"
+        }
+      ]
+    }
+  ],
+  "note": "New native JSON batch only; existing CSV/Bronze/Silver not modified."
+}

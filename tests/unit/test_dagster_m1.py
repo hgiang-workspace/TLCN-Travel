@@ -14,6 +14,8 @@ from orchestration.dagster.definitions import (  # noqa: E402
     table_assets,
 )
 from orchestration.dagster.resources import ObservationResource  # noqa: E402
+from orchestration.dagster.gold_assets import GOLD_SOURCES  # noqa: E402
+from orchestration.dagster.silver_assets import ASSET_KEYS  # noqa: E402
 
 TABLES = (
     ("gold_v2", "dim_geography"),
@@ -33,29 +35,76 @@ COLUMNS = [
 ]
 
 
-def test_definitions_one_asset_per_physical_table(monkeypatch):
-    monkeypatch.setattr(ObservationResource, "discover_tables", lambda _: TABLES)
+@pytest.mark.parametrize("created", [False, True])
+def test_definitions_one_asset_per_physical_table(monkeypatch, created):
+    tables = TABLES + (("silver_v2", "foody_place"),)
+    if created:
+        tables += tuple(("silver_v2", table) for table in ASSET_KEYS)
+        tables += tuple(("gold_v2", table) for table in GOLD_SOURCES)
+    monkeypatch.setattr(ObservationResource, "discover_tables", lambda _: tables)
     loaded = defs()
     dg.Definitions.validate_loadable(loaded)
     assets = list(loaded.assets)
-    assert all(isinstance(asset, dg.AssetSpec) for asset in assets)
-    expected = {f"iceberg/{s}/{t}" for s, t in TABLES}
-    keys = [a.key.to_user_string() for a in assets]
-    assert set(keys) == expected | {"bronze_validation", "qdrant_generation"}
+    expected = {f"iceberg/{s}/{t}" for s, t in TABLES} | {"iceberg/silver_v2/foody_place"}
+    expected |= {key.to_user_string() for key in ASSET_KEYS.values()}
+    expected |= {f"iceberg/gold_v2/{table}" for table in GOLD_SOURCES}
+    keys = [
+        key.to_user_string()
+        for asset in assets
+        for key in (asset.keys if isinstance(asset, dg.AssetsDefinition) else {asset.key})
+    ]
+    assert set(keys) == expected | {"bronze_ingestion", "qdrant_generation"}
     assert len(keys) == len(set(keys))
     assert {job.name for job in loaded.jobs} == {
         "observe_current_v2",
-        "validate_bronze",
+        "import_bronze",
         "plan_gold",
         "plan_tripadvisor_gold",
         "build_dim_geography",
         "load_multisource_silver_v2",
+        "load_tripadvisor_silver_v2",
+        "index_qdrant",
+        "build_tripadvisor_gold",
+        "load_dashboard_silver",
+        "load_vexere_silver",
+        "build_dashboard_gold",
     }
-    assert not loaded.get_repository_def().get_job("__ASSET_JOB").graph.node_defs
+    job = loaded.resolve_job_def("load_dashboard_silver")
+    assert len(job.graph.node_defs) == 6
+    assert job.asset_layer.executable_asset_keys == set(ASSET_KEYS.values()) - {
+        ASSET_KEYS["google_trend"]
+    }
+    dg.validate_run_config(job, {})
+    video = ASSET_KEYS["tiktok_video_reviewed"]
+    comment = ASSET_KEYS["tiktok_comment_reviewed"]
+    route = ASSET_KEYS["vexere_offer"]
+    vexere_job = loaded.resolve_job_def("load_vexere_silver")
+    assert vexere_job.asset_layer.executable_asset_keys == {route}
+    dg.validate_run_config(vexere_job, {})
+    bronze = dg.AssetKey("bronze_ingestion")
+    deps = {
+        key: parents
+        for asset in assets if isinstance(asset, dg.AssetsDefinition)
+        for key, parents in asset.asset_deps.items()
+    }
+    assert deps[video] == {bronze}
+    assert deps[comment] == {bronze, video}
+    assert deps[route] == {bronze}
+    gold = loaded.resolve_job_def("build_dashboard_gold")
+    assert len(gold.graph.node_defs) == 6
+    assert gold.asset_layer.executable_asset_keys == {
+        dg.AssetKey(["iceberg", "gold_v2", target]) for target in GOLD_SOURCES
+    }
+    dg.validate_run_config(gold, {})
+    for target, (sources, _) in GOLD_SOURCES.items():
+        key = dg.AssetKey(["iceberg", "gold_v2", target])
+        if isinstance(sources, str):
+            sources = (sources,)
+        assert deps[key] == {ASSET_KEYS[source] for source in sources}
     assert not loaded.schedules and not loaded.sensors
     graph = {
         a.key.to_user_string(): {d.asset_key.to_user_string() for d in a.deps}
-        for a in assets
+        for a in assets if isinstance(a, dg.AssetSpec)
     }
     assert graph["iceberg/gold_v2/dim_geography"] == set()
     assert graph["iceberg/gold_v2/dim_place"] == {"iceberg/silver_v2/source_place"}
@@ -63,7 +112,7 @@ def test_definitions_one_asset_per_physical_table(monkeypatch):
         "iceberg/silver_v2/review",
         "iceberg/silver_v2/review_aspect_sentiment",
     }
-    assert graph["iceberg/silver_v2/review"] == {"bronze_validation"}
+    assert graph["iceberg/silver_v2/review"] == {"bronze_ingestion"}
     assert graph["qdrant_generation"] == {
         "iceberg/silver_v2/review",
         "iceberg/silver_v2/review_aspect_sentiment",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 
 
@@ -15,6 +16,20 @@ def _integer(name: str, default: int) -> int:
     if value <= 0:
         raise ValueError(f"{name} must be positive")
     return value
+
+
+def dashboard_gold_pin(prefix: str) -> tuple[int, str]:
+    snapshot = os.getenv(f"{prefix}_GOLD_SNAPSHOT_ID", "").strip()
+    build = os.getenv(f"{prefix}_GOLD_BUILD_ID", "").strip()
+    if (
+        re.fullmatch(r"[0-9]{1,19}", snapshot) is None
+        or not 0 < int(snapshot) <= 2**63 - 1
+        or re.fullmatch(r"sha256:[0-9a-f]{64}", build) is None
+    ):
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=503, detail=f"{prefix.title()} Gold release is not pinned")
+    return int(snapshot), build
 
 
 @dataclass(frozen=True)

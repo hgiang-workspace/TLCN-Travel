@@ -50,12 +50,15 @@ from travel_intelligence.silver.multisource_v2_read import (
 )
 
 SHARED_TABLES = ("source_record", "data_quality_issue")
-LOAD_ORDER = (*SHARED_TABLES, *MULTISOURCE_TABLES)
+# Vexere decisions own the vexere_offer target after the catalog migration.
+LEGACY_LOAD_TABLES = tuple(table for table in MULTISOURCE_TABLES if table != "vexere_offer")
+LOAD_ORDER = (*SHARED_TABLES, *LEGACY_LOAD_TABLES)
 TARGET_NAMESPACE = "travel.silver_v2"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 DDL_PATH = REPOSITORY_ROOT / "infra/spark/sql/silver_v2_multisource_mvp_proposal.sql"
 EXPECTED_MANIFEST_COUNTS = {"foody": 2855, "tiktok": 186, "vexere": 389}
 PROTECTED_SILVER_TABLES = (
+    "vexere_offer",
     "source_place",
     "source_record_place",
     "place_rating_observation",
@@ -308,7 +311,6 @@ def _verify_trino(snapshots):
         "foody_place": 2855,
         "tiktok_video": 186,
         "tiktok_comment": 1178,
-        "vexere_offer": 389,
     }
     result = {}
     for table, count in expected.items():
@@ -324,7 +326,6 @@ def _verify_trino(snapshots):
         "foody_place": "foody_place_sk",
         "tiktok_video": "tiktok_video_sk",
         "tiktok_comment": "tiktok_comment_sk",
-        "vexere_offer": "vexere_offer_sk",
     }
     for table, key in duplicate_checks.items():
         rows = database.fetch_all(
@@ -485,7 +486,7 @@ def main() -> None:
             reader.verify(pins)
             missing_tables = {
                 table
-                for table in MULTISOURCE_TABLES
+                for table in LEGACY_LOAD_TABLES
                 if plan[table]["state"] == "CREATE_AND_APPEND"
             }
             if missing_tables:

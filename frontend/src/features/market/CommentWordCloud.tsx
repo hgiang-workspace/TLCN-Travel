@@ -1,8 +1,10 @@
+import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { getJson } from '../../api/client'
 import { formatCount } from '../../shared/format'
+import { RectangularWordCloud } from './RectangularWordCloud'
 
 type Group = {
   group_id: string; scope_type: 'province' | 'keyword'; target_province_raw: string
@@ -14,15 +16,14 @@ type Term = {
   evidence_sample: { comment_sk: string; comment_text: string; content_url: string | null }[]
 }
 type Response = { items: Term[]; group: Group }
-const colors = ['#287b73', '#5666a4', '#a16d25', '#9b5477', '#467946']
 
 export function CommentWordCloud() {
   const [province, setProvince] = useState('')
   const [groupId, setGroupId] = useState('')
-  const [limit, setLimit] = useState(10)
+  const [limit, setLimit] = useState(30)
   const [minimum, setMinimum] = useState(1)
   const [selectedId, setSelectedId] = useState('')
-  const [view, setView] = useState<'bars' | 'cloud'>('bars')
+  const [view, setView] = useState<'bars' | 'cloud'>('cloud')
   const groups = useQuery({
     queryKey: ['tiktok-comment-term-groups'],
     queryFn: ({ signal }) => getJson<{ items: Group[] }>('/api/v1/social/comment-term-groups', undefined, signal),
@@ -39,13 +40,12 @@ export function CommentWordCloud() {
   })
   const items = query.data?.items ?? []
   const selected = items.find(item => item.term_sk === selectedId) ?? items[0]
-  const maxCount = Math.max(1, ...items.map(item => item.comment_count))
   const height = Math.max(240, items.length * 36 + 35)
 
   return <article className="min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-7" aria-label="Từ khóa bình luận theo tỉnh và từ khóa thu thập">
-    <p className="text-xs font-semibold uppercase tracking-widest text-muted">2.3 · TikTok · Bình luận theo nhóm video</p>
+    <p className="text-xs font-semibold uppercase tracking-widest text-muted">2.3 · TikTok · Word cloud theo nhóm thu thập</p>
     <h3 className="mt-2 text-xl font-semibold">Ở nhóm video này, người xem nhắc đến điều gì?</h3>
-    <p className="mt-3 text-sm text-muted">Chọn tỉnh và từ khóa thu thập. Thanh dài hơn = nhiều bình luận nhắc đến hơn. Bấm một từ để đọc ngữ cảnh nguồn.</p>
+    <p className="mt-3 text-sm text-muted">Chọn tỉnh và từ khóa thu thập. Chữ lớn hơn = nhiều bình luận nhắc đến hơn; màu chỉ giúp phân biệt từ. Bấm một từ để đọc ngữ cảnh nguồn. Có thể chuyển sang thanh ngang để so sánh số đếm.</p>
     {groups.isPending ? <p role="status" className="py-12 text-sm">Đang tải nhóm bình luận…</p>
       : groups.isError ? <div role="alert" className="py-10 text-sm">Không tải được nhóm. <button className="chip" onClick={() => void groups.refetch()}>Thử lại</button></div>
         : !currentGroup ? <p role="status" className="py-12 text-sm">Chưa có nhóm để hiển thị.</p>
@@ -69,7 +69,7 @@ export function CommentWordCloud() {
               <div><p className="text-xs text-muted">Video có bình luận thu thập</p><p className="mt-1 text-2xl font-semibold">{formatCount(currentGroup.total_video_count)}</p></div>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
-              <label>Top <select className="chip" value={limit} onChange={event => { setLimit(Number(event.target.value)); setSelectedId('') }}>{[10, 15, 20].map(value => <option key={value} value={value}>{value} từ</option>)}</select></label>
+              <label>Top <select className="chip" value={limit} onChange={event => { setLimit(Number(event.target.value)); setSelectedId('') }}>{[10, 20, 30, 50].map(value => <option key={value} value={value}>{value} từ</option>)}</select></label>
               <label>Tối thiểu <select className="chip" value={minimum} onChange={event => { setMinimum(Number(event.target.value)); setSelectedId('') }}>{[1, 3, 5, 10].map(value => <option key={value} value={value}>{value} bình luận</option>)}</select></label>
               <div className="flex gap-1" role="group" aria-label="Kiểu biểu đồ từ khóa">
                 <button type="button" className={`chip ${view === 'bars' ? 'chip-active' : ''}`} aria-pressed={view === 'bars'} onClick={() => setView('bars')}>Thanh ngang</button>
@@ -100,10 +100,7 @@ export function CommentWordCloud() {
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>
-                    </div> : <div className="mt-4 flex min-h-[240px] flex-wrap content-center items-center justify-center gap-2 rounded-2xl bg-slate-50 px-3 py-6" role="group" aria-label="Word cloud của nhóm đang chọn">
-                      {items.map((item, index) => <button key={item.term_sk} type="button" aria-pressed={item.term_sk === selected?.term_sk} className={`max-w-full break-words rounded-lg px-2 py-1 leading-tight ${item.term_sk === selected?.term_sk ? 'bg-white ring-2 ring-brand' : 'hover:bg-white'}`}
-                        style={{ fontSize: 14 + 26 * Math.sqrt(item.comment_count / maxCount), fontWeight: 600, color: colors[index % colors.length], overflowWrap: 'anywhere' }} title={`${item.term}: ${item.comment_count} bình luận, ${item.video_count} video`} onClick={() => setSelectedId(item.term_sk)}>{item.term}</button>)}
-                    </div>}
+                    </div> : <RectangularWordCloud items={items} selectedId={selected?.term_sk} onSelect={setSelectedId} />}
                     {selected && <section className="mt-4 rounded-xl border border-line p-4" aria-label="Ngữ cảnh bình luận của từ đang chọn">
                       <label className="grid gap-2 text-sm font-medium">Đọc ngữ cảnh của từ
                         <select className="min-w-0 w-full rounded-lg border border-line bg-slate-50 p-2" value={selected.term_sk} onChange={event => setSelectedId(event.target.value)}>{items.map(item => <option key={item.term_sk} value={item.term_sk}>{item.term}</option>)}</select>
@@ -126,6 +123,6 @@ export function CommentWordCloud() {
                     </details>
                   </>}
           </>}
-    <p className="mt-5 text-xs leading-relaxed text-muted">Nguồn TikTok · Tỉnh và từ khóa là mục tiêu tìm kiếm, chưa xác minh địa lý hoặc nội dung từng video. Giữ mọi nhãn liên quan của video. Từ “giá” có thể nói về dịch vụ chụp ảnh, không nhất thiết giá vé. Tần suất nhắc đến không phải cảm xúc hay đánh giá địa điểm; các tỷ lệ không cộng thành 100%.</p>
+    <DataNotes><p>Nguồn TikTok · Tỉnh và từ khóa là mục tiêu tìm kiếm, chưa xác minh địa lý hoặc nội dung từng video. Không lọc theo nhãn suy từ mô tả. Từ “giá” có thể nói về dịch vụ chụp ảnh, không nhất thiết giá vé. Tần suất nhắc đến không phải cảm xúc hay đánh giá địa điểm; các tỷ lệ không cộng thành 100%.</p></DataNotes>
   </article>
 }

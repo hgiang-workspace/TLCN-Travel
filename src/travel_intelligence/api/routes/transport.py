@@ -10,10 +10,10 @@ router = APIRouter(
 )
 
 BUILD_ID = (
-    "sha256:bd22a14b5e565cabf6cbd2048c88a9402"
-    "b52290c3035562acaf6f8659f93bb65"
+    "sha256:47945fdbb965e947e9bf04b928a735d3"
+    "345fff04a0a3a06c628847140ffe3471"
 )
-SNAPSHOT_ID = 499804409869490260
+SNAPSHOT_ID = 4840905165530447545
 
 
 @router.get("/dashboard")

@@ -1,0 +1,21 @@
+mapping_id,transport_type,operator_name,stop_raw,locality_label,province_label,geography_version,source_id
+hcm-mientay,bus,*,Bến xe Miền Tây,,Hồ Chí Minh,vn63-2024-12-31,mientay
+hcm-miendong,bus,*,Bến xe Miền Đông,,Hồ Chí Minh,vn63-2024-12-31,miendong
+hcm-miendong-old,bus,*,Bến xe Miền Đông cũ,,Hồ Chí Minh,vn63-2024-12-31,miendong
+hcm-miendong-new,bus,*,Bến xe Miền Đông Mới,,Hồ Chí Minh,vn63-2024-12-31,miendong-new
+hcm-ansuong,bus,*,Bến xe An Sương,,Hồ Chí Minh,vn63-2024-12-31,ansuong
+hcm-ansuong-junction,bus,*,Ngã 4 An Sương,,Hồ Chí Minh,vn63-2024-12-31,ansuong-junction
+hcm-ansuong-junction-text,bus,*,Ngã tư An Sương,,Hồ Chí Minh,vn63-2024-12-31,ansuong-junction
+hcm-ansuong-short,bus,*,An Sương,,Hồ Chí Minh,vn63-2024-12-31,ansuong
+thienthanh-tanphu,bus,Thiện Thành Limousine,Văn phòng Tân Phú,,Hồ Chí Minh,vn63-2024-12-31,thienthanh-offices
+thienthanh-rachgia,bus,Thiện Thành Limousine,Văn phòng Rạch Giá,Rạch Giá,Kiên Giang,vn63-2024-12-31,thienthanh-offices
+kg-rachgia,bus,*,Rạch Giá,Rạch Giá,Kiên Giang,vn63-2024-12-31,rachsoi
+kg-rachsoi-station,bus,*,Bến xe Rạch Sỏi,,Kiên Giang,vn63-2024-12-31,rachsoi
+kg-vinhthuan-station,bus,*,Bến xe Vĩnh Thuận,Vĩnh Thuận,Kiên Giang,vn63-2024-12-31,vinhthuan
+kg-hatien-station,bus,*,Bến xe Hà Tiên,Hà Tiên,Kiên Giang,vn63-2024-12-31,hatien
+kg-anminh-station,bus,*,Bến xe An Minh,An Minh,Kiên Giang,vn63-2024-12-31,anminh
+kg-kienluong-station,bus,*,Bến xe Kiên Lương,Kiên Lương,Kiên Giang,vn63-2024-12-31,kienluong
+kg-rachgia-port,bus,*,Bến tàu Rạch Giá,Rạch Giá,Kiên Giang,vn63-2024-12-31,rachgia-port
+kg-rachgia-port-fast,bus,*,Bến tàu Cao tốc Rạch Giá,Rạch Giá,Kiên Giang,vn63-2024-12-31,rachgia-port
+bonluyen-rachsoi-office,bus,Bốn Luyện Express,Văn phòng Rạch Sỏi,,Kiên Giang,vn63-2024-12-31,bonluyen-rachsoi
+brvt-vungtau-station,bus,*,Bến xe Vũng Tàu,Vũng Tàu,Bà Rịa - Vũng Tàu,vn63-2024-12-31,vungtau

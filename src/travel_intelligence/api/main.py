@@ -21,6 +21,7 @@ from travel_intelligence.api.routes.social import router as social_router
 from travel_intelligence.api.routes.transport import router as transport_router
 from travel_intelligence.api.routes.trends import router as trends_router
 from travel_intelligence.api.routes.weather import router as weather_router
+from travel_intelligence.api.routes.weather_streaming import router as weather_streaming_router
 
 
 def create_app(
@@ -82,6 +83,7 @@ def create_app(
     app.include_router(trends_router)
     app.include_router(events_router)
     app.include_router(weather_router)
+    app.include_router(weather_streaming_router)
 
     return app
 

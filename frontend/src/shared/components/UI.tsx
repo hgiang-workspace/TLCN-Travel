@@ -1,8 +1,36 @@
-import {AlertCircle,Database,LoaderCircle} from 'lucide-react'
-import type {Kpi,LoadState} from '../../types/domain'
-export function DemoBadge({demo=false,source='Dữ liệu Gold'}:{demo?:boolean;source?:string}){return <span className={`hidden rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide lg:inline ${demo?'bg-amber-50 text-amber-700':'bg-brand-soft text-brand'}`}>{demo?'Dữ liệu demo':source}</span>}
-export function KpiCard({item}:{item:Kpi}){return <article className="panel flex min-h-[110px] flex-col p-[18px]"><p className="text-xs text-muted">{item.label}</p><strong className="mt-1 text-[29px] leading-none font-semibold">{item.value}</strong>{item.note&&<p className="mt-auto text-[11px] text-brand">{item.note}</p>}</article>}
-export function PanelTitle({title,subtitle}:{title:string;subtitle?:string}){return <div><h2 className="text-base font-semibold">{title}</h2>{subtitle&&<p className="mt-1.5 text-xs text-muted">{subtitle}</p>}</div>}
-export function StateView({state,onRetry}:{state:LoadState;onRetry?:()=>void}){const map={loading:{icon:<LoaderCircle className="animate-spin"/>,title:'Đang tải dữ liệu…',note:'Vui lòng chờ trong giây lát.'},empty:{icon:<Database/>,title:'Không có dữ liệu',note:'Hãy thử thay đổi bộ lọc hoặc khu vực.'},error:{icon:<AlertCircle/>,title:'Không thể tải dữ liệu',note:'Kiểm tra kết nối API và thử lại.'},insufficient:{icon:<AlertCircle/>,title:'Chưa đủ dữ liệu để phân tích',note:'Có số liệu quan sát nhưng chưa đủ cơ sở đại diện thị trường.'},ready:{icon:<Database/>,title:'',note:''}}[state];return <div className="panel flex min-h-56 flex-col items-center justify-center gap-2 p-8 text-center text-muted"><span className="text-brand">{map.icon}</span><strong className="text-sm text-ink">{map.title}</strong><p className="text-xs">{map.note}</p>{state==='error'&&<button className="chip chip-active mt-2" onClick={onRetry}>Thử lại</button>}</div>}
-export function AspectBars({aspects}:{aspects:{label:string;score:number}[]}){return <div className="mt-7 space-y-6">{aspects.map(item=><div key={item.label} className="grid grid-cols-[88px_1fr_34px] items-center gap-3 text-xs"><span className="font-medium">{item.label}</span><div className="h-2.5 overflow-hidden rounded-full bg-chip"><div className={`h-full rounded-full ${item.score<50?'bg-[#b78a40]':'bg-brand'}`} style={{width:`${item.score}%`}}/></div><span className="text-muted">{item.score}%</span></div>)}</div>}
-export function PageIntro({title,subtitle,page}:{title:string;subtitle:string;page:string}){return <><div className="flex items-start justify-between"><div><h1 className="text-[30px] leading-tight font-semibold">{title}</h1><p className="mt-1 text-[13px] text-muted">{subtitle}</p></div><span className="text-[11px] font-semibold text-muted">{page} / 05</span></div></>}
+import { AlertCircle, Database, LoaderCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { LoadState } from '../../types/domain'
+
+export function PanelTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return <div><h2 className="text-base font-semibold">{title}</h2>
+    {subtitle && <p className="mt-1.5 text-xs text-muted">{subtitle}</p>}
+  </div>
+}
+
+export function StateView({ state, onRetry }: { state: LoadState; onRetry?: () => void }) {
+  const content = {
+    loading: { icon: <LoaderCircle className="animate-spin" />, title: 'Đang tải dữ liệu…' },
+    empty: { icon: <Database />, title: 'Không có dữ liệu' },
+    error: { icon: <AlertCircle />, title: 'Không thể tải dữ liệu' },
+    insufficient: { icon: <AlertCircle />, title: 'Chưa đủ dữ liệu để phân tích' },
+    ready: { icon: <Database />, title: '' },
+  }[state]
+  return <div className="panel flex min-h-40 flex-col items-center justify-center gap-3 p-6 text-center text-muted">
+    <span className="text-brand">{content.icon}</span><strong className="text-sm text-ink">{content.title}</strong>
+    {state === 'error' && <button className="chip chip-active" onClick={onRetry}>Thử lại</button>}
+  </div>
+}
+
+export function PageIntro({ title, subtitle }: { title: string; subtitle?: string }) {
+  return <div><h1 className="text-2xl font-semibold leading-tight sm:text-3xl">{title}</h1>
+    {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
+  </div>
+}
+
+export function DataNotes({ children }: { children: ReactNode }) {
+  return <details className="mt-4 text-xs leading-relaxed text-muted">
+    <summary className="w-fit cursor-pointer text-brand">Thông tin dữ liệu</summary>
+    <div className="mt-2 space-y-2">{children}</div>
+  </details>
+}

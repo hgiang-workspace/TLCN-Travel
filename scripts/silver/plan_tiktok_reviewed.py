@@ -10,6 +10,12 @@ from pathlib import Path
 
 from minio import Minio
 
+from scripts.silver.commit_weather import (
+    VIETNAM,
+    bronze_manifest_keys,
+    signature,
+    write_verified,
+)
 from scripts.smoke.spark_iceberg_smoke import build_spark
 from travel_intelligence.ingestion.bronze_read import (
     BronzeSnapshotReader,
@@ -18,9 +24,13 @@ from travel_intelligence.ingestion.bronze_read import (
 from travel_intelligence.ingestion.bronze_writer import MinioObjectStore
 from travel_intelligence.ingestion.tripadvisor import payload_hash
 from travel_intelligence.silver.normalization import _id
+from travel_intelligence.silver.weather import digest
 
 ROOT = Path(__file__).resolve().parents[2]
 DDL = ROOT / "infra/spark/sql/tiktok_review_silver.sql"
+RECORD_TYPES = ("reviewed_video_snapshot", "reviewed_video_v1")
+VIDEO_TABLE = "tiktok_video_reviewed"
+COMMENT_TABLE = "tiktok_comment_reviewed"
 
 
 def utc_timestamp(value):
@@ -30,40 +40,7 @@ def utc_timestamp(value):
     return parsed.astimezone(timezone.utc).replace(tzinfo=None)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest-key", required=True)
-    parser.add_argument("--execute-writes", action="store_true")
-    parser.add_argument("--expected-build-id")
-    args = parser.parse_args()
-
-    if args.execute_writes and not args.expected_build_id:
-        parser.error("Ghi Silver can --expected-build-id tu PLAN")
-
-    client = Minio(
-        "minio:9000",
-        access_key=os.environ["MINIO_ROOT_USER"],
-        secret_key=os.environ["MINIO_ROOT_PASSWORD"],
-        secure=False,
-    )
-    store = MinioObjectStore(
-        client,
-        os.environ.get("S3_BUCKET", "travel-lakehouse"),
-    )
-
-    pins = pin_bronze_objects(store, [args.manifest_key])
-    reader = BronzeSnapshotReader(store, allowed_sources=("tiktok",))
-
-    # Đọc hết để hoàn thành kiểm tra manifest và số dòng.
-    records = list(reader.records(pins))
-    ddl_text = DDL.read_text(encoding="utf-8-sig")
-
-    build_id = _id(
-        "tiktok-reviewed-silver-v1",
-        hashlib.sha256(ddl_text.encode()).hexdigest(),
-        json.dumps([asdict(pin) for pin in pins], sort_keys=True),
-    )
-
+def map_rows(records, build_id, pin):
     video_rows = []
     comment_rows = []
     video_keys = set()
@@ -73,8 +50,9 @@ def main():
     mapping_count = 0
 
     for row in records:
-        if row["record_type"] != "reviewed_video_v1":
-            raise ValueError("Sai Bronze record_type")
+        if row["record_type"] not in RECORD_TYPES:
+            raise ValueError("Expected reviewed TikTok records")
+        snapshot = row["record_type"] == "reviewed_video_snapshot"
 
         payload = json.loads(row["payload_json"])
         if payload_hash(payload) != row["payload_hash"]:
@@ -101,19 +79,19 @@ def main():
             "bronze_source_record_id": row["source_record_id"],
             "bronze_source_row_index": row["source_row_index"],
             "bronze_batch_id": row["batch_id"],
-            "bronze_manifest_key": pins[0].manifest_key,
-            "bronze_manifest_sha256": pins[0].manifest_sha256,
-            "bronze_parquet_key": pins[0].parquet_key,
-            "bronze_parquet_sha256": pins[0].parquet_sha256,
+            "bronze_manifest_key": pin.manifest_key,
+            "bronze_manifest_sha256": pin.manifest_sha256,
+            "bronze_parquet_key": row["bronze_object_uri"].removeprefix("s3://"),
+            "bronze_parquet_sha256": row["bronze_object_sha256"],
         }
 
         observations = []
         local_observation_ids = set()
 
-        for item in payload["observations"]:
+        for item in ([video] if snapshot else payload["observations"]):
             oid = item["observation_id"]
-            if oid in observation_ids:
-                raise ValueError(f"Trung observation: {oid}")
+            if not isinstance(oid, str) or not oid or oid in observation_ids:
+                raise ValueError("Missing or duplicate TikTok observation ID")
             if (item["platform"], item["video_id"]) != identity:
                 raise ValueError("Observation noi sai video")
 
@@ -171,7 +149,12 @@ def main():
 
             if kid in keyword_ids:
                 raise ValueError("Trung keyword trong video")
-            if not evidence or not evidence <= local_observation_ids:
+            # The cleaned snapshot retains reference IDs from earlier observations.
+            if (
+                not evidence
+                or any(not isinstance(oid, str) or not oid for oid in evidence)
+                or not snapshot and not evidence <= local_observation_ids
+            ):
                 raise ValueError("Keyword co lineage khong hop le")
             if item["province_role"] != (
                 "search_target_not_verified_video_location"
@@ -233,7 +216,11 @@ def main():
 
             if key in comment_keys:
                 raise ValueError("Trung comment")
-            if not evidence or not evidence <= local_observation_ids:
+            if (
+                not evidence
+                or any(not isinstance(oid, str) or not oid for oid in evidence)
+                or not snapshot and not evidence <= local_observation_ids
+            ):
                 raise ValueError("Comment co lineage khong hop le")
             if not isinstance(item.get("text"), str) or not item["text"].strip():
                 raise ValueError("Comment rong")
@@ -260,121 +247,114 @@ def main():
                 **lineage,
             })
 
-    schemas = dict(re.findall(
-        r"CREATE\s+TABLE\s+travel\.silver_v2\."
-        r"(tiktok_video|tiktok_comment)\s*\((.*?)\)\s*USING\s+iceberg",
-        ddl_text,
-        flags=re.IGNORECASE | re.DOTALL,
-    ))
-
-    if set(schemas) != {"tiktok_video", "tiktok_comment"}:
-        raise ValueError("DDL phai chua dung hai bang TikTok moi")
-
-    spark = build_spark()
-    attempted = []
-    committed = {}
-
-    report = {
-        "mode": "WRITE" if args.execute_writes else "PLAN",
-        "writes_authorized": args.execute_writes,
-        "silver_build_id": build_id,
-        "bronze_pins": [asdict(pin) for pin in pins],
+    if not video_rows or not comment_rows:
+        raise ValueError("Expected TikTok video and comment rows")
+    return {VIDEO_TABLE: video_rows, COMMENT_TABLE: comment_rows}, {
         "observations": len(observation_ids),
         "keyword_mappings": mapping_count,
         "relevance_counts": dict(label_counts),
     }
 
+
+def main():
+    from pyspark.sql.types import StructType
+
+    parser = argparse.ArgumentParser(description="Load reviewed TikTok Silver tables")
+    parser.add_argument("--manifest-key", action="append", default=[])
+    parser.add_argument("--as-of", type=datetime.fromisoformat)
+    parser.add_argument("--execute-writes", action="store_true")
+    parser.add_argument("--expected-build-id")
+    args = parser.parse_args()
+    as_of = args.as_of or datetime.now(VIETNAM)
+    if as_of.utcoffset() is None:
+        parser.error("--as-of must include a UTC offset")
+
+    client = Minio(
+        os.environ.get("MINIO_ENDPOINT", "minio:9000"),
+        access_key=os.environ["MINIO_ROOT_USER"],
+        secret_key=os.environ["MINIO_ROOT_PASSWORD"],
+        secure=False,
+    )
+    bucket = os.environ.get("BRONZE_BUCKET") or os.environ.get("S3_BUCKET", "travel-lakehouse")
+    store = MinioObjectStore(client, bucket)
+    prefix = "bronze/_manifests/tiktok/"
+    keys = args.manifest_key or bronze_manifest_keys(
+        store, client.list_objects(bucket, prefix=prefix, recursive=True),
+        "tiktok", ("reviewed_video_snapshot",), as_of, "latest",
+    )
+    if len(keys) != 1 or not keys[0].startswith(prefix) or not keys[0].endswith(".json"):
+        parser.error("Expected one TikTok Bronze manifest key")
+    pins = pin_bronze_objects(store, keys)
+    reader = BronzeSnapshotReader(store, allowed_sources=("tiktok",))
+    sources = (DDL, Path(__file__).resolve(), ROOT / "scripts/silver/commit_weather.py")
+
+    def code_hashes():
+        return {
+            path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sources
+        }
+
+    hashes = code_hashes()
+    build_id = digest({
+        "contract_version": "tiktok-reviewed-silver-v2",
+        "bronze_pins": [asdict(pin) for pin in pins],
+        "sources": hashes,
+    })
+    if args.expected_build_id is not None and args.expected_build_id != build_id:
+        raise ValueError("Silver build ID differs from expected build")
+    rows, counts_metadata = map_rows(reader.records(pins), build_id, pins[0])
+    ddl_text = DDL.read_text(encoding="utf-8-sig")
+    statements = {
+        match["name"]: (match[0], match["columns"])
+        for match in re.finditer(
+            r"CREATE\s+TABLE\s+travel\.silver_v2\."
+            r"(?P<name>\w+)\s*\((?P<columns>.*?)\)\s*USING\s+iceberg",
+            ddl_text, flags=re.IGNORECASE | re.DOTALL,
+        )
+    }
+    if statements.keys() != rows.keys():
+        raise ValueError("Expected DDL for both reviewed TikTok tables")
+    spark = build_spark()
     try:
         spark.conf.set("spark.sql.session.timeZone", "UTC")
         spark.sparkContext.setLogLevel("WARN")
-
         frames = {}
         counts = {}
-
-        for name, rows in (
-            ("tiktok_video", video_rows),
-            ("tiktok_comment", comment_rows),
-        ):
-            frame = spark.createDataFrame(rows, schema=schemas[name])
+        for name, records in rows.items():
+            target = f"travel.silver_v2.{name}"
+            _, columns = statements[name]
+            parsed = spark._jsparkSession.sessionState().sqlParser().parseTableSchema(columns)
+            schema = StructType.fromJson(json.loads(parsed.json()))
+            partitions = max(1, (len(records) + 1999) // 2000)
+            frame = spark.createDataFrame(
+                spark.sparkContext.parallelize(records, partitions), schema,
+            ).cache()
             counts[name] = frame.count()
-
-            if counts[name] != len(rows):
-                raise ValueError(f"DataFrame count sai: {name}")
-
+            if counts[name] != len(records):
+                raise ValueError(f"TikTok row count mismatch for {name}")
+            if spark.catalog.tableExists(target):
+                if signature(spark.table(target).schema) != signature(frame.schema):
+                    raise ValueError(f"Existing {target} schema differs")
             frames[name] = frame
 
-        report["row_counts"] = counts
-
+        writes = {}
         if args.execute_writes:
-            if build_id != args.expected_build_id:
-                raise ValueError(
-                    "Build khac PLAN; dung va chay PLAN lai"
-                )
-
-            # Kiểm tra cả hai đích trước khi ghi bất kỳ bảng nào.
-            for name in frames:
-                table = f"travel.silver_v2.{name}"
-                if spark.catalog.tableExists(table):
-                    raise RuntimeError(
-                        f"{table} da ton tai. "
-                        "Dung de tranh ghi de hoặc tao trung."
-                    )
-
-            # Xác nhận Bronze vẫn khớp các hash đã đọc.
+            if code_hashes() != hashes:
+                raise ValueError("TikTok Silver code or DDL changed before write")
             reader.verify(pins)
-
             for name, frame in frames.items():
-                table = f"travel.silver_v2.{name}"
-                attempted.append(table)
-
-                # INITIAL only: tạo bảng cùng dữ liệu.
-                # Không overwrite và không append vào bảng cũ.
-                frame.writeTo(table).using("iceberg").create()
-
-                refs = spark.sql(
-                    f"SELECT snapshot_id FROM {table}.refs "
-                    "WHERE name = 'main'"
-                ).collect()
-
-                if len(refs) != 1 or refs[0]["snapshot_id"] is None:
-                    raise RuntimeError(
-                        f"Khong xac dinh duoc snapshot: {table}"
-                    )
-
-                snapshot_id = int(refs[0]["snapshot_id"])
-                committed[table] = snapshot_id
-
-                actual_count = (
-                    spark.read.format("iceberg")
-                    .option("snapshot-id", str(snapshot_id))
-                    .load(table)
-                    .count()
+                target = f"travel.silver_v2.{name}"
+                writes[name] = write_verified(
+                    spark, frame, statements[name][0], build_id, counts[name],
+                    target=target,
                 )
-
-                if actual_count != counts[name]:
-                    raise RuntimeError(
-                        f"Snapshot count khong khop: {table}"
-                    )
-
-            report["status"] = "written_and_spark_verified"
-            report["silver_snapshots"] = committed
-            report["api_pins_changed"] = False
-            report["trino_verified"] = False
-
-        print(json.dumps(report, indent=2))
-
-    except Exception:
-        if args.execute_writes:
-            print(json.dumps({
-                "status": "failed_or_partial",
-                "silver_build_id": build_id,
-                "attempted_tables": attempted,
-                "observed_snapshots": committed,
-                "instruction": (
-                    "Dung lai, khong xoa bang va khong tu chay ghi lai"
-                ),
-            }, indent=2))
-        raise
+        print(json.dumps({
+            "silver_build_id": build_id,
+            "row_counts": counts,
+            "write_results": writes,
+            "manifest_keys": keys,
+            **counts_metadata,
+        }), flush=True)
     finally:
         spark.stop()
 

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Bus, Plane, TrainFront, MapPin, ChevronDown } from 'lucide-react'
 import { getJson } from '../../api/client'
+import { DataNotes } from '../../shared/components/UI'
 
 type Offer = { offer_sk: string; requested_destination: string; operator_name: string; transport_type: string; departure_date: string; price_vnd: number | string; duration_min: number; source_url: string | null; pickup_raw: string | null; dropoff_raw: string | null }
 type Group = { name: string; mode: string; count: number; low: number; high: number; fast: number; slow: number }
@@ -49,8 +50,8 @@ export function TransportComparison() {
     <div className="flex flex-wrap items-center gap-2"><span className="mr-2 text-sm text-muted">So sánh:</span><button className={`rounded-full border px-4 py-2 text-sm ${mode === 'all' ? 'bg-[#33857c] text-white' : 'border-line bg-white'}`} onClick={() => { setMode('all') }}>Tất cả phương tiện</button>{modes.filter(m => route.some(r => r.transport_type === m.key)).map(m => <button key={m.key} className={`rounded-full border px-4 py-2 text-sm ${mode === m.key ? 'bg-[#33857c] text-white' : 'border-line bg-white'}`} onClick={() => { setMode(m.key) }}>{m.label}</button>)}</div>
     {groups.length < 2 && <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Tuyến đang xem chỉ có {groups.length} hãng; chọn điểm đến khác để so sánh nhiều hãng.</p>}
     {groups.length > 0 && <><p className="text-sm text-muted">Hiển thị đủ {groups.length} hãng hoặc đoàn tàu · Cùng thứ tự ở hai biểu đồ</p><div className="grid min-w-0 gap-4 xl:grid-cols-2"><RangeChart groups={ordered} colorGroups={ordered} metric="price" /><RangeChart groups={ordered} colorGroups={ordered} metric="time" /></div></>}
-    <p className="px-2 text-xs text-muted">Các mức thấp nhất có thể thuộc hai vé khác nhau. Điểm đón/trả và loại ghế có thể khác; đây là so sánh giá và thời lượng, không phải xếp hạng chất lượng hãng.</p>
+    <p className="px-2 text-xs text-muted">Giá và thời gian thấp nhất có thể thuộc hai vé khác nhau.</p>
     <details className="rounded-2xl border border-line bg-white p-5"><summary className="flex cursor-pointer items-center justify-between font-semibold">Xem {rows.length} vé và điểm đón/trả <ChevronDown size={18} /></summary><div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Hãng','Giá vé','Thời lượng','Điểm đón','Điểm trả','Nguồn'].map(v => <th className="p-3" key={v}>{v}</th>)}</tr></thead><tbody>{[...rows].sort((a,b) => Number(a.price_vnd)-Number(b.price_vnd)).map(r => <tr key={r.offer_sk} className="border-t border-line"><td className="p-3 font-medium">{r.operator_name}</td><td className="whitespace-nowrap p-3">{money(Number(r.price_vnd))}</td><td className="whitespace-nowrap p-3">{duration(r.duration_min)}</td><td className="p-3">{r.pickup_raw ?? 'Chưa rõ'}</td><td className="p-3">{r.dropoff_raw ?? 'Chưa rõ'}</td><td className="p-3">{r.source_url && /^https?:\/\//.test(r.source_url) && <a href={r.source_url} target="_blank" rel="noreferrer" className="text-[#33857c] underline">Xem vé</a>}</td></tr>)}</tbody></table></div></details>
-    <p className="px-2 text-xs text-muted">Nguồn Vexere · Sàng lọc văn bản tự động · Giá tại thời điểm thu thập, không phải giá hiện tại hoặc toàn bộ thị trường. Tàu SE là mã đoàn tàu, không phải hãng riêng. Phương tiện hiển thị theo dữ liệu đạt sàng lọc của từng tuyến.</p>
+    <DataNotes><p>Nguồn Vexere · Giá tại thời điểm thu thập; điểm đón/trả và loại ghế có thể khác nhau. Chỉ hiển thị dữ liệu đạt sàng lọc, không phải toàn bộ thị trường. Tàu SE là mã đoàn tàu, không phải hãng riêng.</p></DataNotes>
   </section>
 }

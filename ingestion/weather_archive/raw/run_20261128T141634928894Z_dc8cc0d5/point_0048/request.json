@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "Th\u00e1i Nguy\u00ean",
+  "requested_latitude": 21.592477,
+  "requested_longitude": 105.84354,
+  "reference_csv": "Th\u00e1i Nguy\u00ean.csv",
+  "reference_csv_sha256": "33710949f7800810149cb4a7ef77d9cacc497aa4e4571385165a4b39a53cca15",
+  "request_parameters": {
+    "latitude": "21.592477",
+    "longitude": "105.84354",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=21.592477&longitude=105.84354&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T14:46:23.085107+00:00"
+}

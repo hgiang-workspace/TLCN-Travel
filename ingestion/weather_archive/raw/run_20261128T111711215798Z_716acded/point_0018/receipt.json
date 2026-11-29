@@ -1,0 +1,11 @@
+{
+  "location_label_raw": "H\u00f2a B\u00ecnh",
+  "point_directory": "ingestion/weather_archive/raw/run_20261128T111711215798Z_716acded/point_0018",
+  "status": "failed",
+  "response_verified": false,
+  "http_status": 429,
+  "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=20.813001&longitude=105.345297&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "retrieved_at_utc": "2026-11-28T11:18:23.517028+00:00",
+  "response_sha256": "c900b76da7f493a35fcebd8d67fc2a87b9febcbf315601b5aff60f7fd23a0cf1",
+  "error": "ValueError: Unexpected HTTP status or redirect: 429"
+}

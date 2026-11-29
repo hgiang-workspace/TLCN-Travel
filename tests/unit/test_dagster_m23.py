@@ -12,6 +12,8 @@ dg = pytest.importorskip("dagster", reason="use the existing Dagster test enviro
 from orchestration.dagster import jobs  # noqa: E402
 from orchestration.dagster.definitions import defs  # noqa: E402
 from orchestration.dagster.resources import ObservationResource  # noqa: E402
+from orchestration.dagster.gold_assets import GOLD_SOURCES  # noqa: E402
+from orchestration.dagster.silver_assets import ASSET_KEYS  # noqa: E402
 
 KEYS = ["fixture-foody.json", "fixture-tiktok.json", "fixture-vexere.json"]
 CONFIG = {"manifest_keys": KEYS, "execute_writes": False, "timeout_seconds": 30}
@@ -35,7 +37,6 @@ def test_registration_keeps_assets_and_all_jobs(monkeypatch):
     dg.Definitions.validate_loadable(d)
     assert {j.name for j in d.jobs} == {
         "observe_current_v2",
-        "validate_bronze",
         "plan_gold",
         "plan_tripadvisor_gold",
         "build_dim_geography",
@@ -43,13 +44,23 @@ def test_registration_keeps_assets_and_all_jobs(monkeypatch):
         "index_qdrant",
         "import_bronze",
         "load_multisource_silver_v2",
+        "load_tripadvisor_silver_v2",
+        "load_dashboard_silver",
+        "load_vexere_silver",
+        "build_dashboard_gold",
     }
-    keys = [a.key.to_user_string() for a in d.assets]
+    keys = [
+        key.to_user_string()
+        for asset in d.assets
+        for key in (asset.keys if isinstance(asset, dg.AssetsDefinition) else {asset.key})
+    ]
     assert set(keys) == {
         "iceberg/silver_v2/foody_place",
         "iceberg/gold_v2/dim_geography",
-        "bronze_validation",
+        "bronze_ingestion",
         "qdrant_generation",
+    } | {key.to_user_string() for key in ASSET_KEYS.values()} | {
+        f"iceberg/gold_v2/{table}" for table in GOLD_SOURCES
     }
     assert len(keys) == len(set(keys))
     assert not d.schedules and not d.sensors

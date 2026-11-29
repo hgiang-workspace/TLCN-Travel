@@ -1,53 +1,55 @@
-# Travel Intelligence frontend
+# Du lịch Việt Nam
 
-React 19 + TypeScript + Vite UI for the TripAdvisor Gold MVP. The browser reads
-data only through FastAPI; it does not connect to Trino or Iceberg directly.
+Existing React/TypeScript/Vite frontend with two product pages:
 
-## Local startup
+- `/market`: **Phân tích du lịch**, with tabs **Xu hướng du lịch**,
+  **Sự kiện & mạng xã hội**, and **Dịch vụ & di chuyển**.
+- `/semantic-search`: **Tìm kiếm ngữ nghĩa**, with review/aspect results grouped
+  by place and links to their original TripAdvisor source.
 
-Start the read-only API from the repository root:
+The root and retired/unknown routes redirect to `/market`. The old Overview,
+keyword Explore and Place/Compare pages have been removed. Navigation has only
+the two retained experiences. Default analysis tab is Tourism Trends.
 
-```bash
-TRINO_HOST=localhost uv run uvicorn travel_intelligence.api.main:app \
-  --host 127.0.0.1 --port 8000
+The browser reads FastAPI only; it does not query Trino, Iceberg, MinIO or
+Qdrant directly. Backend services, data pipelines and published releases are
+unchanged by this presentation cleanup. Required unavailable/error states and
+source evidence stay visible. Longer metric/scope explanations are in closed
+**Thông tin dữ liệu** disclosures instead of repeated dashboard paragraphs.
+
+## Run locally
+
+With the existing API available on port 8000 and dependencies already installed:
+
+```powershell
+npm --prefix frontend run dev
 ```
 
-Then start the existing UI:
+`VITE_API_BASE_URL` defaults to `http://localhost:8000` and must use a browser-
+reachable host URL. API CORS must allow the frontend origin (default port 5173).
+Semantic search uses the API's existing readiness/model-compatibility gate.
 
-```bash
-cd frontend
-cp .env.example .env.local
-npm install
-npm run dev
+## Owner-run verification
+
+```powershell
+npm --prefix frontend run test
+npm --prefix frontend run build
 ```
 
-`VITE_API_BASE_URL` controls the API origin and defaults to
-`http://localhost:8000`. FastAPI must allow the Vite origin through
-`CORS_ORIGINS` (default: `http://localhost:5173`).
+Tests/builds and Docker runs are owner-operated. Static source checks alone do
+not establish browser or live API correctness. See the task report in
+`docs/tasks/UI_Cleanup_2026-11-29.md` for the precise cleanup inventory.
 
-## Checks
+## Refresh the existing Compose frontend
 
-```bash
-npm run lint
-npm test
-npm run build
+From the repository root with the API/lakehouse already running:
+
+```powershell
+docker compose --env-file .env `
+  -f infra/compose/compose.lakehouse.yaml `
+  -f infra/compose/compose.app.yaml `
+  up -d --build --no-deps frontend
 ```
 
-The UI uses the six `/api/v1` TripAdvisor endpoints. Domain categorization,
-resolved geography filters, raw review evidence, semantic search, coordinates
-and temporal trends remain visibly unsupported rather than being synthesized.
-
-## Compose demo
-
-From the repository root, build and start the existing lakehouse plus the two
-application services:
-
-```bash
-docker compose --env-file .env \
-  -f infra/compose/compose.lakehouse.yaml \
-  -f infra/compose/compose.app.yaml \
-  up -d --build api frontend
-```
-
-The browser uses `VITE_API_BASE_URL`; it must be a host URL, not the internal
-Compose service name. The API uses the internal `trino:8080` address.
+Open `http://localhost:5173` and refresh cached assets. No data recollection or
+Silver/Gold rebuild is needed for this UI change.

@@ -4,8 +4,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from typing import Any
 
-SILVER_SNAPSHOT = 4824859557089623515
-SILVER_BUILD = "sha256:509fe6fbe81b75235a256176474a2191aa3bfd3d741ba51e7131ca34a836708a"
+VIDEO_SOURCE = "travel.silver_v2.tiktok_video_reviewed"
+COMMENT_SOURCE = "travel.silver_v2.tiktok_comment_reviewed"
 FACT_TABLE = "travel.gold_v2.fact_social_video_reviewed"
 BRIDGE_TABLE = "travel.gold_v2.bridge_social_video_keyword_reviewed"
 FACT_SCHEMA = """
@@ -37,7 +37,13 @@ def _utc(value: datetime) -> datetime:
     )
 
 
-def project_videos(videos: list[dict[str, Any]], build_id: str):
+def project_videos(
+    videos: list[dict[str, Any]],
+    build_id: str,
+    *,
+    silver_build: str,
+    silver_snapshot: int,
+):
     facts, links = [], []
     identities, observation_ids = set(), set()
     for video in videos:
@@ -45,7 +51,7 @@ def project_videos(videos: list[dict[str, Any]], build_id: str):
         if not all(identity) or identity in identities:
             raise ValueError("Missing/duplicate video identity")
         identities.add(identity)
-        if video["silver_build_id"] != SILVER_BUILD:
+        if video["silver_build_id"] != silver_build:
             raise ValueError("Unexpected Silver build")
         if video["relevance_status"] not in {
             "relevant",
@@ -104,8 +110,8 @@ def project_videos(videos: list[dict[str, Any]], build_id: str):
                 "bronze_source_record_id": video["bronze_source_record_id"],
                 "bronze_batch_id": video["bronze_batch_id"],
                 "gold_build_id": build_id,
-                "silver_build_id": SILVER_BUILD,
-                "silver_video_snapshot": SILVER_SNAPSHOT,
+                "silver_build_id": silver_build,
+                "silver_video_snapshot": silver_snapshot,
             }
         )
         keyword_ids = set()
@@ -127,8 +133,8 @@ def project_videos(videos: list[dict[str, Any]], build_id: str):
                     "target_province_raw": mapping["target_province_raw"],
                     "province_role": mapping["province_role"],
                     "gold_build_id": build_id,
-                    "silver_build_id": SILVER_BUILD,
-                    "silver_video_snapshot": SILVER_SNAPSHOT,
+                    "silver_build_id": silver_build,
+                    "silver_video_snapshot": silver_snapshot,
                 }
             )
     if len({f["video_sk"] for f in facts}) != len(facts):

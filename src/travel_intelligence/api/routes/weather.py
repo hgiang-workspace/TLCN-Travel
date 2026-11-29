@@ -1,192 +1,87 @@
-"""Read current forecasts and ingestion status from PostgreSQL."""
+"""Read-only weather chart endpoints over the owner-verified monthly Gold snapshot."""
 
-from __future__ import annotations
+from datetime import date
+from typing import Annotated
 
-import logging
-from datetime import date as LocalDate
-from typing import Literal
+from fastapi import APIRouter, HTTPException, Query, Request
 
-import asyncpg
-from fastapi import APIRouter, HTTPException, Request
-from pydantic import AwareDatetime, BaseModel
+from travel_intelligence.api.config import dashboard_gold_pin
+from travel_intelligence.api.database import GoldReadinessError
 
 router = APIRouter(prefix="/api/v1/weather", tags=["weather"])
-LOGGER = logging.getLogger(__name__)
-ACQUIRE_TIMEOUT_SECONDS = 5
-QUERY_TIMEOUT_SECONDS = 5
-
-CALENDAR_SQL = """
-WITH calendar AS (
-    SELECT (statement_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS today
-)
-"""
-
-HOURLY_SQL = (
-    CALENDAR_SQL
-    + """
-SELECT calendar.today, forecast.forecast_time, forecast.temperature_2m,
-       forecast.precipitation AS rain, forecast.fetched_at, forecast.processed_at
-FROM weather_streaming.cities AS city
-CROSS JOIN calendar
-LEFT JOIN weather_streaming.hourly_forecast AS forecast
-    ON forecast.city_id = city.city_id
-   AND forecast.forecast_time >=
-       (calendar.today::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
-   AND forecast.forecast_time <
-       ((calendar.today + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
-WHERE city.city_id = $1
-ORDER BY forecast.forecast_time
-"""
-)
-
-DAILY_SQL = (
-    CALENDAR_SQL
-    + """
-SELECT calendar.today + 1 AS start_date, calendar.today + 7 AS end_date,
-       forecast.forecast_date, forecast.temperature_2m_max, forecast.temperature_2m_min,
-       forecast.precipitation_sum AS rain_sum, forecast.wind_speed_10m_max,
-       forecast.fetched_at, forecast.processed_at
-FROM weather_streaming.cities AS city
-CROSS JOIN calendar
-LEFT JOIN weather_streaming.daily_forecast AS forecast
-    ON forecast.city_id = city.city_id
-   AND forecast.forecast_date BETWEEN calendar.today + 1 AND calendar.today + 7
-WHERE city.city_id = $1
-ORDER BY forecast.forecast_date
-"""
-)
+def metadata(snapshot, build) -> dict:
+    return {
+        "source": "open_meteo", "gold_build_id": build,
+        "gold_snapshot_id": str(snapshot),
+        "temperature_unit": "°C", "rain_unit": "mm",
+        "temperature_measure": "mean_daily_mean_temperature",
+        "rain_measure": "sum_daily_rain_not_all_precipitation",
+        "coordinate_basis": "requested_source_point",
+        "geography_scope": "raw_source_label_not_province_area_average",
+        "incomplete_months_excluded": True,
+        "model_requested": "era5",
+        "model_verification_basis": "explicit_request_not_independent_model_audit",
+    }
 
 
-class City(BaseModel):
-    city_id: str
-    city_name: str | None
-    latitude: float | None
-    longitude: float | None
-    timezone: str | None
-
-
-class CitiesResponse(BaseModel):
-    items: list[City]
-
-
-class HourlyForecast(BaseModel):
-    forecast_time: AwareDatetime
-    temperature_2m: float | None
-    rain: float | None
-    fetched_at: AwareDatetime | None
-    processed_at: AwareDatetime | None
-
-
-class HourlyResponse(BaseModel):
-    city_id: str
-    timezone: Literal["Asia/Ho_Chi_Minh"] = "Asia/Ho_Chi_Minh"
-    date: LocalDate
-    expected_count: Literal[24] = 24
-    items: list[HourlyForecast]
-
-
-class DailyForecast(BaseModel):
-    forecast_date: LocalDate
-    temperature_2m_max: float | None
-    temperature_2m_min: float | None
-    rain_sum: float | None
-    wind_speed_10m_max: float | None
-    fetched_at: AwareDatetime | None
-    processed_at: AwareDatetime | None
-
-
-class DailyResponse(BaseModel):
-    city_id: str
-    timezone: Literal["Asia/Ho_Chi_Minh"] = "Asia/Ho_Chi_Minh"
-    start_date: LocalDate
-    end_date: LocalDate
-    expected_count: Literal[7] = 7
-    items: list[DailyForecast]
-
-
-class IngestionStatus(BaseModel):
-    city_id: str
-    status: str | None
-    last_checked_at: AwareDatetime | None
-    last_success_at: AwareDatetime | None
-    last_published_at: AwareDatetime | None
-    error_message: str | None
-
-
-async def fetch_weather(
-    request: Request, sql: str, *parameters: str
-) -> list[asyncpg.Record]:
-    pool = request.app.state.weather_pool
-    if pool is None:
-        raise HTTPException(status_code=503, detail="Weather database is unavailable")
-
+def fetch(request: Request, sql: str, parameters: list) -> list[dict]:
     try:
-        async with pool.acquire(timeout=ACQUIRE_TIMEOUT_SECONDS) as connection:
-            return await connection.fetch(
-                sql, *parameters, timeout=QUERY_TIMEOUT_SECONDS
-            )
-    except (OSError, ValueError, asyncpg.InterfaceError, asyncpg.PostgresError) as exc:
-        LOGGER.warning("Weather database request failed (%s)", type(exc).__name__)
+        return request.app.state.database.fetch_all(sql, parameters)
+    except GoldReadinessError as exc:
         raise HTTPException(
-            status_code=503, detail="Weather database is unavailable"
-        ) from None
+            status_code=503, detail="Weather Gold is temporarily unavailable",
+        ) from exc
 
 
-@router.get("/cities")
-async def list_cities(request: Request) -> CitiesResponse:
-    rows = await fetch_weather(
-        request,
-        """
-        SELECT city_id, city_name, latitude, longitude, timezone
-        FROM weather_streaming.cities
-        ORDER BY city_name, city_id
-        """,
-    )
-    return CitiesResponse(items=[City(**row) for row in rows])
+@router.get("/points")
+def points(request: Request):
+    snapshot, build = dashboard_gold_pin("WEATHER")
+    items = fetch(request, """
+        SELECT source_point_sk, location_label_raw, latitude, longitude,
+               min(period_start) AS first_month,
+               max(period_start) AS last_month, count(*) AS month_count,
+               array_agg(DISTINCT year(period_start)) AS years
+        FROM travel.gold_v2.fact_weather_monthly
+        FOR VERSION AS OF ?
+        WHERE gold_build_id = ?
+        GROUP BY source_point_sk, location_label_raw, latitude, longitude
+        ORDER BY location_label_raw, source_point_sk
+    """, [snapshot, build])
+    if not items:
+        raise HTTPException(
+            status_code=503, detail="Pinned weather Gold build is empty",
+        )
+    items = [dict(row, years=sorted(row["years"])) for row in items]
+    return {"items": items, "source_point_count": len(items), **metadata(snapshot, build)}
 
 
-@router.get("/cities/{city_id}/hourly")
-async def get_hourly(request: Request, city_id: str) -> HourlyResponse:
-    rows = await fetch_weather(request, HOURLY_SQL, city_id)
-    if not rows:
-        raise HTTPException(status_code=404, detail="Weather city not found")
-    return HourlyResponse(
-        city_id=city_id,
-        date=rows[0]["today"],
-        items=[
-            HourlyForecast(**row) for row in rows if row["forecast_time"] is not None
-        ],
-    )
-
-
-@router.get("/cities/{city_id}/daily")
-async def get_daily(request: Request, city_id: str) -> DailyResponse:
-    rows = await fetch_weather(request, DAILY_SQL, city_id)
-    if not rows:
-        raise HTTPException(status_code=404, detail="Weather city not found")
-    return DailyResponse(
-        city_id=city_id,
-        start_date=rows[0]["start_date"],
-        end_date=rows[0]["end_date"],
-        items=[
-            DailyForecast(**row) for row in rows if row["forecast_date"] is not None
-        ],
-    )
-
-
-@router.get("/cities/{city_id}/ingestion-status")
-async def get_ingestion_status(request: Request, city_id: str) -> IngestionStatus:
-    rows = await fetch_weather(
-        request,
-        """
-        SELECT city_id, status, last_checked_at, last_success_at, last_published_at,
-               CASE WHEN status = 'error' THEN 'Weather ingestion failed' END
-                   AS error_message
-        FROM weather_streaming.ingestion_status
-        WHERE city_id = $1
-        """,
-        city_id,
-    )
-    if not rows:
-        raise HTTPException(status_code=404, detail="Weather city not found")
-    return IngestionStatus(**rows[0])
+@router.get("/monthly")
+def monthly(
+    request: Request,
+    source_point_sk: Annotated[str, Query(pattern=r"^sha256:[0-9a-f]{64}$")],
+    year: Annotated[int | None, Query(ge=1900, le=2100)] = None,
+):
+    snapshot, build = dashboard_gold_pin("WEATHER")
+    sql = """
+        SELECT weather_month_sk, source_point_sk, location_label_raw,
+               period_start, temperature_mean_c, rain_sum_mm,
+               expected_days, available_days, valid_temperature_days,
+               valid_rain_days, month_complete, temperature_unit, rain_unit,
+               source_timezone, latitude, longitude
+        FROM travel.gold_v2.fact_weather_monthly
+        FOR VERSION AS OF ?
+        WHERE gold_build_id = ? AND source_point_sk = ?
+    """
+    parameters = [snapshot, build, source_point_sk]
+    if year is not None:
+        sql += " AND period_start >= CAST(? AS DATE) AND period_start < CAST(? AS DATE)"
+        parameters.extend([
+            date(year, 1, 1).isoformat(), date(year + 1, 1, 1).isoformat(),
+        ])
+    sql += " ORDER BY period_start"
+    items = fetch(request, sql, parameters)
+    return {
+        "items": items, "point_count": len(items),
+        "source_point_sk": source_point_sk, "year_filter": year,
+        **metadata(snapshot, build),
+    }

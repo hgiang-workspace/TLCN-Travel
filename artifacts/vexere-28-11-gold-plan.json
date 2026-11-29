@@ -1,0 +1,450 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "write_result": {
+    "status": "plan_only",
+    "snapshot_id": null
+  },
+  "trino_verified": false,
+  "target": "travel.gold_v2.fact_transport_offer",
+  "gold_build_id": "sha256:11fc1df367f74d56e60e372bd3f761fa9c034f58f4f4e3d21f58f75ce754f068",
+  "build_inputs": {
+    "source": "travel.silver_v2.vexere_offer",
+    "silver_snapshot_id": 494205684187399408,
+    "silver_build_id": "sha256:38bea9511d65ae69ecc5d59544932de03e0561bd2be7b1e4cf945af61b5f73f4",
+    "builder_sha256": "6bff64a606de021260591e7825b57dda34adc9033aac0e2cb48d2789414baf02",
+    "ddl_sha256": "7d0732882ee3af406bc6df85f27a52d83411357b97676f1f0b584df34e8a7b02",
+    "contract_version": "vexere-gold-v1"
+  },
+  "silver_rows": 2614,
+  "eligible_gold_rows": 312,
+  "excluded_rows": 2302,
+  "destination_count": 43,
+  "route_summary": [
+    {
+      "requested_destination": "Bi├¬n H├▓a",
+      "transport_type": "bus",
+      "observed_records": 5,
+      "min_price_vnd": "120000.00",
+      "max_price_vnd": "150000.00",
+      "min_duration_minutes": 60,
+      "max_duration_minutes": 60
+    },
+    {
+      "requested_destination": "Bu├┤n Ma Thuß╗Öt",
+      "transport_type": "bus",
+      "observed_records": 6,
+      "min_price_vnd": "328000.00",
+      "max_price_vnd": "550000.00",
+      "min_duration_minutes": 420,
+      "max_duration_minutes": 520
+    },
+    {
+      "requested_destination": "Bu├┤n Ma Thuß╗Öt",
+      "transport_type": "flight",
+      "observed_records": 2,
+      "min_price_vnd": "1708181.00",
+      "max_price_vnd": "1914149.00",
+      "min_duration_minutes": 60,
+      "max_duration_minutes": 60
+    },
+    {
+      "requested_destination": "B├á Rß╗ïa",
+      "transport_type": "bus",
+      "observed_records": 6,
+      "min_price_vnd": "160000.00",
+      "max_price_vnd": "220000.00",
+      "min_duration_minutes": 120,
+      "max_duration_minutes": 180
+    },
+    {
+      "requested_destination": "B├¼nh ─Éß╗ïnh",
+      "transport_type": "bus",
+      "observed_records": 2,
+      "min_price_vnd": "420000.00",
+      "max_price_vnd": "500000.00",
+      "min_duration_minutes": 685,
+      "max_duration_minutes": 715
+    },
+    {
+      "requested_destination": "Bß║íc Li├¬u",
+      "transport_type": "bus",
+      "observed_records": 17,
+      "min_price_vnd": "120000.00",
+      "max_price_vnd": "500000.00",
+      "min_duration_minutes": 290,
+      "max_duration_minutes": 385
+    },
+    {
+      "requested_destination": "Bß║úo Lß╗Öc",
+      "transport_type": "bus",
+      "observed_records": 13,
+      "min_price_vnd": "300000.00",
+      "max_price_vnd": "500000.00",
+      "min_duration_minutes": 240,
+      "max_duration_minutes": 300
+    },
+    {
+      "requested_destination": "C├á Mau",
+      "transport_type": "bus",
+      "observed_records": 21,
+      "min_price_vnd": "120000.00",
+      "max_price_vnd": "340000.00",
+      "min_duration_minutes": 427,
+      "max_duration_minutes": 560
+    },
+    {
+      "requested_destination": "C├┤n ─Éß║úo",
+      "transport_type": "flight",
+      "observed_records": 5,
+      "min_price_vnd": "1619819.00",
+      "max_price_vnd": "1756739.00",
+      "min_duration_minutes": 60,
+      "max_duration_minutes": 60
+    },
+    {
+      "requested_destination": "Gia Lai",
+      "transport_type": "bus",
+      "observed_records": 5,
+      "min_price_vnd": "390000.00",
+      "max_price_vnd": "500000.00",
+      "min_duration_minutes": 610,
+      "max_duration_minutes": 720
+    },
+    {
+      "requested_destination": "H├á Nß╗Öi",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "1400000.00",
+      "max_price_vnd": "1400000.00",
+      "min_duration_minutes": 2070,
+      "max_duration_minutes": 2070
+    },
+    {
+      "requested_destination": "H├á T─⌐nh",
+      "transport_type": "bus",
+      "observed_records": 2,
+      "min_price_vnd": "1120000.00",
+      "max_price_vnd": "1120000.00",
+      "min_duration_minutes": 1680,
+      "max_duration_minutes": 1710
+    },
+    {
+      "requested_destination": "Hß╗Öi An",
+      "transport_type": "bus",
+      "observed_records": 10,
+      "min_price_vnd": "500000.00",
+      "max_price_vnd": "1080000.00",
+      "min_duration_minutes": 900,
+      "max_duration_minutes": 1140
+    },
+    {
+      "requested_destination": "Ki├¬n Giang",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "450000.00",
+      "max_price_vnd": "450000.00",
+      "min_duration_minutes": 420,
+      "max_duration_minutes": 420
+    },
+    {
+      "requested_destination": "Kon Tum",
+      "transport_type": "bus",
+      "observed_records": 12,
+      "min_price_vnd": "440000.00",
+      "max_price_vnd": "600000.00",
+      "min_duration_minutes": 700,
+      "max_duration_minutes": 900
+    },
+    {
+      "requested_destination": "Long Kh├ính",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "450000.00",
+      "max_price_vnd": "450000.00",
+      "min_duration_minutes": 120,
+      "max_duration_minutes": 120
+    },
+    {
+      "requested_destination": "Long Xuy├¬n",
+      "transport_type": "bus",
+      "observed_records": 4,
+      "min_price_vnd": "240000.00",
+      "max_price_vnd": "400000.00",
+      "min_duration_minutes": 240,
+      "max_duration_minutes": 335
+    },
+    {
+      "requested_destination": "M┼⌐i N├⌐",
+      "transport_type": "bus",
+      "observed_records": 20,
+      "min_price_vnd": "160000.00",
+      "max_price_vnd": "350000.00",
+      "min_duration_minutes": 180,
+      "max_duration_minutes": 375
+    },
+    {
+      "requested_destination": "Nha Trang",
+      "transport_type": "bus",
+      "observed_records": 3,
+      "min_price_vnd": "260000.00",
+      "max_price_vnd": "400000.00",
+      "min_duration_minutes": 350,
+      "max_duration_minutes": 540
+    },
+    {
+      "requested_destination": "Ninh Thuß║¡n",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "420000.00",
+      "max_price_vnd": "420000.00",
+      "min_duration_minutes": 420,
+      "max_duration_minutes": 420
+    },
+    {
+      "requested_destination": "Phan Thiß║┐t",
+      "transport_type": "bus",
+      "observed_records": 17,
+      "min_price_vnd": "140000.00",
+      "max_price_vnd": "320000.00",
+      "min_duration_minutes": 150,
+      "max_duration_minutes": 240
+    },
+    {
+      "requested_destination": "Phan Thiß║┐t",
+      "transport_type": "train",
+      "observed_records": 1,
+      "min_price_vnd": "231000.00",
+      "max_price_vnd": "231000.00",
+      "min_duration_minutes": 237,
+      "max_duration_minutes": 237
+    },
+    {
+      "requested_destination": "Ph├║ Quß╗æc",
+      "transport_type": "flight",
+      "observed_records": 10,
+      "min_price_vnd": "701621.00",
+      "max_price_vnd": "1242929.00",
+      "min_duration_minutes": 60,
+      "max_duration_minutes": 65
+    },
+    {
+      "requested_destination": "Ph├║ Y├¬n",
+      "transport_type": "bus",
+      "observed_records": 2,
+      "min_price_vnd": "330000.00",
+      "max_price_vnd": "820000.00",
+      "min_duration_minutes": 665,
+      "max_duration_minutes": 750
+    },
+    {
+      "requested_destination": "Pleiku",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "390000.00",
+      "max_price_vnd": "390000.00",
+      "min_duration_minutes": 675,
+      "max_duration_minutes": 675
+    },
+    {
+      "requested_destination": "Quy Nh╞ín",
+      "transport_type": "bus",
+      "observed_records": 19,
+      "min_price_vnd": "380000.00",
+      "max_price_vnd": "850000.00",
+      "min_duration_minutes": 575,
+      "max_duration_minutes": 840
+    },
+    {
+      "requested_destination": "Quß║úng B├¼nh",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "720000.00",
+      "max_price_vnd": "720000.00",
+      "min_duration_minutes": 1680,
+      "max_duration_minutes": 1680
+    },
+    {
+      "requested_destination": "Quß║úng Nam",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "600000.00",
+      "max_price_vnd": "600000.00",
+      "min_duration_minutes": 800,
+      "max_duration_minutes": 800
+    },
+    {
+      "requested_destination": "Quß║úng Ng├úi",
+      "transport_type": "bus",
+      "observed_records": 14,
+      "min_price_vnd": "390000.00",
+      "max_price_vnd": "900000.00",
+      "min_duration_minutes": 740,
+      "max_duration_minutes": 1050
+    },
+    {
+      "requested_destination": "Quß║úng Trß╗ï",
+      "transport_type": "bus",
+      "observed_records": 4,
+      "min_price_vnd": "630000.00",
+      "max_price_vnd": "900000.00",
+      "min_duration_minutes": 1530,
+      "max_duration_minutes": 1530
+    },
+    {
+      "requested_destination": "Rß║ích Gi├í",
+      "transport_type": "bus",
+      "observed_records": 6,
+      "min_price_vnd": "270000.00",
+      "max_price_vnd": "292000.00",
+      "min_duration_minutes": 330,
+      "max_duration_minutes": 405
+    },
+    {
+      "requested_destination": "S├│c Tr─âng",
+      "transport_type": "bus",
+      "observed_records": 3,
+      "min_price_vnd": "210000.00",
+      "max_price_vnd": "230000.00",
+      "min_duration_minutes": 300,
+      "max_duration_minutes": 330
+    },
+    {
+      "requested_destination": "Tam Kß╗│",
+      "transport_type": "bus",
+      "observed_records": 7,
+      "min_price_vnd": "585000.00",
+      "max_price_vnd": "920000.00",
+      "min_duration_minutes": 860,
+      "max_duration_minutes": 1170
+    },
+    {
+      "requested_destination": "Th├íi B├¼nh",
+      "transport_type": "bus",
+      "observed_records": 9,
+      "min_price_vnd": "1350000.00",
+      "max_price_vnd": "2400000.00",
+      "min_duration_minutes": 1650,
+      "max_duration_minutes": 1962
+    },
+    {
+      "requested_destination": "Tr├á Vinh",
+      "transport_type": "bus",
+      "observed_records": 10,
+      "min_price_vnd": "190000.00",
+      "max_price_vnd": "220000.00",
+      "min_duration_minutes": 185,
+      "max_duration_minutes": 240
+    },
+    {
+      "requested_destination": "Tuy H├▓a",
+      "transport_type": "bus",
+      "observed_records": 6,
+      "min_price_vnd": "320000.00",
+      "max_price_vnd": "500000.00",
+      "min_duration_minutes": 480,
+      "max_duration_minutes": 720
+    },
+    {
+      "requested_destination": "T├óy Ninh",
+      "transport_type": "bus",
+      "observed_records": 4,
+      "min_price_vnd": "130000.00",
+      "max_price_vnd": "230000.00",
+      "min_duration_minutes": 155,
+      "max_duration_minutes": 180
+    },
+    {
+      "requested_destination": "V─⌐nh Long",
+      "transport_type": "bus",
+      "observed_records": 5,
+      "min_price_vnd": "170000.00",
+      "max_price_vnd": "170000.00",
+      "min_duration_minutes": 135,
+      "max_duration_minutes": 135
+    },
+    {
+      "requested_destination": "V┼⌐ng T├áu",
+      "transport_type": "bus",
+      "observed_records": 17,
+      "min_price_vnd": "160000.00",
+      "max_price_vnd": "400000.00",
+      "min_duration_minutes": 120,
+      "max_duration_minutes": 210
+    },
+    {
+      "requested_destination": "─É├á Lß║ít",
+      "transport_type": "bus",
+      "observed_records": 4,
+      "min_price_vnd": "250000.00",
+      "max_price_vnd": "550000.00",
+      "min_duration_minutes": 405,
+      "max_duration_minutes": 480
+    },
+    {
+      "requested_destination": "─É├á Nß║╡ng",
+      "transport_type": "bus",
+      "observed_records": 6,
+      "min_price_vnd": "450000.00",
+      "max_price_vnd": "807500.00",
+      "min_duration_minutes": 1000,
+      "max_duration_minutes": 1290
+    },
+    {
+      "requested_destination": "─É├á Nß║╡ng",
+      "transport_type": "flight",
+      "observed_records": 15,
+      "min_price_vnd": "919781.00",
+      "max_price_vnd": "1406181.00",
+      "min_duration_minutes": 75,
+      "max_duration_minutes": 90
+    },
+    {
+      "requested_destination": "─É├á Nß║╡ng",
+      "transport_type": "train",
+      "observed_records": 6,
+      "min_price_vnd": "761000.00",
+      "max_price_vnd": "1385000.00",
+      "min_duration_minutes": 991,
+      "max_duration_minutes": 1169
+    },
+    {
+      "requested_destination": "─É├┤ng H├á",
+      "transport_type": "bus",
+      "observed_records": 4,
+      "min_price_vnd": "1000000.00",
+      "max_price_vnd": "1000000.00",
+      "min_duration_minutes": 1230,
+      "max_duration_minutes": 1260
+    },
+    {
+      "requested_destination": "─Éß║»k N├┤ng",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "270000.00",
+      "max_price_vnd": "270000.00",
+      "min_duration_minutes": 240,
+      "max_duration_minutes": 240
+    },
+    {
+      "requested_destination": "─Éß╗ông Hß╗¢i",
+      "transport_type": "flight",
+      "observed_records": 1,
+      "min_price_vnd": "5714459.00",
+      "max_price_vnd": "5714459.00",
+      "min_duration_minutes": 95,
+      "max_duration_minutes": 95
+    },
+    {
+      "requested_destination": "─Éß╗ông Nai",
+      "transport_type": "bus",
+      "observed_records": 1,
+      "min_price_vnd": "140000.00",
+      "max_price_vnd": "140000.00",
+      "min_duration_minutes": 40,
+      "max_duration_minutes": 40
+    }
+  ],
+  "gold_ddl_verified": true,
+  "note": "Automated text screening only; observed records are not unique trips."
+}

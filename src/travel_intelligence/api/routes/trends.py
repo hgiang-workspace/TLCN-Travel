@@ -4,15 +4,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from travel_intelligence.api.config import dashboard_gold_pin
 from travel_intelligence.api.database import GoldReadinessError
 
 router = APIRouter(prefix="/api/v1/trends", tags=["trends"])
-
-BUILD_ID = (
-    "sha256:760bcaeef72cd9a367eb2b719a5450b205e9f1a4e02ce1b500d0a9f83e7f7891"
-)
-SNAPSHOT_ID = 4461025884170917912
-
 
 def fetch(request, sql, parameters):
     try:
@@ -24,11 +19,11 @@ def fetch(request, sql, parameters):
         ) from exc
 
 
-def metadata():
+def metadata(snapshot, build):
     return {
         "source": "google_trends",
-        "gold_build_id": BUILD_ID,
-        "gold_snapshot_id": str(SNAPSHOT_ID),
+        "gold_build_id": build,
+        "gold_snapshot_id": str(snapshot),
         "metric": "relative_search_interest_0_100",
         "cross_keyword_comparison_allowed": False,
         "open_periods_excluded": True,
@@ -37,6 +32,7 @@ def metadata():
 
 @router.get("/series")
 def series(request: Request):
+    snapshot, build = dashboard_gold_pin("TRENDS")
     sql = """
         SELECT normalization_group, geo_id, geo_name, keyword,
                search_geo, request_start, request_end,
@@ -50,11 +46,11 @@ def series(request: Request):
                  search_geo, request_start, request_end
         ORDER BY geo_name, keyword, normalization_group
     """
-    items = fetch(request, sql, [SNAPSHOT_ID, BUILD_ID])
+    items = fetch(request, sql, [snapshot, build])
     return {
         "items": items,
         "series_count": len(items),
-        **metadata(),
+        **metadata(snapshot, build),
     }
 
 
@@ -65,6 +61,7 @@ def monthly(
         str, Query(pattern=r"^[0-9a-f]{64}$")
     ],
 ):
+    snapshot, build = dashboard_gold_pin("TRENDS")
     sql = """
         SELECT period_start, interest_score, geo_id, geo_name,
                keyword, search_geo, normalization_group,
@@ -78,10 +75,10 @@ def monthly(
     items = fetch(
         request,
         sql,
-        [SNAPSHOT_ID, BUILD_ID, normalization_group],
+        [snapshot, build, normalization_group],
     )
     return {
         "items": items,
         "point_count": len(items),
-        **metadata(),
+        **metadata(snapshot, build),
     }

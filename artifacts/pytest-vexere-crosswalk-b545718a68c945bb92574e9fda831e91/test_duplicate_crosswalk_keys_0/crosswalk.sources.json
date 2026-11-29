@@ -1,0 +1,92 @@
+{
+  "schema_version": "vexere-stop-evidence-v1",
+  "reviewed_on": "2026-11-28",
+  "geography_version": "vn63-2024-12-31",
+  "scope_note": "Historical source labels. Exact stop names only; offices scoped to operator. No coordinates or canonical entity IDs are asserted.",
+  "sources": [
+    {
+      "source_id": "mientay",
+      "url": "https://bxmt.com.vn/vi/thong-bao-ve-viec-cap-nhat-thong-tin-dia-chi-theo-dia-danh-hanh-chinh-moi.html",
+      "source_kind": "station_operator",
+      "evidence_note": "Station operator identifies its former address in Binh Tan district, Ho Chi Minh City."
+    },
+    {
+      "source_id": "miendong",
+      "url": "https://vexemiendong.com.vn/Trang_Quy_Dinh.aspx",
+      "source_kind": "station_operator",
+      "evidence_note": "Eastern station operator identifies its former address at 292 Dinh Bo Linh, Binh Thanh, Ho Chi Minh City."
+    },
+    {
+      "source_id": "miendong-new",
+      "url": "https://www.benxemiendongmoi.com.vn/Service/Post/so-do-vi-tri-bai-trong-giu-xe-ben-xe-mien-dong-moi",
+      "source_kind": "station_operator",
+      "evidence_note": "New station operator gives its address in Long Binh, Thu Duc, Ho Chi Minh City."
+    },
+    {
+      "source_id": "ansuong",
+      "url": "https://vexere.com/vi-VN/ben-xe-an-suong/ve-xe-tet",
+      "source_kind": "source_platform_station",
+      "evidence_note": "Source station page lists the former Hoc Mon, Ho Chi Minh City address. Short An Suong is a declared alias of this named terminal only."
+    },
+    {
+      "source_id": "ansuong-junction",
+      "url": "https://congbao.hochiminhcity.gov.vn/DKC.MFiles.CB/VanBan/File/44750?cbid=44777&ngaybanhanh=28-12-2021&sovanban=56%2F2021%2FQ%C4%90-UBND",
+      "source_kind": "municipal_gazette",
+      "evidence_note": "Municipal 2021 road schedule lists An Suong junction as an endpoint on Truong Chinh. Numeric 4 and spelled tu are declared exact aliases."
+    },
+    {
+      "source_id": "thienthanh-offices",
+      "url": "https://vexere.com/vi-VN/xe-thien-thanh-limousine/so-dien-thoai-dia-chi-xe-thien-thanh-limousine-vp-rach-gia-v1321846.html",
+      "source_kind": "source_platform_operator",
+      "evidence_note": "Source operator page explicitly identifies Tan Phu office in Sai Gon and Rach Gia office in Kien Giang. Only Thien Thanh Limousine receives these office aliases."
+    },
+    {
+      "source_id": "rachsoi",
+      "url": "https://vexere.com/vi-VN/ben-xe-rach-soi",
+      "source_kind": "source_platform_station",
+      "evidence_note": "Source station page explicitly gives the former Kien Giang address and Rach Gia locality. Station mapping uses province only to avoid stronger city-boundary claims."
+    },
+    {
+      "source_id": "vinhthuan",
+      "url": "https://vexere.com/en-US/vinh-thuan-bus-station",
+      "source_kind": "source_platform_station",
+      "evidence_note": "Source station listing gives the former Vinh Thuan, Kien Giang address. Bare Vinh Thuan aliases are not enabled."
+    },
+    {
+      "source_id": "hatien",
+      "url": "https://vexere.com/vi-VN/ben-xe-ha-tien",
+      "source_kind": "source_platform_station",
+      "evidence_note": "Source station page gives Ha Tien, Kien Giang as the former administrative address."
+    },
+    {
+      "source_id": "anminh",
+      "url": "https://vexere.com/vi-VN/ben-xe-an-minh",
+      "source_kind": "source_platform_station",
+      "evidence_note": "Source station page gives the former An Minh, Kien Giang address."
+    },
+    {
+      "source_id": "kienluong",
+      "url": "https://sxd.dongnai.gov.vn/vi/news/Danh-sach-phuong-tien-KDVT-va-don-vi-KDVT/thay-xe-khai-thac-tuyen-van-tai-khach-co-dinh-tu-ben-xe-phu-thanh-den-ben-xe-kien-luong-tinh-kien-giang-hanh-trinh-a-12662.html?download=1&id=0",
+      "source_kind": "transport_authority",
+      "evidence_note": "Transport authority route notice explicitly names Kien Luong terminal as the Kien Giang endpoint."
+    },
+    {
+      "source_id": "rachgia-port",
+      "url": "https://phuquocexpress.com/ben-cang-rach-gia",
+      "source_kind": "port_service_operator",
+      "evidence_note": "Port service operator identifies Rach Gia passenger/express-boat port and its former Rach Gia, Kien Giang address. Bus mappings indicate dropoff geography, not boat transport."
+    },
+    {
+      "source_id": "bonluyen-rachsoi",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-chau-thanh-kien-giang-di-binh-duong-2365t191.html",
+      "source_kind": "source_platform_operator",
+      "evidence_note": "Source explicitly associates Bon Luyen Express Rach Soi office with 448 Quoc Lo 61 in the Kien Giang origin context; office scoped to this operator."
+    },
+    {
+      "source_id": "vungtau",
+      "url": "https://ivexe.vn/ve-xe-khach/ben-xe/vung-tau/",
+      "source_kind": "booking_platform_station",
+      "evidence_note": "Station booking page gives its former Vung Tau, Ba Ria-Vung Tau address. Under this historical version it cannot count as a Ho Chi Minh City pickup."
+    }
+  ]
+}

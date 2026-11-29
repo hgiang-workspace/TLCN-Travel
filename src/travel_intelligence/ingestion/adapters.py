@@ -7,6 +7,7 @@ it deliberately has no object-store or Parquet side effects.
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -145,9 +146,10 @@ def _run(
     duplicate_code: str = "duplicate_source_id",
     validate_identity_first: bool = False,
     reject_duplicate_ids: bool = False,
+    adapter_version: str | None = None,
 ) -> BronzeAdapterResult:
     records, raw = read_json_snapshot(path)
-    batch = batch_id_for(raw, source_id, f"{source_id}-adapter-v1")
+    batch = batch_id_for(raw, source_id, adapter_version or f"{source_id}-adapter-v1")
     ingested = _ingested_timestamp(ingested_at)
     source_file = str(Path(path).resolve())
     warnings: list[ValidationIssue] = []
@@ -449,6 +451,40 @@ def adapt_vexere(path: str | Path) -> BronzeAdapterResult:
         None,
         _vexere_identity,
         extra_warnings,
+    )
+
+
+def _vexere_route_identity(record: dict[str, Any], position: int) -> IdentityResult:
+    index = record["source_row_index"]
+    digest = record["record_sha256"]
+    if type(index) is not int or index < 0:
+        message = "source_row_index must be a nonnegative integer"
+    elif not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        message = "record_sha256 must be a lowercase SHA-256 digest"
+    elif record["status"] not in ("accepted", "rejected", "unresolved"):
+        message = "unsupported route decision status"
+    elif any(
+        not isinstance(record[key], str) or not record[key].strip()
+        for key in ("basis", "review_method")
+    ):
+        message = "basis and review_method must be non-empty strings"
+    else:
+        return f"vexere:route:{index}", []
+    return None, [ValidationIssue("invalid_route_decision", message, position)]
+
+
+def adapt_vexere_route(path: str | Path) -> BronzeAdapterResult:
+    return _run(
+        path,
+        "vexere",
+        "route_decision",
+        {"source_row_index", "record_sha256", "status", "basis", "review_method"},
+        None,
+        _vexere_route_identity,
+        lambda _record, _position: [],
+        collected_fields=(),
+        reject_duplicate_ids=True,
+        adapter_version="vexere-route-decision-adapter-v1",
     )
 
 

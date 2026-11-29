@@ -1,0 +1,1 @@
+fixture bytes capture_validator_sha256

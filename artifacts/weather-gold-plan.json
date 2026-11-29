@@ -1,0 +1,43 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "target": "travel.gold_v2.fact_weather_monthly",
+  "gold_build_id": "sha256:2a42fafff98e2895746d39806986b7b2cfe1f85d79cd1e9b462f0c38c5c2633f",
+  "build_inputs": {
+    "source": "travel.silver_v2.weather_daily",
+    "silver_snapshot_id": "6872609157556404670",
+    "silver_build_id": "sha256:c871bc733d309b52c4a5d1ea01607334fe774bcf4fe70657f9e909da71f2d265",
+    "builder_sha256": "992bfd784921922e6f1c9004c074b524e0e598a9ce18aabe69543e0ec6c5d5b6",
+    "aggregation_sha256": "9b09b37945b1a250dd42c621b2f4a80dbcbf2c01215deec208af1369d641accf",
+    "shared_digest_sha256": "d8bd4de496e41072b8538c14fc951c35341fada400b83f818c15cf715a7ea1f2",
+    "csv_adapter_sha256": "6b28f8ed9d9254397909db81626cfa5ef600eecff27362cc79335b872ec3cfbf",
+    "canonical_json_sha256": "6faa84069e2f113ed5d02386af3d1c20967a20347efddb4279b652c3f4bb52f9",
+    "capture_spec_sha256": "60800ed5aea516ed927269478a8091048b488b412babf05d685fefaa14fc3106",
+    "request_spec_sha256": "5217807dfc43b421bc4e9594fb9544e12443076c223713d89d4af22e9449d61c",
+    "ddl_sha256": "84d06495e851acb6f9110fd97298863515dd806ca12ad579d1517645152909cc",
+    "contract_version": "weather-monthly-gold-v1",
+    "coordinate_basis": "requested_source_point",
+    "month_policy": "full_calendar_month_all_temperature_and_rain_days_valid",
+    "statistic_precision_decimal_places": 6
+  },
+  "silver_rows": 157248,
+  "source_point_count": 63,
+  "candidate_months": 5166,
+  "gold_rows": 5166,
+  "excluded_month_count": 0,
+  "represented_daily_rows": 157248,
+  "excluded_daily_rows": 0,
+  "excluded_months": [],
+  "first_month": "2020-01-01",
+  "last_month": "2026-10-01",
+  "gold_source_point_count": 63,
+  "gold_ddl_verified": true,
+  "write_result": {
+    "status": "plan_only",
+    "snapshot_id": null,
+    "spark_snapshot_verified": false
+  },
+  "trino_verified": false,
+  "ready_for_dashboard": false,
+  "note": "Complete months only: mean of daily mean temperature; sum of daily rain. Six-decimal precision. Requested source points, not province means or station measurements. Model is explicitly requested ERA5."
+}

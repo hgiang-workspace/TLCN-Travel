@@ -1,3 +1,4 @@
+import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -40,7 +41,11 @@ function shiftMonth(month: string, offset: number) {
   return new Date(Date.UTC(year, number - 1 + offset, 1)).toISOString().slice(0, 7)
 }
 
-export function GoogleTrendsChart({ withEvents = false }: { withEvents?: boolean }) {
+export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSeriesChange }: {
+  withEvents?: boolean
+  normalizationGroup?: string
+  onSeriesChange?: (group: string) => void
+}) {
   const [selectedId, setSelectedId] = useState('')
   const [hiddenEventIds, setHiddenEventIds] = useState<Set<string>>(() => new Set())
 
@@ -66,7 +71,7 @@ export function GoogleTrendsChart({ withEvents = false }: { withEvents?: boolean
   )
   const current =
     availableSeries.find(
-      item => item.normalization_group === selectedId,
+      item => item.normalization_group === (normalizationGroup ?? selectedId),
     ) ?? availableSeries[0]
 
   const group = current?.normalization_group ?? ''
@@ -141,14 +146,13 @@ export function GoogleTrendsChart({ withEvents = false }: { withEvents?: boolean
       className="min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-7"
     >
       <p className="text-xs font-semibold uppercase tracking-widest text-muted">
-        {withEvents ? '2.1 · Google Trends + Events · Đánh dấu tháng có sự kiện' : '1.1 · Google Trends · Biểu đồ đường'}
+        {withEvents ? 'Google Trends · Sự kiện' : 'Google Trends · Xu hướng tìm kiếm'}
       </p>
       <h3 className="mt-2 text-2xl font-semibold">
         {title}
       </h3>
       <p className="mt-2 text-sm text-muted">
-        Theo dõi mức quan tâm của người tìm kiếm tại Việt Nam
-        đối với từng từ khóa du lịch.
+        Mức quan tâm tìm kiếm theo tháng tại Việt Nam.
       </p>
 
       {withEvents && events.isPending ? <p role="status" className="py-10 text-sm">Đang tải danh sách sự kiện…</p>
@@ -162,7 +166,7 @@ export function GoogleTrendsChart({ withEvents = false }: { withEvents?: boolean
             <select
               className="max-w-full rounded-xl border border-line bg-slate-50 px-3 py-2"
               value={group}
-              onChange={event => { setSelectedId(event.target.value); setHiddenEventIds(new Set()) }}
+              onChange={event => { setSelectedId(event.target.value); onSeriesChange?.(event.target.value); setHiddenEventIds(new Set()) }}
             >
               {availableSeries.map(item => (
                 <option
@@ -175,17 +179,13 @@ export function GoogleTrendsChart({ withEvents = false }: { withEvents?: boolean
             </select>
           </label>
 
-          {withEvents && <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <h4 className="text-lg font-semibold">{eventItems.length} sự kiện tại {current.geo_name}</h4>
-            <p className="mt-2 text-xs text-muted">Mỗi sự kiện có một màu riêng. Bấm chú giải để tắt/mở; sự kiện cùng tháng được xếp thành các dải màu để nhìn thấy tất cả.</p>
+          {withEvents && <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="font-medium">{eventItems.length} sự kiện tại {current.geo_name}</span>
+            <span className="text-xs text-muted">Bấm chú giải để bật/tắt</span>
           </div>}
 
-          <p className="mt-3 text-sm font-medium">
-            Từ khóa: {current.keyword}
-          </p>
-
           {withEvents && windowStart && windowEnd && <p className="mt-2 text-sm text-muted">
-            Khoảng xem: {windowStart} → {windowEnd} · Mở rộng 3 tháng trước sự kiện sớm nhất và 3 tháng sau sự kiện muộn nhất. Đường chỉ hiển thị tháng có dữ liệu; điểm 0–100 giữ nguyên chuẩn hóa gốc.
+            {windowStart} → {windowEnd} · Mở rộng 3 tháng trước/sau
           </p>}
 
           {monthly.isPending || (withEvents && events.isPending) ? (
@@ -296,7 +296,7 @@ export function GoogleTrendsChart({ withEvents = false }: { withEvents?: boolean
           )}
 
           {withEvents && <section className="mt-5 rounded-xl border border-line p-4" aria-label="Sự kiện trong khoảng biểu đồ">
-            <p className="text-sm font-semibold">Bấm tên để tắt/mở sự kiện · Đường xanh: mức quan tâm tìm kiếm</p>
+            <p className="text-sm font-semibold">Sự kiện · Bấm tên để bật/tắt</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="chip text-xs" onClick={() => setHiddenEventIds(new Set())}>Hiện tất cả</button>
               <button type="button" className="chip text-xs" onClick={() => setHiddenEventIds(new Set(eventItems.map(event => event.event_sk)))}>Ẩn tất cả</button>
@@ -325,15 +325,16 @@ export function GoogleTrendsChart({ withEvents = false }: { withEvents?: boolean
                     </ul>
                   </details>}
                 </>}
-            <p className="mt-3 text-xs text-muted">Các dải màu xếp chồng chỉ giúp phân biệt sự kiện cùng tháng; chiều cao và vị trí dải không phải điểm Trends hoặc mức tác động. Tắt/mở sự kiện không thay đổi đường Trends hay khung thời gian. Trùng thời gian không chứng minh quan hệ nhân quả.</p>
           </section>}
 
-          <p className="mt-5 text-xs leading-relaxed text-muted">
+          <DataNotes>
+            {withEvents && <p>Dải màu phân biệt các sự kiện trùng tháng, không biểu thị mức tác động. Bật/tắt sự kiện giữ nguyên đường Trends và khoảng thời gian. Trùng thời gian không chứng minh quan hệ nhân quả.</p>}
+            <p>
             Chỉ số tương đối 0–100, không phải số lượt tìm kiếm.
             Mỗi từ khóa được chuẩn hóa riêng trên toàn cửa sổ truy vấn
             {' '}{current.request_start} đến {current.request_end}.
             Không dùng điểm để xếp hạng độ phổ biến giữa các địa danh.
-          </p>
+          </p></DataNotes>
           <p className="mt-2 text-xs text-muted">
             Nguồn Google Trends · Đã loại tháng đang mở tại thời điểm thu thập.
           </p>

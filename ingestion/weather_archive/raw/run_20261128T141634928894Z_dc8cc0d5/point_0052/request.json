@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "Tuy\u00ean Quang",
+  "requested_latitude": 21.78797,
+  "requested_longitude": 105.217387,
+  "reference_csv": "Tuy\u00ean Quang.csv",
+  "reference_csv_sha256": "c7be4027be5fe5bed6d45ad63fce9edf35832e8eaf45792d3f6f91de5251ed59",
+  "request_parameters": {
+    "latitude": "21.78797",
+    "longitude": "105.217387",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=21.78797&longitude=105.217387&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T14:50:31.062068+00:00"
+}

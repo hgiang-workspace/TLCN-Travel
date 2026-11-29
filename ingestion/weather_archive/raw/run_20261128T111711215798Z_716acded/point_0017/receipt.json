@@ -1,0 +1,31 @@
+{
+  "location_label_raw": "H\u00e0 T\u0129nh",
+  "point_directory": "ingestion/weather_archive/raw/run_20261128T111711215798Z_716acded/point_0017",
+  "status": "captured",
+  "response_verified": true,
+  "http_status": 200,
+  "final_url": "https://archive-api.open-meteo.com/v1/archive?latitude=18.345275&longitude=105.901948&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "retrieved_at_utc": "2026-11-28T11:18:21.809545+00:00",
+  "response_sha256": "21b1deed4b985600b292f9c94dc14e3d7d229201a2ad2fe2e07e5ca9b67b7ef9",
+  "validation": {
+    "request_context_matches": true,
+    "source_units_verified": true,
+    "date_timezone_verified": true,
+    "day_count": 2496,
+    "first_date": "2020-01-01",
+    "last_date": "2026-10-31",
+    "daily_units": {
+      "time": "iso8601",
+      "temperature_2m_min": "\u00b0C",
+      "temperature_2m_mean": "\u00b0C",
+      "temperature_2m_max": "\u00b0C",
+      "rain_sum": "mm"
+    },
+    "timezone": "Asia/Ho_Chi_Minh",
+    "utc_offset_seconds": 25200,
+    "returned_latitude": 18.25,
+    "returned_longitude": 106.0,
+    "model_requested": "era5",
+    "model_verification_basis": "explicit_request_not_independent_model_audit"
+  }
+}

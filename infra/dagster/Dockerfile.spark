@@ -20,6 +20,7 @@ COPY src/travel_intelligence ./src/travel_intelligence
 COPY orchestration ./orchestration
 COPY scripts ./scripts
 COPY configs ./configs
+COPY artifacts/geography/vietnam-adm1-hdx-2020.geojson artifacts/geography/vietnam-adm1-hdx-2020-crosswalk.csv ./artifacts/geography/
 COPY infra/spark/sql ./infra/spark/sql
 COPY infra/dagster/dagster.yaml infra/dagster/workspace.yaml /opt/dagster/home/
 COPY infra/dagster/init_metadata.py infra/dagster/init_home.py ./

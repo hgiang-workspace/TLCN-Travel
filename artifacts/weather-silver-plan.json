@@ -1,0 +1,52 @@
+﻿{
+  "mode": "PLAN",
+  "writes_authorized": false,
+  "target": "travel.silver_v2.weather_daily",
+  "silver_build_id": "sha256:f91097c3ffbbe423309afff8f2a16f755372db8282e70979642ef308c9a55d2f",
+  "build_inputs": {
+    "bronze_pins": [
+      {
+        "manifest_key": "bronze/_manifests/open_meteo/b_open_meteo_3f371380db79ad506e4ecab001bb3fd400264878a3818917ca6548feee03601c.json",
+        "manifest_sha256": "sha256:7f996de67392d8a15948b6e1dc965f44660e553f2d2cb274873c528ce47911c9",
+        "parquet_key": "bronze/open_meteo/daily_weather_csv_v1/ingest_date=2026-11-28/batch_id=b_open_meteo_3f371380db79ad506e4ecab001bb3fd400264878a3818917ca6548feee03601c/part-00000.parquet",
+        "parquet_sha256": "sha256:74625d501489c2f0c9fc19bdf3ffea0969318f2e0e29878561109c9c79f53c24"
+      }
+    ],
+    "planner_sha256": "d2e1d5ef5b9e4737e735a00514825c8c0b6746c9a9d892b84755a29457ce32d7",
+    "mapper_sha256": "d8bd4de496e41072b8538c14fc951c35341fada400b83f818c15cf715a7ea1f2",
+    "source_adapter_sha256": "6b28f8ed9d9254397909db81626cfa5ef600eecff27362cc79335b872ec3cfbf",
+    "canonical_json_sha256": "6faa84069e2f113ed5d02386af3d1c20967a20347efddb4279b652c3f4bb52f9",
+    "ddl_sha256": "9af46b8367c0c5fb9c5de84f62449cc60062e944a0ac6237935ce9ef8dc9d11b",
+    "contract_version": "weather-source-daily-silver-v1"
+  },
+  "bronze_pins": [
+    {
+      "manifest_key": "bronze/_manifests/open_meteo/b_open_meteo_3f371380db79ad506e4ecab001bb3fd400264878a3818917ca6548feee03601c.json",
+      "manifest_sha256": "sha256:7f996de67392d8a15948b6e1dc965f44660e553f2d2cb274873c528ce47911c9",
+      "parquet_key": "bronze/open_meteo/daily_weather_csv_v1/ingest_date=2026-11-28/batch_id=b_open_meteo_3f371380db79ad506e4ecab001bb3fd400264878a3818917ca6548feee03601c/part-00000.parquet",
+      "parquet_sha256": "sha256:74625d501489c2f0c9fc19bdf3ffea0969318f2e0e29878561109c9c79f53c24"
+    }
+  ],
+  "bronze_rows": 158823,
+  "mapped_rows": 158823,
+  "unique_keys": 158823,
+  "source_point_count": 63,
+  "first_date": "2020-01-01",
+  "last_date": "2026-11-25",
+  "unknown_unit_rows": 158823,
+  "unknown_timezone_rows": 158823,
+  "quality_counts": {
+    "SOURCE_REQUEST_CONTEXT_UNVERIFIED": 158823,
+    "SOURCE_UNITS_UNVERIFIED": 158823,
+    "SOURCE_DATE_TIMEZONE_UNVERIFIED": 158823,
+    "SOURCE_COLLECTION_TIME_MISSING": 158823
+  },
+  "spark_schema_verified": true,
+  "ddl_schema_verified": true,
+  "spark_row_count": 158823,
+  "spark_unique_keys": 158823,
+  "iceberg_write_verified": false,
+  "trino_verified": false,
+  "ready_for_dashboard": false,
+  "note": "No table created or data written. Numeric source values and calendar dates retained without unit/timezone conversion. Source point identifiers are not canonical province identifiers."
+}

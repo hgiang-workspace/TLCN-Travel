@@ -1,0 +1,22 @@
+{
+  "location_label_raw": "Long An",
+  "requested_latitude": 10.535965,
+  "requested_longitude": 106.404754,
+  "reference_csv": "Long An.csv",
+  "reference_csv_sha256": "9807040984f0c9fb865940ae531a7424546e2146b3e263741fecaec54d3d161e",
+  "request_parameters": {
+    "latitude": "10.535965",
+    "longitude": "106.404754",
+    "start_date": "2020-01-01",
+    "end_date": "2026-10-31",
+    "daily": "temperature_2m_min,temperature_2m_mean,temperature_2m_max,rain_sum",
+    "models": "era5",
+    "temperature_unit": "celsius",
+    "precipitation_unit": "mm",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "timeformat": "iso8601"
+  },
+  "request_url": "https://archive-api.open-meteo.com/v1/archive?latitude=10.535965&longitude=106.404754&start_date=2020-01-01&end_date=2026-10-31&daily=temperature_2m_min%2Ctemperature_2m_mean%2Ctemperature_2m_max%2Crain_sum&models=era5&temperature_unit=celsius&precipitation_unit=mm&timezone=Asia%2FHo_Chi_Minh&timeformat=iso8601",
+  "plan_id": "sha256:84120fc501d3a966e1d836cc21713076c4cc842310a8eff422b4c055f3625cce",
+  "request_started_at_utc": "2026-11-28T14:25:51.892693+00:00"
+}

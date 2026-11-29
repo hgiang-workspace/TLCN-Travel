@@ -10,18 +10,16 @@ from travel_intelligence.api.database import GoldReadinessError
 router = APIRouter(prefix="/api/v1/social", tags=["social"])
 COMMENT_TERMS_BUILD = "sha256:85c20ee94b0c317000c29f01005c96177e98dbea990d51c1d8883b0f55ca569b"
 COMMENT_TERMS_SNAPSHOT = 1608821104759608068
-GROUP_TERMS_BUILD = "sha256:db34bced58e5a3a567db780d232c2f4a36d11a13e2a7cc3aea6609e6e4f2400a"
-GROUP_TERMS_SNAPSHOT = 5378617809735514464
+GROUP_TERMS_BUILD = "sha256:816d305e927f5377c6aa45458fde10da25e7a2e2fdb89bdd711345ca4b7ee008"
+GROUP_TERMS_SNAPSHOT = 2741261699319711600
 GROUP_TERMS_BASE = """
     FROM travel.gold_v2.fact_tiktok_group_comment_term
     FOR VERSION AS OF ? WHERE gold_build_id = ?
 """
-# Previous paired release retained in unchanged old Gold tables for rollback:
-# build 00bc042322f093962780d4b636bbb80800b5e668930670a02d283dc0d8869511
-# fact 161382255738944333; keyword 8678743237351445728.
-BUILD_ID = "sha256:e0b6659a657fcc921495949cee310da26b7a09ee7ef2ed3eda0074eea714b571"
-FACT_SNAPSHOT = 3294875842119907297
-KEYWORD_SNAPSHOT = 7908411399687850460
+# Video fact and keyword bridge share one verified Gold build.
+BUILD_ID = "sha256:1c1b065ea3ebdf8bf3b8916fe024b192108cd722dc5d01513b716749714b4490"
+FACT_SNAPSHOT = 771196434035372097
+KEYWORD_SNAPSHOT = 5054275816670435435
 Relevance = Literal["relevant", "uncertain", "irrelevant", "unreviewed", "all"]
 BASE = """
 WITH videos AS (
@@ -57,6 +55,41 @@ def _group_terms_release():
         "counting_basis": "distinct_comment_key_per_term_per_group",
         "evidence_scope": "at_most_two_deterministic_examples_not_all_matches",
         "note": "Province totals deduplicate across keywords. Terms are mentions, not sentiment or verified attraction attributes.",
+    }
+
+
+@router.get("/video-comment-samples")
+def get_video_comment_samples(
+    request: Request,
+    source_video_id: str = Query(pattern=r"^[0-9]{1,30}$"),
+    q: str = Query(default="", max_length=100),
+    limit: int = Query(default=20, ge=1, le=50),
+):
+    """Read only existing Gold term-evidence samples, never claim all comments."""
+    sql = """
+        WITH samples AS (
+            SELECT e.comment_sk, e.video_sk, e.comment_text, e.content_url
+            FROM travel.gold_v2.fact_tiktok_group_comment_term
+            FOR VERSION AS OF ? f
+            CROSS JOIN UNNEST(f.evidence_sample)
+                AS e(comment_sk, video_sk, comment_text, content_url)
+            WHERE f.gold_build_id = ?
+              AND regexp_extract(e.content_url, '/video/([0-9]+)', 1) = ?
+              AND strpos(lower(e.comment_text), lower(?)) > 0
+            GROUP BY e.comment_sk, e.video_sk, e.comment_text, e.content_url
+        )
+        SELECT comment_sk, video_sk, comment_text, content_url,
+               count(*) OVER () AS matching_sample_count
+        FROM samples ORDER BY comment_sk LIMIT ?
+    """
+    rows = fetch(request, sql, [GROUP_TERMS_SNAPSHOT, GROUP_TERMS_BUILD, source_video_id, q.strip(), limit])
+    total = int(rows[0]["matching_sample_count"]) if rows else 0
+    return {
+        "items": [{key: value for key, value in row.items() if key != "matching_sample_count"} for row in rows],
+        "source_video_id": source_video_id,
+        "matching_sample_count": total, "limit": limit, "q": q.strip(),
+        **_group_terms_release(),
+        "evidence_scope": "stored_term_evidence_samples_only_not_all_video_comments",
     }
 
 

@@ -1,3 +1,4 @@
+import { DataNotes } from '../../shared/components/UI'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getJson } from '../../api/client'
@@ -103,7 +104,7 @@ export function FoodyProvinceMap() {
     return colors[thresholds.filter(t => value >= t).length]
   }
   return <article className="col-span-full min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-7" aria-label="Bản đồ Foody theo tỉnh">
-    <p className="text-xs font-semibold uppercase tracking-widest text-muted">3.3 · Foody · Bản đồ 63 tỉnh/thành cũ</p>
+    <p className="text-xs font-semibold uppercase tracking-widest text-muted">Foody · Bản đồ 63 tỉnh/thành cũ</p>
     <h3 className="mt-2 text-2xl font-semibold">Khoảng giá trung bình và cơ sở theo tỉnh</h3>
     <p className="mt-2 text-sm text-muted">Bấm tỉnh để phóng to và xem các điểm cơ sở. Màu đậm biểu thị giá trị cao hơn.</p>
     <div className="my-5 flex flex-wrap items-center gap-3">
@@ -163,8 +164,10 @@ export function FoodyProvinceMap() {
       </div>
     </div>
     {zoom && <section className="mt-5 rounded-2xl border border-line p-4"><h4 className="font-semibold">Cơ sở tại {current.province_name}</h4><p className="mt-2 text-xs text-muted">Hiện {markerPlaces.length}/{businesses.length} điểm trong ranh giới năm 2020. Tọa độ thiếu hoặc lệch tỉnh được giữ trong danh sách, không đặt chấm giả.</p><div className="mt-3 max-h-72 overflow-y-auto"><ul className="divide-y divide-slate-100">{businesses.map(p => <li key={p.observation_sk}><button className="w-full rounded-lg p-3 text-left text-sm hover:bg-slate-50" onClick={() => setBusiness(p.observation_sk)}><span className="font-semibold">{p.name ?? 'Chưa có tên'}</span><span className="ml-2 text-muted">{p.price_valid ? priceRange(p.price_min_source, p.price_max_source) : 'Chưa có giá hợp lệ'}</span><span className="block text-xs text-muted">{p.location_status === 'inside_source_province_boundary' ? 'Có điểm trên bản đồ' : 'Tọa độ thiếu hoặc cần kiểm tra'}</span></button></li>)}</ul></div></section>}
-    <p className="mt-4 text-xs text-muted">Khoảng giá trung bình = trung bình giá thấp nhất – trung bình giá cao nhất. Màu theo trung bình trung điểm khoảng giá; không phải chi tiêu thực tế hay giá hiện tại.</p>
-    <p className="mt-5 text-xs text-muted">Nguồn số liệu: Foody · Nhóm theo nhãn địa lý nguồn, chưa xác minh vị trí từng cơ sở. Số cơ sở thu thập không phải thị phần. Rating là điểm nguồn của cơ sở, không phải sentiment.</p>
-    <p className="mt-2 text-xs text-muted">Hình ranh giới năm 2020: Government of Viet Nam / HDX qua geoBoundaries gbHumanitarian, CC BY 3.0 IGO; đã chuyển thành đường SVG. Hiển thị theo danh mục 63 tỉnh cũ, không phải địa giới hiện hành. <a className="underline" href="https://www.geoboundaries.org/api/current/gbHumanitarian/VNM/ADM1/" target="_blank" rel="noreferrer">Nguồn bản đồ</a></p>
+    <DataNotes>
+      <p>Khoảng giá trung bình = trung bình giá thấp nhất – trung bình giá cao nhất. Màu theo trung bình trung điểm khoảng giá; không phải chi tiêu thực tế hay giá hiện tại.</p>
+      <p>Nguồn số liệu: Foody · Nhóm theo nhãn địa lý nguồn, chưa xác minh vị trí từng cơ sở. Số cơ sở thu thập không phải thị phần. Rating là điểm nguồn của cơ sở, không phải sentiment.</p>
+    </DataNotes>
+    <p className="mt-2 text-xs text-muted">Bản đồ 2020: Government of Viet Nam / HDX · geoBoundaries · CC BY 3.0 IGO. <a className="underline" href="https://www.geoboundaries.org/api/current/gbHumanitarian/VNM/ADM1/" target="_blank" rel="noreferrer">Nguồn bản đồ</a></p>
   </article>
 }

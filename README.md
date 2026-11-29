@@ -650,8 +650,10 @@ read-only at `/opt/dagster/inputs` in `dagster-code`. The default host directory
 is `data/dagster-observation-inputs`. Place the JSON file there before launching.
 Do not mount credentials or arbitrary host directories as ingestion inputs.
 
-After changing `src/`, rebuild the code service to avoid a newer job invoking an
-older writer copied into its image:
+After changing `src/`, rebuild the code service to load the updated code from
+its image. Use the same Compose files you used to start the stack, including
+`compose.reuse-volumes.yaml` if it uses existing G01 volumes. For a stack
+started with the lakehouse and Dagster files:
 
 ```bash
 docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
@@ -683,8 +685,8 @@ success or silently overwriting it. There is no automatic retry or downstream
 Silver materialization. Output metadata supplies the accepted manifest/object
 pins for the next stage; no raw review text is written to Dagster metadata.
 
-The shared CLI supports the same sources and uses the same adapters and Bronze
-writer as Dagster. With MinIO credentials exported,
+The shared single-file CLI uses the same adapters and Bronze writer as Dagster.
+With MinIO credentials exported,
 publish a real snapshot using:
 
 ```bash
@@ -697,6 +699,53 @@ interrupted batch rerun. Connection options are `--endpoint`, `--bucket` and
 `--secure`. The bucket defaults to `BRONZE_BUCKET`, then `S3_BUCKET`, then
 `travel-lakehouse`. Use Dagster `import_bronze` with `execute_writes: false`
 to validate an input file before publishing.
+
+### Reviewed TikTok and Vexere
+
+Copy the source files into the existing Dagster input directory using the
+relative paths below, or update the paths in Run Config. The reviewed TikTok
+snapshot is checked against the cleaned export for video metrics, associations
+and comments. Vexere route decisions retain the source row index and record
+hash used to associate them with transport offers in Silver.
+
+Use `import_bronze` or materialize `bronze_ingestion` with the following config
+for TikTok:
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: tiktok_reviewed
+      snapshot: tiktok/tiktok_reviewed_v2.json
+      cleaned_snapshot: tiktok/tiktok_cleaned.json
+      ingest_date: "2026-11-29"
+      execute_writes: false
+```
+
+Use a separate run for Vexere:
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: vexere_route
+      snapshot: vexere/vexere_route.json
+      ingest_date: "2026-11-29"
+      execute_writes: false
+```
+
+Set `ingest_date` to the ingestion date in `Asia/Ho_Chi_Minh` and keep it for
+retries of that batch. Check `accepted_records`, `input_sha256` and, for TikTok,
+`cleaned_sha256` in the dry-run metadata. Set `execute_writes: true` to publish.
+The accepted manifests are under `bronze/_manifests/tiktok/` and
+`bronze/_manifests/vexere/`. Check for `state: VERIFIED` and record types
+`reviewed_video_snapshot` and `route_decision`, respectively. Rerun with the same
+inputs to confirm `already_published` and `rows_updated: 0`.
+
+For a TikTok batch with original crawl evidence, use `raw_snapshot` in place
+of `cleaned_snapshot`. Its SHA-256 must match `metadata.source_sha256` in the
+reviewed file. That batch publishes as `reviewed_video_v1`. Vexere transport
+offers use `source: vexere` and publish as `transport_offer`.
 
 ## Tourism events ingestion
 
