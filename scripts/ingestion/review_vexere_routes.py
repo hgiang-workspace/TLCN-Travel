@@ -3,7 +3,6 @@
 import argparse
 import csv
 import hashlib
-import importlib.util
 import io
 import json
 import re
@@ -11,6 +10,96 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
+
+
+def card_duration(text):
+    if not isinstance(text, str):
+        return None
+    pattern = re.compile(
+        r"^(?:(\d+)\s*(?:ngày|days?)\s*)?"
+        r"(?:(\d+)\s*(?:giờ|hours?|h)\s*)?"
+        r"(?:(\d+)\s*(?:phút|minutes?|m|p)?\s*)?$",
+        re.IGNORECASE,
+    )
+    values = set()
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        match = pattern.fullmatch(line)
+        if match is None or not re.search(r"giờ|hour|h|phút|minute|m|p", line, re.I):
+            continue
+        days, hours, minutes = (int(value or 0) for value in match.groups())
+        duration = days * 1440 + hours * 60 + minutes
+        if duration > 0:
+            values.add(duration)
+    return next(iter(values)) if len(values) == 1 else None
+
+
+def clock_minutes(value):
+    if not isinstance(value, str) or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value):
+        return None
+    hours, minutes = map(int, value.split(":"))
+    return hours * 60 + minutes
+
+
+def normalize_duration(row):
+    duration = card_duration(row.get("source_card_text"))
+    if duration is not None:
+        return duration, "explicit_card_duration"
+    departure = clock_minutes(row.get("departure_time"))
+    arrival = clock_minutes(row.get("arrival_time"))
+    if departure is None or arrival is None or departure == arrival:
+        return None, "unverified_duration"
+    elapsed = (arrival - departure) % 1440
+    if row.get("transport_type") == "flight":
+        return elapsed, "flight_clock_difference"
+    reported = row.get("duration_min")
+    if type(reported) is int and reported > 0 and reported % 1440 == elapsed:
+        return reported, "source_duration_matches_clocks"
+    return None, "unverified_duration"
+
+
+def clean_records(records):
+    rows, issues = [], []
+    for index, record in enumerate(records):
+        row = {}
+        for name, value in record.items():
+            key = name.strip()
+            if key in row:
+                raise ValueError(f"colliding keys after trimming in row {index}")
+            row[key] = value.strip() if isinstance(value, str) else value
+        if isinstance(row.get("source_url"), str):
+            row["source_url"] = "".join(row["source_url"].split())
+        reasons = []
+        if any(key in row for key in ("source_card_text", "departure_time", "arrival_time")):
+            row["duration_min"], _ = normalize_duration(row)
+            if row["duration_min"] is None:
+                reasons.append("duration_requires_source_verification")
+        price = row.get("price_vnd")
+        if type(price) in (int, float) and 0 < price < 10000:
+            reasons.append("low_price_requires_source_verification")
+        if row.get("route_validation_status") == "unverified_requested_route":
+            reasons.append("route_requires_source_verification")
+        if reasons:
+            issues.append({"source_row_index": index, "reasons": reasons})
+        rows.append(row)
+    return rows, {"issue_row_count": len(issues), "issues": issues}
+
+
+def extract_bus_stops(row):
+    if row.get("transport_type") != "bus":
+        return None, None
+    stops = [
+        line.strip().removeprefix("•").strip()
+        for line in str(row.get("source_card_text") or "").splitlines()
+        if line.strip().startswith("•")
+    ]
+    return tuple(stops) if len(stops) == 2 and all(stops) else (None, None)
+
+
+def record_sha256(row):
+    return hashlib.sha256(
+        json.dumps(row, ensure_ascii=False, sort_keys=True, allow_nan=False).encode("utf-8")
+    ).hexdigest()
 
 
 def normalize(text):
@@ -145,7 +234,12 @@ def main():
     parser.add_argument("--stop-crosswalk", type=Path,
                         help="Exact stop crosswalk with adjacent .sources.json evidence registry")
     parser.add_argument("--report", type=Path, help="Optional screening comparison report")
+    parser.add_argument("--offer-manifest-key", help="Bronze manifest of the source trip export")
     args = parser.parse_args()
+    if args.offer_manifest_key and not re.fullmatch(
+        r"bronze/_manifests/vexere/b_vexere_[0-9a-f]{64}\.json", args.offer_manifest_key
+    ):
+        parser.error("Invalid Vexere offer manifest key")
     outputs = [args.output] + ([args.report] if args.report else [])
     inputs = [args.input] + ([args.stop_crosswalk, args.stop_crosswalk.with_suffix(".sources.json")]
                              if args.stop_crosswalk else [])
@@ -154,20 +248,13 @@ def main():
     if any(p.exists() for p in outputs):
         raise FileExistsError("Output/report exists; choose new paths to preserve earlier decisions")
     crosswalk = load_stop_crosswalk(args.stop_crosswalk) if args.stop_crosswalk else None
-    root = Path(__file__).resolve().parents[2]
-    spec = importlib.util.spec_from_file_location(
-        "cleaner", root / "ingestion/transport/data/raw/transport/clean_vexere.py"
-    )
-
-    cleaner = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(cleaner)
-    rows, _ = cleaner.clean_records(
+    rows, _ = clean_records(
         json.loads(args.input.read_text(encoding="utf-8-sig"))
     )
     decisions = []
     old_accepted = set()
     for index, row in enumerate(rows):
-        pickup, dropoff = cleaner.extract_bus_stops(row)
+        pickup, dropoff = extract_bus_stops(row)
         status = "unresolved"
         evidence = []
         screening_note = "missing_ordered_source_stops"
@@ -204,17 +291,15 @@ def main():
                 )
         decision = {
                 "source_row_index": index,
-                "record_sha256": hashlib.sha256(
-                    json.dumps(
-                        row, ensure_ascii=False, sort_keys=True, allow_nan=False
-                    ).encode("utf-8")
-                ).hexdigest(),
+            "record_sha256": record_sha256(row),
                 "status": status,
                 "basis": basis,
                 "review_method": "automated_ordered_stops_exact_destination_v3",
                 "pickup_raw": pickup,
                 "dropoff_raw": dropoff,
             }
+        if args.offer_manifest_key:
+            decision["source_offer_manifest_key"] = args.offer_manifest_key
         if crosswalk:
             decision.update({
                 "crosswalk_sha256": crosswalk["sha256"],

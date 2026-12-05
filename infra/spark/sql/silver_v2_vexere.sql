@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS travel.silver_v2.vexere_offer (
+CREATE TABLE IF NOT EXISTS travel.silver_v2.vexere_offer_reviewed (
     offer_sk STRING NOT NULL,
     silver_build_id STRING NOT NULL,
 

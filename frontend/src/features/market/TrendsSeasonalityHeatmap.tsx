@@ -59,7 +59,7 @@ export function TrendsSeasonalityHeatmap({ normalizationGroup, onSeriesChange }:
           : <>
             <label className="mt-4 grid gap-2 text-sm">Từ khóa đang xem (đồng bộ với biểu đồ đường)
               <select className="min-w-0 w-full rounded-xl border border-line bg-slate-50 px-3 py-2" value={group} onChange={event => onSeriesChange(event.target.value)}>
-                {series.data.items.map(item => <option key={item.normalization_group} value={item.normalization_group}>{item.geo_name} — {item.keyword}</option>)}
+                {series.data.items.map(item => <option key={item.normalization_group} value={item.normalization_group}>{item.geo_name} - {item.keyword}</option>)}
               </select>
             </label>
             {monthly.isPending ? <p role="status" className="py-12 text-sm">Đang tải điểm theo tháng…</p>

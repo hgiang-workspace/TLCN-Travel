@@ -25,6 +25,7 @@ GOLD_SOURCES = {
     "fact_tourism_event": ("tourism_event", "build_tourism_events_gold.py"),
     "fact_weather_monthly": ("weather_daily", "build_weather_gold.py"),
     "fact_foody_map_place": ("foody_place_observation", "build_foody_map_gold.py"),
+    "fact_transport_offer": ("vexere_offer_reviewed", "build_vexere_gold.py"),
     **{
         table: (TIKTOK_VIDEO, "build_reviewed_tiktok_gold.py")
         for table in TIKTOK_VIDEO_TABLES

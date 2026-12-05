@@ -173,7 +173,7 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
                   key={item.normalization_group}
                   value={item.normalization_group}
                 >
-                  {item.geo_name} — {item.keyword}
+                  {item.geo_name} - {item.keyword}
                 </option>
               ))}
             </select>

@@ -19,6 +19,7 @@ ASSET_KEYS = {
     "tiktok_video_reviewed": dg.AssetKey(["iceberg", "silver_v2", "tiktok_video_reviewed"]),
     "tiktok_comment_reviewed": dg.AssetKey(["iceberg", "silver_v2", "tiktok_comment_reviewed"]),
     "vexere_offer": dg.AssetKey(["iceberg", "silver_v2", "vexere_offer"]),
+    "vexere_offer_reviewed": dg.AssetKey(["iceberg", "silver_v2", "vexere_offer_reviewed"]),
 }
 
 BRONZE_KEY = dg.AssetKey("bronze_ingestion")
@@ -135,6 +136,7 @@ DASHBOARD_SILVER_ASSETS = [
     silver_asset("google_trend", "load_google_trend.py"),
     tiktok_reviewed,
     silver_asset("vexere_offer", "load_vexere_route.py"),
+    silver_asset("vexere_offer_reviewed", "plan_vexere.py"),
 ]
 
 load_dashboard_silver = dg.define_asset_job(
@@ -146,6 +148,6 @@ load_dashboard_silver = dg.define_asset_job(
 
 load_vexere_silver = dg.define_asset_job(
     "load_vexere_silver",
-    selection=dg.AssetSelection.assets(ASSET_KEYS["vexere_offer"]),
+    selection=dg.AssetSelection.assets(ASSET_KEYS["vexere_offer"], ASSET_KEYS["vexere_offer_reviewed"]),
     executor_def=dg.in_process_executor,
 )

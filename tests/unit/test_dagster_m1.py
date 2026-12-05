@@ -70,7 +70,7 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
         "build_dashboard_gold",
     }
     job = loaded.resolve_job_def("load_dashboard_silver")
-    assert len(job.graph.node_defs) == 6
+    assert len(job.graph.node_defs) == 7
     assert job.asset_layer.executable_asset_keys == set(ASSET_KEYS.values()) - {
         ASSET_KEYS["google_trend"]
     }
@@ -78,8 +78,9 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
     video = ASSET_KEYS["tiktok_video_reviewed"]
     comment = ASSET_KEYS["tiktok_comment_reviewed"]
     route = ASSET_KEYS["vexere_offer"]
+    reviewed = ASSET_KEYS["vexere_offer_reviewed"]
     vexere_job = loaded.resolve_job_def("load_vexere_silver")
-    assert vexere_job.asset_layer.executable_asset_keys == {route}
+    assert vexere_job.asset_layer.executable_asset_keys == {route, reviewed}
     dg.validate_run_config(vexere_job, {})
     bronze = dg.AssetKey("bronze_ingestion")
     deps = {
@@ -90,8 +91,9 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
     assert deps[video] == {bronze}
     assert deps[comment] == {bronze, video}
     assert deps[route] == {bronze}
+    assert deps[reviewed] == {bronze}
     gold = loaded.resolve_job_def("build_dashboard_gold")
-    assert len(gold.graph.node_defs) == 6
+    assert len(gold.graph.node_defs) == 7
     assert gold.asset_layer.executable_asset_keys == {
         dg.AssetKey(["iceberg", "gold_v2", target]) for target in GOLD_SOURCES
     }

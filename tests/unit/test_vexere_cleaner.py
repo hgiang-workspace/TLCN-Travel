@@ -1,15 +1,9 @@
-import importlib.util
-from pathlib import Path
+import json
 
 import pytest
 
-PATH = (
-    Path(__file__).resolve().parents[2]
-    / "ingestion/transport/data/raw/transport/clean_vexere.py"
-)
-spec = importlib.util.spec_from_file_location("vexere_cleaner", PATH)
-module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
+from scripts.ingestion import review_vexere_routes as module
+from scripts.silver.vexere_mapping import apply_screening
 
 
 def test_no_inferred_price_multiplier_or_null_column_loss():
@@ -134,3 +128,27 @@ def test_unverified_route_preserved_and_flagged():
     assert rows[0]["departure_date"] == row["departure_date"]
     assert rows[0]["crawl_date"] == row["crawl_date"]
     assert "route_requires_source_verification" in report["issues"][0]["reasons"]
+
+
+def test_reviewed_offer_checks_lineage_and_maps_the_cleaned_duration():
+    raw = {
+        "transport_type": "bus", "source_card_text": "• Bến xe Miền Tây\n0h30m\n• Cà Mau",
+        "duration_min": 1470, "price_vnd": 150000,
+    }
+    cleaned, _ = module.clean_records([raw])
+    offer = {
+        "source_id": "vexere", "batch_id": "batch", "manifest_key": "offers",
+        "source_row_index": 0, "payload_json": json.dumps(raw),
+    }
+    decision = {
+        "source_offer_manifest_key": "offers", "source_row_index": 0,
+        "record_sha256": module.record_sha256(cleaned[0]), "status": "accepted",
+        "basis": "ordered stops", "review_method": "fixture",
+    }
+    result, = apply_screening([offer], [decision], "build", "offers")
+    assert result["duration_min"] == 30
+    assert result["route_screening_status"] == "accepted"
+    with pytest.raises(ValueError, match="different offer manifest"):
+        apply_screening([offer], [decision], "build", "another-batch")
+    with pytest.raises(ValueError, match="Decision hash mismatch"):
+        apply_screening([offer], [dict(decision, record_sha256="bad")], "build", "offers")
