@@ -1,0 +1,31 @@
+{
+  "version": "gold-conformed-m2-v1",
+  "canonical_entity_policy": "null_without_verified_identity",
+  "domain_assignment_policy": "catalog_only_fact_domains_null",
+  "aspect_generation_policy": "exact_generation_of_each_review",
+  "review_time_policy": "no_posted_date_inference",
+  "train_operator_policy": "service_code_not_operator",
+  "transport_contract_decision": "approved_raw_fact_fields",
+  "historical_geography_version": "vn63-2024-12-31",
+  "historical_geography_basis": "source_label_reporting_not_verified_entity_location",
+  "foody_mapping": "configs/geography/foody_province_63.csv",
+  "foody_boundary": "artifacts/geography/vietnam-adm1-hdx-2020.geojson",
+  "foody_crosswalk": "artifacts/geography/vietnam-adm1-hdx-2020-crosswalk.csv",
+  "aspect_labels": {
+    "ambiance": "Không gian",
+    "cleanliness": "Vệ sinh",
+    "food": "Ẩm thực",
+    "location": "Vị trí",
+    "price": "Giá",
+    "service": "Dịch vụ",
+    "speed": "Tốc độ"
+  },
+  "domains": {
+    "destination": "Điểm đến",
+    "accommodation": "Lưu trú",
+    "food_dining": "Ăn uống",
+    "transportation": "Giao thông"
+  },
+  "transport_modes": {"bus": "Xe khách", "flight": "Máy bay", "train": "Tàu hỏa"},
+  "product_cutover": false
+}

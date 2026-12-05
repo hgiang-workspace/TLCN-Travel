@@ -8,6 +8,10 @@ import { WeatherEventsChart } from './WeatherEventsChart'
 const point = `sha256:${'a'.repeat(64)}`
 let pointLabel = 'Fixture A'
 const requests: string[] = []
+const fixtureEvents = [
+  { event_sk: 'e1', event_occurrence_sk: 'occ1', geo_id: 'a', event_name: 'Event One', start_date: '2025-05-03', end_date: '2025-05-06', source_url: 'https://example.com/1' },
+  { event_sk: 'e2', event_occurrence_sk: 'occ2', geo_id: 'a', event_name: 'Event Two', start_date: '2025-05-04', end_date: '2025-06-06', source_url: 'https://example.com/2' },
+]
 
 beforeEach(() => {
   pointLabel = 'Fixture A'
@@ -25,18 +29,12 @@ beforeEach(() => {
       { normalization_group: 'a'.repeat(64), geo_id: 'a', geo_name: 'Fixture A', keyword: 'Fixture A tourism' },
       { normalization_group: 'b'.repeat(64), geo_id: 'b', geo_name: 'Fixture B', keyword: 'Fixture B tourism' },
     ]
-    if (url.pathname.endsWith('/trends/monthly')) items = [
-      { period_start: '2025-05-01', interest_score: 0 }, { period_start: '2025-06-01', interest_score: 80 },
+    if (url.pathname.startsWith('/api/v1/analytics/') && !url.pathname.endsWith('/events')) items = [
+      { period_start: '2025-05-01', month: '2025-05', month_index: 24304, interest_score: 0, temperature_mean_c: 25, rain_sum_mm: 0, has_search_observation: true, has_weather_observation: true, events: fixtureEvents, event_count: 2 },
+      { period_start: '2025-06-01', month: '2025-06', month_index: 24305, interest_score: 80, temperature_mean_c: 26, rain_sum_mm: 100, has_search_observation: true, has_weather_observation: true, events: [fixtureEvents[1]], event_count: 1 },
     ]
-    if (url.pathname.endsWith('/weather/monthly')) items = [
-      { period_start: '2025-05-01', temperature_mean_c: 25, rain_sum_mm: 0, expected_days: 31, available_days: 31 },
-      { period_start: '2025-06-01', temperature_mean_c: 26, rain_sum_mm: 100, expected_days: 30, available_days: 30 },
-    ]
-    if (url.pathname.endsWith('/events')) items = [
-      { event_sk: 'e1', geo_id: 'a', event_name: 'Event One', start_date: '2025-05-03', end_date: '2025-05-06', source_url: 'https://example.com/1' },
-      { event_sk: 'e2', geo_id: 'a', event_name: 'Event Two', start_date: '2025-05-04', end_date: '2025-06-06', source_url: 'https://example.com/2' },
-    ]
-    return { ok: true, json: async () => ({ items }) }
+    if (url.pathname.endsWith('/events')) items = fixtureEvents
+    return { ok: true, json: async () => ({ items, events: fixtureEvents, event_count: 2, point_count: items.length, gold_release_id: 'fixture-only' }) }
   }))
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -46,20 +44,23 @@ function show(view: ReactNode) {
   render(<QueryClientProvider client={client}>{view}</QueryClientProvider>)
 }
 
-it('pairs the two sources and changes metric without requesting data again', async () => {
+it('uses backend monthly associations and changes metric without another request', async () => {
   show(<WeatherTrendsChart />)
   await screen.findByText('2 tháng có cả hai nguồn')
   const calls = requests.length
   fireEvent.click(screen.getByRole('button', { name: 'Nhiệt độ (°C)' }))
   expect(screen.getByRole('img', { name: 'Đối chiếu nhiệt độ và tìm kiếm theo tháng' })).toBeTruthy()
   expect(requests).toHaveLength(calls)
+  expect(requests).toContain('/api/v1/analytics/search-monthly')
+  expect(requests).not.toContain('/api/v1/trends/monthly')
+  expect(requests).not.toContain('/api/v1/weather/monthly')
 })
 
 it('requires explicit weather-point selection rather than an unrelated fallback', async () => {
   pointLabel = 'Another source label'
   show(<WeatherTrendsChart />)
   await screen.findByText('Chọn điểm thời tiết để đối chiếu với địa danh tìm kiếm đã chọn.')
-  expect(requests).not.toContain('/api/v1/weather/monthly')
+  expect(requests).not.toContain('/api/v1/analytics/search-monthly')
   fireEvent.change(screen.getByRole('combobox', { name: 'Điểm thời tiết dùng đối chiếu tìm kiếm' }), { target: { value: point } })
   await screen.findByText('2 tháng có cả hai nguồn')
 })

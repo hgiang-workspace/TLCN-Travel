@@ -1,0 +1,15 @@
+{
+  "contract_version": "gold-conformed-m1-v1",
+  "reporting_timezone": "Asia/Ho_Chi_Minh",
+  "geography_taxonomy": "configs/geography/province_aliases.yaml",
+  "weather_mapping_basis": "source_label_reporting_only_not_verified_point_containment",
+  "weather_label_mappings": [
+    {
+      "source_label": "Bình Dương",
+      "geo_id": "vn-travel-geo:binh-duong",
+      "basis": "exact_governed_label_pilot"
+    }
+  ],
+  "unmapped_weather_policy": "preserve_null_geography",
+  "publish_product_release": false
+}

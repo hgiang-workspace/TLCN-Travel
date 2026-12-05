@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import logging
+from asyncio import to_thread
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from travel_intelligence.api.business_analytics import initialize_analytics
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
 from travel_intelligence.api.events import router as events_router
+from travel_intelligence.api.routes.analytics import router as analytics_router
 from travel_intelligence.api.routes.foody import router as foody_router
 from travel_intelligence.api.routes.health import router as health_router
 from travel_intelligence.api.routes.places import router as places_router
@@ -20,6 +23,7 @@ from travel_intelligence.api.routes.social import router as social_router
 from travel_intelligence.api.routes.transport import router as transport_router
 from travel_intelligence.api.routes.trends import router as trends_router
 from travel_intelligence.api.routes.weather import router as weather_router
+from travel_intelligence.api.weather_trends import initialize_backend
 
 
 def create_app(
@@ -31,6 +35,8 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app):
+        await to_thread(initialize_backend, app)
+        await to_thread(initialize_analytics, app)
         if semantic_service is None and resolved_settings.semantic_enabled:
             from travel_intelligence.qdrant.search import SemanticSearchService
 
@@ -52,6 +58,9 @@ def create_app(
     )
     app.state.settings = resolved_settings
     app.state.database = database or TrinoDatabase(resolved_settings)
+    app.state.weather_trends_backend = "legacy"
+    app.state.weather_trends_fallback = False
+    app.state.business_analytics = None
     app.state.semantic_search = semantic_service
     app.add_middleware(
         CORSMiddleware,
@@ -69,6 +78,7 @@ def create_app(
     app.include_router(trends_router)
     app.include_router(events_router)
     app.include_router(weather_router)
+    app.include_router(analytics_router)
 
     return app
 

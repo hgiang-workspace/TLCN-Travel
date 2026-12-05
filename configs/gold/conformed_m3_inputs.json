@@ -1,0 +1,29 @@
+{
+  "version": "gold-conformed-m3-inventory-v1",
+  "source_builds": {
+    "tourism_events": "sha256:f8516fd69293efd4efb4fc7403fb3d5fa3d4b10de5a4381c757f798f7ce8198e",
+    "tiktok": "sha256:509fe6fbe81b75235a256176474a2191aa3bfd3d741ba51e7131ca34a836708a"
+  },
+  "snapshots": {
+    "tourism_event": "2932882296083739855",
+    "tiktok_video": "4824859557089623515",
+    "tiktok_comment": "715064891720855514"
+  },
+  "baseline_rows": {
+    "tourism_event": 58,
+    "tiktok_video": 3089,
+    "tiktok_comment": 13241
+  },
+  "baseline_relations": {
+    "comment_video_count": 2256,
+    "comments_without_usable_mapping": 0,
+    "mapped_event_count": 57,
+    "unresolved_event_count": 1
+  },
+  "pin_basis": [
+    "artifacts/events-gold-write.json:build_inputs",
+    "artifacts/tiktok-group-terms-gold-write.json:build_inputs",
+    "artifacts/tiktok-group-terms-plan.json:source_video_count/source_comment_count",
+    "Owner Trino TikTok comment verification: 13241 comments / 2256 videos"
+  ]
+}

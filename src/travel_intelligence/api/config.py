@@ -39,6 +39,9 @@ class ApiSettings:
     semantic_enabled: bool = False
     qdrant_request_timeout_seconds: int = 5
     tripadvisor_source_record_snapshot: int | None = None
+    weather_trends_gold_backend: str = "legacy"
+    business_analytics_enabled: bool = False
+    analytics_release_file: str = "configs/serving/business_analytics.json"
 
     @classmethod
     def from_env(cls) -> ApiSettings:
@@ -50,7 +53,20 @@ class ApiSettings:
         scheme = os.getenv("TRINO_HTTP_SCHEME", "http").strip().lower()
         if scheme not in {"http", "https"}:
             raise ValueError("TRINO_HTTP_SCHEME must be http or https")
+        weather_trends_backend = os.getenv("WEATHER_TRENDS_GOLD_BACKEND", "legacy")
+        if weather_trends_backend not in {"legacy", "conformed_v2"}:
+            raise ValueError(
+                "WEATHER_TRENDS_GOLD_BACKEND must be legacy or conformed_v2"
+            )
         return cls(
+            business_analytics_enabled=os.getenv(
+                "BUSINESS_ANALYTICS_ENABLED", "false"
+            ).lower()
+            in {"true", "1"},
+            analytics_release_file=os.getenv(
+                "ANALYTICS_RELEASE_FILE", "configs/serving/business_analytics.json"
+            ),
+            weather_trends_gold_backend=weather_trends_backend,
             tripadvisor_source_record_snapshot=(
                 _integer("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT", 1)
                 if os.getenv("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT")

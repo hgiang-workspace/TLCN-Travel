@@ -2,12 +2,11 @@ import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts'
-import { getJson } from '../../api/client'
-import { getWeatherSeries } from '../../api/weather'
+import { getSearchAnalytics } from '../../api/businessAnalytics'
 import { WeatherComparisonControls } from './WeatherComparisonControls'
 import { useWeatherSelection } from './useWeatherSelection'
-import { metricLabels, monthLabel, pairWeatherTrends } from './weatherComparisons'
-import type { TrendMonth, WeatherMetric } from './weatherComparisons'
+import { metricLabels, monthLabel } from './weatherComparisons'
+import type { WeatherMetric } from './weatherComparisons'
 
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
 
@@ -17,16 +16,13 @@ export function WeatherTrendsChart() {
   const [metric, setMetric] = useState<WeatherMetric>('rain_sum_mm')
   const id = selection.weatherPoint?.source_point_sk ?? ''
   const group = selection.current?.normalization_group ?? ''
-  const weather = useQuery({
-    queryKey: ['weather-all-months', id], enabled: Boolean(id),
-    queryFn: ({ signal }) => getWeatherSeries(id, signal), staleTime: 300_000,
+  const comparison = useQuery({
+    queryKey: ['weather-search-analytics', group, id], enabled: Boolean(group && id),
+    queryFn: ({ signal }) => getSearchAnalytics(group, signal, id), staleTime: 300_000,
   })
-  const trends = useQuery({
-    queryKey: ['google-trends-monthly', group], enabled: Boolean(group),
-    queryFn: ({ signal }) => getJson<{ items: TrendMonth[] }>('/api/v1/trends/monthly',
-      new URLSearchParams({ normalization_group: group }), signal),
-  })
-  const pairs = pairWeatherTrends(weather.data?.items ?? [], trends.data?.items ?? [])
+  const pairs = (comparison.data?.items ?? []).flatMap(row =>
+    row.interest_score !== null && row.temperature_mean_c !== null && row.rain_sum_mm !== null
+      ? [{ ...row, interest_score: row.interest_score, temperature_mean_c: row.temperature_mean_c, rain_sum_mm: row.rain_sum_mm }] : [])
   const years = [...new Set(pairs.map(row => row.month.slice(0, 4)))].sort().reverse()
   const activeYear = year === 'all' || years.includes(year) ? year : 'all'
   const data = pairs.filter(row => activeYear === 'all' || row.month.startsWith(activeYear))
@@ -41,8 +37,8 @@ export function WeatherTrendsChart() {
         : !selection.current ? <p className="py-10">Chưa có chuỗi Google Trends.</p> : <>
           <WeatherComparisonControls selection={selection} scope="tìm kiếm" />
           {!id ? <p className="mt-4 text-sm text-muted">Chọn điểm thời tiết để đối chiếu với địa danh tìm kiếm đã chọn.</p>
-            : weather.isError || trends.isError ? <div role="alert" className="py-8">Không tải được số liệu đối chiếu. <button className="chip" onClick={() => { void weather.refetch(); void trends.refetch() }}>Thử lại đối chiếu</button></div>
-              : weather.isPending || trends.isPending ? <p role="status" className="py-10">Đang ghép các tháng có dữ liệu…</p>
+            : comparison.isError ? <div role="alert" className="py-8">Không tải được số liệu đối chiếu. <button className="chip" onClick={() => void comparison.refetch()}>Thử lại đối chiếu</button></div>
+              : comparison.isPending ? <p role="status" className="py-10">Đang tải các tháng đối chiếu…</p>
                 : <>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <label className="text-sm">Năm đối chiếu <select className="ml-2 rounded-lg border border-line bg-white p-2" value={activeYear} onChange={event => setYear(event.target.value)}>

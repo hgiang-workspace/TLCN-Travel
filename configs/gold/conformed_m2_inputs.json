@@ -1,0 +1,41 @@
+{
+  "version": "gold-conformed-m2-inventory-v1",
+  "source_builds": {
+    "foody": "sha256:495d2e0d209e4d452c66b7fec2c76b363862c14bc34eaa21ae63bd5ad45dd15b",
+    "vexere": "sha256:6334ef22744eab3d1e0c38d62a4485dc3e0601d7935978b26312ba854a5d6741",
+    "tripadvisor": "sha256:e88a8db8334ca501b499b00053fd9fb3cd9ce56cc4ef4a8f16593c1cb7bcf8ff"
+  },
+  "snapshots": {
+    "foody_place_observation": "8108417786534414288",
+    "vexere_offer": "92200652717928441",
+    "source_record": "832584645692404646",
+    "source_place": "495082577769739801",
+    "source_record_place": "4660134840204148815",
+    "place_rating_observation": "4559226438242018380",
+    "place_rating_aspect_observation": "1291740912041438349",
+    "place_price_observation": "3582188880098583855",
+    "review": "8304672380610981183",
+    "review_sentiment": "4115992578405045808",
+    "review_aspect_sentiment": "8178480370713987369",
+    "data_quality_issue": "5847912747743217058"
+  },
+  "baseline_rows": {
+    "foody_place_observation": 2855,
+    "vexere_offer": 2614,
+    "source_record": 4000,
+    "source_place": 4000,
+    "source_record_place": 4000,
+    "place_rating_observation": 4000,
+    "place_rating_aspect_observation": 0,
+    "place_price_observation": 0,
+    "review": 17494,
+    "review_sentiment": 17494,
+    "review_aspect_sentiment": 36627,
+    "data_quality_issue": 0
+  },
+  "pin_basis": [
+    "artifacts/foody-map-write.json:build_inputs",
+    "artifacts/vexere-v4-gold-write.json:build_inputs",
+    "docs/tasks/TripAdvisor_v2_Load_2026-11-11.md:Silver"
+  ]
+}

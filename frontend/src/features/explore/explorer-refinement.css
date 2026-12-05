@@ -1,0 +1,86 @@
+/* Explorer hierarchy and layout. Keep map labels outside the SVG viewport. */
+.premium-shell .travel-explorer .explorer-header {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 34px;
+  margin-bottom: 22px;
+  border: 1px solid #255a47;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 90% 110%, #477e60 0%, transparent 55%), #123f34;
+  box-shadow: 0 12px 32px #24482e12;
+}
+.premium-shell .travel-explorer .explorer-header::after {
+  content: '';
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  right: 55px;
+  top: -145px;
+  border: 1px solid #dfd6a528;
+  border-radius: 50%;
+  box-shadow: 0 0 0 35px #e4d8a508, 0 0 0 70px #e4d8a506;
+  pointer-events: none;
+}
+.premium-shell .travel-explorer .explorer-heading-copy {position:relative;z-index:1;min-width:0}
+.premium-shell .travel-explorer .explorer-header .eyebrow {color:#dfcf9b;font-size:10px;letter-spacing:2.6px}
+.premium-shell .travel-explorer .explorer-header h1 {
+  color: #fffdf0;
+  font-size: clamp(32px, 3.1vw, 48px);
+  font-weight: 800;
+  line-height: 1.17;
+  letter-spacing: -1.6px;
+  margin: 14px 0 12px;
+  text-wrap: balance;
+}
+.premium-shell .travel-explorer .explorer-header h1 span {color:#e9c774}
+.premium-shell .travel-explorer .explorer-header p {font-size:13px;line-height:1.7;color:#c5d7c8;max-width:520px}
+.premium-shell .travel-explorer .motion-toggle {position:relative;z-index:1;color:#f5eed9;border-color:#d8e2be55;background:#ffffff0c;font-size:11px;padding:12px 16px}
+.premium-shell .travel-explorer .motion-toggle:hover {background:#ffffff18}
+.premium-shell .travel-explorer .explorer-workspace {grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);border-radius:20px;border-color:#d7e0d1}
+.premium-shell .travel-explorer .living-map {min-height:900px;background:radial-gradient(ellipse at 12% 5%,#f0efda,transparent 52%),linear-gradient(145deg,#e3ecde,#c7e3de)}
+.premium-shell .travel-explorer .map-search {top:24px;left:24px;right:24px;padding:15px 16px;border-radius:12px}
+.premium-shell .travel-explorer .map-search input {font-size:13px;color:#244b3b}
+.premium-shell .travel-explorer .map-caption {position:absolute;top:106px;left:26px;right:26px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:1}
+.premium-shell .travel-explorer .map-caption .eyebrow {font-size:9px;letter-spacing:1.8px;color:#577860}
+.premium-shell .travel-explorer .map-caption h2 {font-family:inherit;font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.2;color:#224f3d;margin:8px 0 0}
+.premium-shell .travel-explorer .map-caption p {font-size:11px;line-height:1.7;color:#557660;margin:0;flex-shrink:0}
+.premium-shell .travel-explorer .vietnam-map {inset:205px 12px 125px;width:calc(100% - 24px);height:calc(100% - 330px)}
+.premium-shell .travel-explorer .sea-label {font-size:9px;letter-spacing:3px;right:8%;top:64%;color:#4f8b88}
+.premium-shell .travel-explorer .selected-map-label {left:24px;right:24px;bottom:64px;border-radius:12px;padding:15px 17px}
+.premium-shell .travel-explorer .selected-map-label strong {font-size:19px;font-weight:750;color:#164b39}
+.premium-shell .travel-explorer .map-attribution {left:25px;font-size:9px;color:#496f60}
+.premium-shell .travel-explorer .map-controls {bottom:145px}
+.premium-shell .travel-explorer .discovery-panel {border-left:1px solid #dbe4d5}
+.premium-shell .travel-explorer .discovery-title {padding:27px 26px 22px;background:linear-gradient(115deg,#fffefa,#f4f7ed)}
+.premium-shell .travel-explorer .discovery-title .eyebrow {font-size:9px;color:#688164;letter-spacing:1.8px}
+.premium-shell .travel-explorer .discovery-title h2 {font-size:38px;line-height:1.15;letter-spacing:-1.3px;font-weight:800;color:#174e3b;margin:13px 0 10px}
+.premium-shell .travel-explorer .discovery-title p {font-size:12px;line-height:1.6;color:#697e6c}
+.premium-shell .travel-explorer .discovery-tabs {padding:0 22px;gap:8px;background:#fffefa}
+.premium-shell .travel-explorer .discovery-tabs button {flex:1;padding:15px 4px;font-size:12px;color:#6a7b6b;border-bottom-width:3px}
+.premium-shell .travel-explorer .discovery-tabs button[aria-selected=true] {color:#15593e;font-weight:800;border-color:#186143}
+.premium-shell .travel-explorer .discovery-content {padding:22px 26px 24px}
+.premium-shell .travel-explorer .landscape-card {height:200px;border-radius:13px}
+.premium-shell .travel-explorer .landscape-copy {padding:45px 20px 19px;background:linear-gradient(transparent,#0a352be6)}
+.premium-shell .travel-explorer .landscape-copy h3 {font-family:inherit;font-size:24px;font-weight:750;letter-spacing:-.6px;line-height:1.25;color:#fffef2;margin:8px 0}
+.premium-shell .travel-explorer .landscape-copy span {font-size:9px;letter-spacing:1.8px;color:#e5e6ca}
+.premium-shell .travel-explorer .landscape-copy p {font-size:10px;color:#d2e3d2}
+.premium-shell .travel-explorer .section-heading {margin:24px 0 15px;align-items:center}
+.premium-shell .travel-explorer .section-heading h3 {font-size:17px;line-height:1.4;letter-spacing:-.3px;font-weight:800;color:#214f3b}
+.premium-shell .travel-explorer .section-heading>span {font-size:8px;color:#71846b}
+.premium-shell .travel-explorer .domain-grid {gap:12px}
+.premium-shell .travel-explorer .domain-card {padding:17px;background:#fafbf5;border:1px solid #dde5d4;border-radius:12px;min-height:150px}
+.premium-shell .travel-explorer .domain-icon {padding:10px;margin-bottom:12px}
+.premium-shell .travel-explorer .domain-card strong {font-size:16px;font-weight:750;line-height:1.35;color:#264d38}
+.premium-shell .travel-explorer .domain-card p {font-size:11px;line-height:1.65;color:#657762;margin-top:6px}
+.premium-shell .travel-explorer .domain-card:hover {border-color:#8eab82;background:#f3f7ec}
+.premium-shell .travel-explorer .evidence-teaser {padding:17px;gap:12px;margin-top:18px;background:#edf4e8;border:1px solid #dce8d3}
+.premium-shell .travel-explorer .evidence-teaser strong {font-size:13px;font-weight:750;color:#28533d}
+.premium-shell .travel-explorer .evidence-teaser p {font-size:11px;color:#62775e}
+.premium-shell .travel-explorer .evidence-teaser a {font-size:11px;font-weight:700}
+.premium-shell .travel-explorer .coverage-note strong {font-size:11px;color:#6c7c66}
+.premium-shell .travel-explorer .coverage-note p {font-size:10px;line-height:1.65;color:#778570}
+.premium-shell .travel-explorer .domain-empty h3 {font-size:18px;font-weight:750;color:#214f3b}
+@media(min-width:1500px){.premium-shell .travel-explorer .landscape-card{height:220px}.premium-shell .travel-explorer .living-map{min-height:940px}}
+@media(max-width:1100px){.premium-shell .travel-explorer .explorer-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.premium-shell .travel-explorer .discovery-title{padding:24px 20px 20px}.premium-shell .travel-explorer .discovery-content{padding:20px}.premium-shell .travel-explorer .map-caption{display:block}.premium-shell .travel-explorer .map-caption p{margin-top:8px}.premium-shell .travel-explorer .vietnam-map{top:230px;height:calc(100% - 355px)}.premium-shell .travel-explorer .discovery-tabs{gap:3px;padding:0 12px}.premium-shell .travel-explorer .discovery-tabs button{font-size:11px}.premium-shell .travel-explorer .section-heading h3{font-size:16px}.premium-shell .travel-explorer .section-heading>span{display:none}}
+@media(max-width:950px){.premium-shell .travel-explorer .explorer-workspace{grid-template-columns:1fr}.premium-shell .travel-explorer .living-map{min-height:720px}.premium-shell .travel-explorer .map-caption{display:flex}.premium-shell .travel-explorer .vietnam-map{inset:200px 12px 125px;height:calc(100% - 325px)}.premium-shell .travel-explorer .discovery-panel{border-left:0}.premium-shell .travel-explorer .discovery-title h2{font-size:36px}.premium-shell .travel-explorer .explorer-header{padding:27px}.premium-shell .travel-explorer .explorer-header h1{font-size:36px}.premium-shell .travel-explorer .domain-card{min-height:145px}}
+@media(max-width:550px){.premium-shell .travel-explorer .explorer-header{padding:23px;gap:19px}.premium-shell .travel-explorer .explorer-header h1{font-size:33px;letter-spacing:-1px}.premium-shell .travel-explorer .explorer-header p{font-size:12px}.premium-shell .travel-explorer .explorer-header .eyebrow{font-size:8px;letter-spacing:2px}.premium-shell .travel-explorer .living-map{min-height:660px}.premium-shell .travel-explorer .map-caption{display:block;left:21px;right:21px}.premium-shell .travel-explorer .map-caption h2{font-size:25px}.premium-shell .travel-explorer .map-caption p{margin-top:7px}.premium-shell .travel-explorer .map-caption p br{display:none}.premium-shell .travel-explorer .map-search{left:16px;right:16px}.premium-shell .travel-explorer .map-search input{font-size:12px}.premium-shell .travel-explorer .vietnam-map{top:225px;height:calc(100% - 350px)}.premium-shell .travel-explorer .discovery-content{padding:18px}.premium-shell .travel-explorer .discovery-title h2{font-size:34px}.premium-shell .travel-explorer .domain-card{padding:14px;min-height:155px}.premium-shell .travel-explorer .domain-card strong{font-size:15px}.premium-shell .travel-explorer .landscape-copy h3{font-size:23px}.premium-shell .travel-explorer .selected-map-label{left:16px;right:16px}}

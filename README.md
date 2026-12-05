@@ -366,3 +366,186 @@ browser-accessible host URL such as `http://localhost:8000`. If local ports are
 occupied, change `API_PORT`, `UI_PORT`, `VITE_API_BASE_URL`, and `CORS_ORIGINS`
 together. Client-side route refreshes are served by the Vite development
 server in this local/demo setup.
+
+## Business-process Gold and migration history
+
+**Requested simplification (2026-12-02):** the owner approved removing
+dim_weather_point and dim_trends_request. The isolated
+[compact B2B v3 candidate](docs/tasks/Gold_B2B_Compact_V3_2026-12-02.md) is prepared
+with 19 tables (9 dimensions, 8 Facts, 2 bridges), inlining all point/request
+business attributes in the monthly Facts. The owner then clarified rebuilding
+all Facts/Dimensions by business process: `dim_event` now contains source
+occurrence geography/dates, replacing `fact_event_occurrence`. A reusable
+`fact_comment_occurrence` covers all 13241 deduplicated comments, including
+emoji-only comments and their evidence. The table count remains 19 with a
+different composition; schemas have 370 columns and 50 references.
+`dim_source`, `dim_source_place` and `dim_video` each retain their distinct role.
+The [current full schema](docs/tasks/Gold_Conformed_Redesign_2026-12-01.md) lists
+business grains, shared dimensions, per-Fact diagrams and every field.
+Search is central to
+trend analysis, with Events attached as lists and explicitly selected Weather
+points aligned by month. Three charts now have prepared backend-driven clients;
+no extra Fact is created for a chart. See the
+[business analytics increment](docs/tasks/Business_Analytics_Rebuild_2026-12-02.md).
+
+Owner-run command for tests, isolated Gold PLAN/WRITE, Trino counts/FKs, rerun,
+and ten reusable analytical query checks, with no API/frontend switch:
+
+```powershell
+& .\scripts\smoke\rebuild_business_analytics.ps1 -BuildGold -GoldOnly
+```
+
+Use `-Deploy` instead of `-GoldOnly` for the separately gated Search/Events/Weather
+API reconciliation and frontend build after accepting the model. Owner acceptance
+on 2026-12-02 passed Gold WRITE/readback, all 19 count/key checks, 50 FK checks,
+10 reusable query counts and same-snapshot rerun. The owner also passed the API
+cutover/live reconciliation and frontend build for `conformed_v3`, release
+`sha256:67368d7e45dbfb19d25458fc9e89139cc62be9a160499542c0ab3f19660a9496`.
+`artifacts/business-analytics-smoke.json` reports 63 weather points, 64 search
+groups, 57 mapped events and 82 selected months; browser visual acceptance is
+still NOT VERIFIED. No rebuild is needed for this unchanged accepted release.
+Foody, TripAdvisor, transport, TikTok and semantic serving are unchanged in this
+increment. The original
+`/api/v1/events` keeps its contract; new chart projections use `/api/v1/analytics`.
+
+**Next model increment (2026-12-02):** the owner requested removing `dim_video`
+and `dim_source_place`. The [V4 schema and field dictionary](docs/tasks/Gold_B2B_Inline_Identities_V4_2026-12-02.md)
+has 17 tables: 7 dimensions, 8 Facts and 2 bridges. Source identities and context
+are inlined in Facts/Bridge; retained measures and NULLs are checked. The new
+builder reads acknowledged V3 snapshots and writes only the isolated V4 namespace.
+Owner-run command: `& .\scripts\smoke\rebuild_slim_gold.ps1`.
+V4 owner artifacts now contain PASS for counts/FKs/native membership/query grains
+and same-snapshot rerun; the accepted V4 recipe remains unchanged. These model
+checks do not switch the active API/UI release.
+
+**Latest requested model (2026-12-02):** [V5 schema and all Fact diagrams](docs/tasks/Gold_B2B_Simple_V5_2026-12-02.md)
+remove `dim_aspect` and inline its code/name/taxonomy in the review-aspect Fact.
+`dim_operator` becomes `dim_transport_operator`, preserving its keys and values.
+V5 has 16 tables: 6 dimensions, 8 Facts and 2 bridges. Run
+`& .\scripts\smoke\rebuild_simple_gold.ps1` for tests, isolated V5 PLAN/WRITE,
+Trino checks and rerun. Owner artifacts on 2026-12-02 confirm V5 Gold PASS:
+16 count/key checks, 41 FK checks, 4 native membership checks, 10 analytical query
+counts and unchanged-snapshot rerun. Accepted release:
+`sha256:9c006c915030b8bf2264b6fd22cbc928fb43f7f9a38945543e846b8af33ecb92`.
+No rebuild is needed for this unchanged release. The active serving manifest
+now pins V5 for the Search–Events–Weather API group.
+
+V5 Search–Events–Weather API support and a [bounded cutover workflow](docs/tasks/Analytics_V5_Cutover_2026-12-02.md)
+were accepted by the owner on 2026-12-02 at 23:09:17 Vietnam time. Receipt
+`artifacts/api-v5-cutover-smoke.json` reports PASS: 73 tests, equal values for all
+5,166 weather / 5,248 search / 57 mapped event projection rows, consistent V5
+snapshot pins and unchanged API values including 82 selected months. The active
+manifest and rollback manifest match the receipt. No Gold rebuild, cutover rerun
+or frontend contract change is needed. Browser visual acceptance is still NOT
+VERIFIED; Foody, TripAdvisor, transport, TikTok and semantic APIs retain their
+previous source selections. The cutover workflow remains available for an
+explicit future release, with value checks and rollback.
+
+**Current B2B model direction (2026-12-01):** the owner requested one date
+dimension and fewer unnecessary dimensions. The isolated
+`travel.gold_candidate_conformed_v2` builder is prepared with 21 active tables:
+11 dimensions, 8 Facts and 2 bridges. Monthly periods use day-1 keys in dim_date;
+unused entity/domain catalogs are deferred and transport mode is an inline
+attribute. See [Gold B2B v2](docs/tasks/Gold_B2B_Lean_V2_2026-12-01.md) for the
+exact schema and owner-run tests/PLAN. Owner v2 PLAN passed schema/key/projection
+checks: 21 tables, one dim_date, unchanged retained row counts and measures.
+Owner v2 WRITE then completed with verified readback for all 21 tables and
+matching PLAN counts. Owner Trino verification passed all 21 count/unique-key
+checks and 55 reference checks with zero orphans, including both monthly-period
+FKs to dim_date. Owner rerun acceptance passed for all 21 tables: already_present,
+unchanged row counts and snapshot IDs, and verified readback. Local comparison
+of WRITE/rerun reports confirmed the same release and no discrepancies on
+2026-12-02. The owner also reported 25 targeted lean/social tests passed in 1.66s.
+The candidate increment is PASS; only the Weather/Trends API group has since
+passed the cutover acceptance below.
+The next [Weather/Trends serving preflight](docs/tasks/Gold_B2B_V2_Weather_Trends_Preflight_2026-12-02.md)
+prepared read-only old/new payload comparisons and governed pair inventory.
+Owner Trino reconciliation passed Weather 5166 and Trends 5248 rows with no
+missing, changed or duplicate rows. The paired-geography inventory is not executed.
+The [Weather/Trends API switch](docs/tasks/Gold_B2B_V2_Weather_Trends_Cutover_2026-12-02.md)
+uses shared startup selection and legacy fallback. Owner ran
+`scripts/smoke/verify_weather_trends_cutover.ps1 -Deploy` and live smoke passed:
+conformed_v2, 63 weather points/64 Trends series, 5166/5248 represented months,
+82 selected months per source and 12 months for the 2020 weather filter.
+`artifacts/weather-trends-cutover-smoke.json` records the exact release/snapshot
+IDs; Codex only inspected that evidence. Browser visual acceptance is not verified.
+Other serving sources and semantic pins are unchanged. The following v1 milestones
+remain historical evidence, and all acknowledged v1 snapshots are unchanged.
+
+The isolated Weather/Google Trends candidate uses shared date, month, source
+and geography dimensions in `travel.gold_candidate_conformed_v1`.
+`scripts.gold.build_conformed_m1` defaults to a read-only Spark PLAN; explicit
+WRITE requires the current expected release ID. Existing `gold_v2`, API pins,
+Qdrant and the product release remain unchanged. Only a source-label geography
+pilot is configured; unknown weather mappings remain NULL.
+
+Owner-reported verification on 2026-12-01 passed 31 tests, Spark snapshot
+readback, Trino counts/unique keys for all 10 tables, 18 FK checks and an
+idempotent rerun. This verifies the M1 candidate, not product cutover or the
+remaining source migrations. Evidence and scope are recorded in
+[Gold Conformed M1](docs/tasks/Gold_Conformed_M1_2026-12-01.md).
+
+The next source migration starts with `scripts.gold.plan_conformed_m2`, a
+read-only inventory of explicitly pinned Foody/TripAdvisor/Vexere Silver
+snapshots. The owner reported all 12 input counts/unique keys matching their
+recorded baselines, with `ready_for_m2_builder=true`. This does not validate
+M2 mappings or change API pins. See
+[Gold Conformed M2](docs/tasks/Gold_Conformed_M2_2026-12-01.md).
+
+The M2 service mapper/builder includes the owner-approved raw requested-origin
+and destination fields, preserving source labels when geography mapping is NULL.
+Static checks are separate from owner-run tests and Spark/Trino acceptance;
+product cutover has not been verified. Follow
+[M2 builder](docs/tasks/Gold_Conformed_M2_Builder_2026-12-01.md) for validation
+commands and [contract review](docs/tasks/Gold_Conformed_M2_Transport_Contract_Review.md)
+for the approved scope.
+
+The owner-run M2 PLAN on 2026-12-01 passed Spark schema and logical-key checks
+for all 20 candidate tables, with 6855 place observations, 4000 review corpus
+rows, 12176 grouped review-aspect rows and 338 transport offers. The owner then
+completed WRITE with snapshot readback verified for all 20 tables; the shared
+calendars were already present. Owner-run Trino verification then returned equal
+counts/unique keys for all 20 tables and zero orphans for all 48 references.
+The owner also completed an idempotent rerun: all 20 tables were already_present,
+with unchanged counts and snapshot IDs, and verified readback. The owner then
+reported 45 targeted tests passed in 0.66s. M2 candidate acceptance is PASS;
+canonical identity/domain assignments and product cutover remain deferred.
+
+M3 begins with `scripts.gold.plan_conformed_m3`, a read-only inventory of three
+explicit Silver snapshots for Events, TikTok videos and comments. It checks
+source keys, event dates/mapping, nested observation identities and comment-video
+links without term extraction or relevance-based filtering. See
+[Gold Conformed M3](docs/tasks/Gold_Conformed_M3_2026-12-01.md) for owner-run
+tests and inventory commands. The owner inventory passed with 58 events, 3089
+videos and 13241 comments, unique keys and no input issues. This does not verify
+video relevance, event date precision or M3 Gold serving.
+
+M3.1 prepares `scripts.gold.build_conformed_events` for two event tables sharing
+the recomputed M1/M2 candidate dimensions. It retains 58 occurrences including one
+unmapped venue and preserves unverified source date precision. TikTok migration
+and API cutover remain separate. See
+[M3 Events](docs/tasks/Gold_Conformed_M3_Events_2026-12-01.md). Owner-run Events
+PLAN passed schema/key checks for 22 tables: 58 event identities/occurrences,
+57 mapped and one unresolved, with all 58 date-precision statuses unverified.
+Calendar now spans 2557 days/84 months; existing business Fact counts remain
+unchanged. The owner completed Events WRITE with verified snapshot readback for
+all 22 tables; both global calendars were extended. Owner Trino verification
+passed 22 count/unique-key checks and 56 FK checks with zero orphans. The long
+FK SQL was run via a file to avoid Windows command-line length limits. The owner
+also verified an idempotent Events rerun: all 22 tables already_present, with
+unchanged row counts/snapshot IDs and verified readback. The owner confirmed
+32 Events/M3 tests passed. Events candidate acceptance is PASS; unverified event
+date precision is preserved and no product cutover was performed.
+
+M3.2 prepares atomic TikTok video history in the same conformed candidate,
+with video dimensions, source-keyword memberships and per-observation Facts.
+It shares NFC literal keyword identities with Trends when definitions match,
+retains every source relevance group, and does not infer video location from
+search targets. See [M3 Videos](docs/tasks/Gold_Conformed_M3_Videos_2026-12-01.md)
+for owner-run tests and PLAN. Owner Videos PLAN passed schema/key/reconciliation
+checks for 25 tables: 3089 videos, 3353 observations and 3148 memberships, with
+292 new literal queries and no relevance filtering. Owner Videos WRITE completed
+with verified readback for all 25 tables and counts matching PLAN; calendars were
+already present. Video test output, Trino and rerun acceptance are pending.
+Comment/cohort migration is not yet
+implemented; existing APIs and the word cloud remain on their current pins.

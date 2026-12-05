@@ -1,0 +1,13 @@
+{
+  "schema_version": "business-analytics-release-v1",
+  "namespace": "travel.gold_candidate_conformed_v5",
+  "release_id": "sha256:9c006c915030b8bf2264b6fd22cbc928fb43f7f9a38945543e846b8af33ecb92",
+  "snapshots": {
+    "dim_date": "529724100543233340",
+    "dim_event": "5106766203650589139",
+    "dim_geography": "2317509882669521833",
+    "dim_keyword": "1425015347839140160",
+    "fact_search_interest_monthly": "8005938848966264908",
+    "fact_weather_monthly": "5723905770934416874"
+  }
+}

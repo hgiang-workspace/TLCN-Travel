@@ -12,7 +12,6 @@ from travel_intelligence.api.schemas import (
     SemanticStatusResponse,
 )
 from travel_intelligence.api.semantic_entities import enrich_entities
-from travel_intelligence.qdrant.search import SemanticQueryError, SemanticUnavailable
 
 router = APIRouter(prefix="/api/v1/search", tags=["semantic search"])
 
@@ -42,6 +41,13 @@ def semantic_search(
     service = request.app.state.semantic_search
     if service is None:
         raise HTTPException(503, "Semantic search is unavailable")
+    # The optional Linux-backed semantic runtime must not load while importing
+    # unrelated analytics routes (for example during Windows API unit tests).
+    from travel_intelligence.qdrant.search import (
+        SemanticQueryError,
+        SemanticUnavailable,
+    )
+
     try:
         result = service.search(params.q, params.mode, params.top_k)
         lookup_started = perf_counter()
