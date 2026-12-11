@@ -20,17 +20,13 @@ from travel_intelligence.qdrant.indexing import (
 class ExpandingDecodeTokenizer:
     """Simulate a tokenizer whose decoded slices need one extra token."""
 
-    def encode(
-        self, text, *, add_special_tokens, truncation, verbose
-    ):
+    def encode(self, text, *, add_special_tokens, truncation, verbose):
         values = list(range(6)) if text == "original" else text.split()
         if add_special_tokens:
             return ["cls", *values, "sep"]
         return values
 
-    def decode(
-        self, token_ids, *, skip_special_tokens, clean_up_tokenization_spaces
-    ):
+    def decode(self, token_ids, *, skip_special_tokens, clean_up_tokenization_spaces):
         return " ".join([*(str(value) for value in token_ids), "expanded"])
 
     def num_special_tokens_to_add(self, *, pair):
@@ -182,3 +178,21 @@ def test_upsert_is_replay_safe_and_reconciles():
     upsert_with_retry(api, "reviews", points, batch_size=1)
     assert len(api.points) == 1
     assert api.point("reviews", "point-1") is not None
+
+
+def test_zero_retries_means_one_attempt_and_stops_following_batches(monkeypatch):
+    from unittest.mock import Mock
+
+    from travel_intelligence.qdrant.provisioning import QdrantProvisioningError
+
+    api = Mock()
+    api.upsert_points.side_effect = OSError("fixture failure")
+    monkeypatch.setattr(
+        "travel_intelligence.qdrant.indexing.time.sleep",
+        lambda *_: pytest.fail("no retry sleep"),
+    )
+    with pytest.raises(QdrantProvisioningError, match="1 attempts"):
+        upsert_with_retry(
+            api, "fixture", [("1", [], {}), ("2", [], {})], batch_size=1, retries=0
+        )
+    assert api.upsert_points.call_count == 1

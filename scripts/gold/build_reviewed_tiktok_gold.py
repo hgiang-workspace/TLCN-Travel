@@ -1,42 +1,55 @@
-"""Build a new reviewed video release; never overwrite the previous Gold tables."""
+"""Build the TikTok reviewed-video fact and keyword bridge from pinned Silver."""
 
 import argparse
 import hashlib
 import json
+import re
+from pathlib import Path
 
+from pyspark.sql import functions as F
+
+from scripts.gold.build_google_trends_gold import write_gold_build
+from scripts.silver.commit_weather import signature
+from scripts.smoke.spark_iceberg_smoke import build_spark
+from travel_intelligence.gold import tiktok_video
 from travel_intelligence.gold.tiktok_video import (
     BRIDGE_SCHEMA,
     BRIDGE_TABLE,
     FACT_SCHEMA,
     FACT_TABLE,
-    SILVER_BUILD,
-    SILVER_SNAPSHOT,
+    VIDEO_SOURCE,
     project_videos,
 )
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--silver-snapshot-id", required=True, type=int)
+    parser.add_argument("--silver-build-id", required=True)
     parser.add_argument("--execute-writes", action="store_true")
     parser.add_argument("--expected-build-id")
     args = parser.parse_args()
-    build = (
-        "sha256:"
-        + hashlib.sha256(
-            json.dumps(
-                {
-                    "projection": "reviewed-video-v1",
-                    "silver_build": SILVER_BUILD,
-                    "silver_snapshot": SILVER_SNAPSHOT,
-                    "schemas": [FACT_SCHEMA, BRIDGE_SCHEMA],
-                },
-                sort_keys=True,
-            ).encode()
-        ).hexdigest()
-    )
-    if args.execute_writes and args.expected_build_id != build:
-        parser.error("Writes require the exact PLAN --expected-build-id")
-    from scripts.smoke.spark_iceberg_smoke import build_spark
+    if not 0 < args.silver_snapshot_id <= 2**63 - 1:
+        parser.error("--silver-snapshot-id must be a positive BIGINT")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.silver_build_id):
+        parser.error("Invalid --silver-build-id")
+
+    inputs = {
+        "contract_version": "reviewed-video-gold-v2",
+        "source": VIDEO_SOURCE,
+        "silver_snapshot_id": str(args.silver_snapshot_id),
+        "silver_build_id": args.silver_build_id,
+        "builder_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "projection_sha256": hashlib.sha256(Path(tiktok_video.__file__).read_bytes()).hexdigest(),
+        "writer_sha256": hashlib.sha256(
+            Path(write_gold_build.__code__.co_filename).read_bytes()
+        ).hexdigest(),
+    }
+    build = "sha256:" + hashlib.sha256(
+        json.dumps(inputs, sort_keys=True).encode()
+    ).hexdigest()
+    if args.expected_build_id is not None and args.expected_build_id != build:
+        raise ValueError("Gold build ID differs from expected build")
 
     spark = build_spark()
     try:
@@ -44,60 +57,55 @@ def main():
         spark.conf.set("spark.sql.session.timeZone", "UTC")
         source = (
             spark.read.format("iceberg")
-            .option("snapshot-id", str(SILVER_SNAPSHOT))
-            .load("travel.silver_v2.tiktok_video")
-            .where(f"silver_build_id = '{SILVER_BUILD}'")
+            .option("snapshot-id", inputs["silver_snapshot_id"])
+            .load(VIDEO_SOURCE)
+            .where(F.col("silver_build_id") == args.silver_build_id)
         )
         facts, links, labels = project_videos(
-            [r.asDict(recursive=True) for r in source.collect()], build
+            [row.asDict(recursive=True) for row in source.collect()],
+            build,
+            silver_build=args.silver_build_id,
+            silver_snapshot=args.silver_snapshot_id,
         )
-        if len(facts) != 3089 or len(links) != 3148:
-            raise ValueError("Pinned Silver counts differ from reviewed release")
-        frames = {
-            FACT_TABLE: spark.createDataFrame(facts, schema=FACT_SCHEMA),
-            BRIDGE_TABLE: spark.createDataFrame(links, schema=BRIDGE_SCHEMA),
+        if not facts or not links:
+            raise ValueError("Expected reviewed TikTok videos and keyword links")
+
+        frames = {}
+        counts = {}
+        writes = {}
+        table_inputs = {
+            FACT_TABLE: (facts, FACT_SCHEMA),
+            BRIDGE_TABLE: (links, BRIDGE_SCHEMA),
         }
-        report = {
+        for table, (rows, schema) in table_inputs.items():
+            partitions = max(1, (len(rows) + 1999) // 2000)
+            frame = spark.createDataFrame(
+                spark.sparkContext.parallelize(rows, partitions), schema=schema
+            ).cache()
+            counts[table] = frame.count()
+            if counts[table] != len(rows):
+                raise ValueError(f"Projection count mismatch for {table}")
+            if spark.catalog.tableExists(table):
+                if signature(spark.table(table).schema) != signature(frame.schema):
+                    raise ValueError(f"Existing {table} schema differs")
+            frames[table] = frame
+        if args.execute_writes:
+            for table, frame in frames.items():
+                schema = table_inputs[table][1]
+                ddl = f"""CREATE TABLE {table} ({schema}) USING iceberg
+                    TBLPROPERTIES ('format-version' = '2', 'write.parquet.compression-codec' = 'zstd')"""
+                writes[table] = write_gold_build(
+                    spark, table, ddl, frame.schema, frame, build, counts[table],
+                )
+        print(json.dumps({
             "mode": "WRITE" if args.execute_writes else "PLAN",
             "gold_build_id": build,
-            "silver_build_id": SILVER_BUILD,
-            "silver_snapshot": SILVER_SNAPSHOT,
-            "row_counts": {FACT_TABLE: len(facts), BRIDGE_TABLE: len(links)},
+            "build_inputs": inputs,
+            "row_counts": counts,
+            "write_results": writes,
             "relevance_counts": labels,
             "complete_videos": sum(f["total_engagement"] is not None for f in facts),
-            "api_pins_changed": False,
-        }
-        # Count/check every frame before publishing any table.
-        for table, frame in frames.items():
-            if frame.count() != report["row_counts"][table]:
-                raise ValueError("Projection count mismatch")
-        if args.execute_writes:
-            if any(spark.catalog.tableExists(t) for t in frames):
-                raise RuntimeError("Candidate table exists; stop, do not overwrite")
-            committed = {}
-            for table, frame in frames.items():
-                frame.writeTo(table).using("iceberg").create()
-                snapshot = int(
-                    spark.sql(
-                        f"SELECT snapshot_id FROM {table}.refs WHERE name = 'main'"
-                    ).first()["snapshot_id"]
-                )
-                committed[table] = snapshot
-                readback = (
-                    spark.read.format("iceberg")
-                    .option("snapshot-id", str(snapshot))
-                    .load(table)
-                )
-                if (
-                    frame.exceptAll(readback).limit(1).count()
-                    or readback.exceptAll(frame).limit(1).count()
-                ):
-                    raise RuntimeError(
-                        f"Readback mismatch; do not publish pins: {committed}"
-                    )
-            report["gold_snapshots"] = committed
-            report["status"] = "written_and_spark_verified"
-        print(json.dumps(report, indent=2))
+        }), flush=True)
     finally:
         spark.stop()
 

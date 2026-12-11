@@ -9,6 +9,7 @@ from pathlib import Path
 from pyspark.sql import functions as F
 from pyspark.sql.types import StructType
 
+from scripts.gold.build_google_trends_gold import write_gold_build
 from scripts.smoke.spark_iceberg_smoke import build_spark
 from travel_intelligence.ingestion.tripadvisor import canonical_json
 
@@ -31,6 +32,9 @@ def main():
 
     build_inputs = {
         "source": SOURCE,
+        "writer_sha256": hashlib.sha256(
+            Path(write_gold_build.__code__.co_filename).read_bytes()
+        ).hexdigest(),
         "silver_snapshot_id": str(args.silver_snapshot_id),
         "silver_build_id": args.silver_build_id,
         "builder_sha256": hashlib.sha256(
@@ -43,8 +47,8 @@ def main():
         canonical_json(build_inputs).encode("utf-8")
     ).hexdigest()
 
-    if args.execute_writes and args.expected_build_id != build_id:
-        raise ValueError("WRITE requires build ID from current PLAN")
+    if args.expected_build_id is not None and args.expected_build_id != build_id:
+        raise ValueError("Gold build differs from the supplied expected build")
 
     spark = build_spark()
     try:
@@ -64,10 +68,7 @@ def main():
         if source.select("event_sk").distinct().count() != source_count:
             raise ValueError("Duplicate Silver event keys")
 
-        selected = source.where(
-            (F.col("mapping_status") == "mapped")
-            & F.col("geo_id").isNotNull()
-        )
+        selected = source.where(F.col("geo_id").isNotNull())
 
         if selected.where(
             F.col("start_date").isNull()
@@ -148,58 +149,9 @@ def main():
 
         gold = gold.select(*expected.fieldNames())
 
-        def same(left, right):
-            return (
-                left.count() == gold_count
-                and not left.exceptAll(right).limit(1).count()
-                and not right.exceptAll(left).limit(1).count()
-            )
-
-        result = {
-            "status": "plan_only",
-            "snapshot_id": None,
-            "spark_snapshot_verified": False,
-        }
-
+        result = {"status": "plan_only", "snapshot_id": None, "spark_snapshot_verified": False}
         if args.execute_writes:
-            spark.sql(ddl)
-            existing = (
-                spark.table(TARGET)
-                .where(F.col("gold_build_id") == build_id)
-                .select(*gold.columns)
-            )
-
-            if existing.limit(1).count():
-                if not same(existing, gold):
-                    raise ValueError("Existing build differs; refusing write")
-                result["status"] = "already_present"
-            else:
-                gold.writeTo(TARGET).append()
-                result["status"] = "written"
-
-            spark.catalog.refreshTable(TARGET)
-            refs = spark.sql(
-                f"SELECT snapshot_id FROM {TARGET}.refs WHERE name = 'main'"
-            ).collect()
-
-            if len(refs) != 1:
-                raise ValueError("Cannot resolve committed Gold snapshot")
-
-            snapshot_id = int(refs[0]["snapshot_id"])
-            committed = (
-                spark.read.option("snapshot-id", str(snapshot_id))
-                .table(TARGET)
-                .where(F.col("gold_build_id") == build_id)
-                .select(*gold.columns)
-            )
-
-            if not same(committed, gold):
-                raise ValueError("Verification failed; inspect before retry")
-
-            result.update(
-                snapshot_id=snapshot_id,
-                spark_snapshot_verified=True,
-            )
+            result = write_gold_build(spark, TARGET, ddl, expected, gold, build_id, gold_count)
 
         coverage = gold.agg(
             F.countDistinct("geo_id").alias("geography_count"),
@@ -217,13 +169,14 @@ def main():
             "excluded_rows": source_count - gold_count,
             **coverage,
             "gold_ddl_verified": True,
+            "row_counts": {TARGET: gold_count},
             "write_result": result,
             "trino_verified": False,
             "note": (
                 "Source-reported dates; precision remains unverified. "
                 "Month fields support monthly overlays, not causal claims."
             ),
-        }, ensure_ascii=True, indent=2, default=str))
+        }, ensure_ascii=True, indent=None if args.execute_writes else 2, default=str))
     finally:
         spark.stop()
 

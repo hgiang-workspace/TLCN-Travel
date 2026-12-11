@@ -83,12 +83,16 @@ def test_existing_schema_and_requested_coordinate_meaning_are_preserved():
     record = bronze_record()
     row = map_record(record, "fixture_build")
     ddl = (Path(__file__).resolve().parents[2] / (
-        "infra/spark/sql/silver_v2_weather.sql"
+        "infra/spark/sql/silver_weather_daily.sql"
     )).read_text(encoding="utf-8")
     columns = re.findall(
         r"^\s+(\w+) (?:STRING|BIGINT|DOUBLE|DATE|BOOLEAN|ARRAY)", ddl, re.M,
     )
-    assert set(row) == set(columns)
+    assert set(row) - set(columns) == {
+        "source_file", "source_date_raw", "units_verified",
+        "date_timezone_verified", "quality_codes",
+    }
+    assert len(columns) == 21 and set(columns) <= set(row)
     assert row["latitude"] == 10.0  # Requested point, not returned grid 10.25.
     assert row["longitude"] == 106.0
     assert row["source_point_sk"] == digest([

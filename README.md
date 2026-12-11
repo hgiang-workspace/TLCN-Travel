@@ -13,20 +13,11 @@ uv run pytest
 uv run python -c "import travel_intelligence; print(travel_intelligence.__name__)"
 ```
 
-## G01 lakehouse compatibility spike
+## Lakehouse runtime
 
-TASK-001 adds a minimal MinIO, PostgreSQL JDBC Catalog, Spark/Iceberg, and Trino
-integration stack. Copy `.env.example` to `.env`, replace every credential, and
-run the complete compatibility gate:
-
-```bash
-./scripts/g01/run-g01.sh
-```
-
-The runner builds and starts the stack, executes G01-01 through G01-08, restarts
-the persistent services without deleting volumes, and writes non-secret evidence
-to `tests/e2e/evidence/g01/`. See `docs/technical/compatibility-matrix.md` for the
-verified dependency set and `infra/runtime.lock` for the runtime lock manifest.
+The Compose stack connects MinIO, the PostgreSQL JDBC Catalog, Spark/Iceberg,
+and Trino. Copy `.env.example` to `.env` and set the credentials before starting
+the stack. See `infra/runtime.lock` for the runtime versions.
 
 The Spark History Server is available at `http://localhost:18080`. Spark event
 logs are stored in the persistent `spark_events` volume and remain available
@@ -46,20 +37,9 @@ docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   up -d spark-master spark-worker spark
 ```
 
-Submit Python jobs from the stable `spark` driver service so executors can
-connect back to its fixed RPC and block-manager ports:
-
-```bash
-docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
-  exec -T spark /opt/entrypoint.sh driver \
-  /workspace/scripts/smoke/spark_iceberg_smoke.py verify
-```
-
-Application code chooses `SPARK_MASTER_URL` from the environment and falls back
-to `local[2]` only outside the Compose Standalone runtime.
-
-Product logic, source ingestion, orchestration, and serving applications remain
-out of scope.
+Submit Python jobs from the `spark` driver service so executors can connect to
+its RPC and block-manager ports. Application code chooses `SPARK_MASTER_URL`
+from the environment and falls back to `local[2]` outside Compose.
 
 ## Qdrant infrastructure
 
@@ -198,18 +178,20 @@ For a fresh deployment:
    documented setup. Configure `DAGSTER_DB_USER=dagster_m1`,
    `DAGSTER_DB_NAME=dagster_metadata` and a secret `DAGSTER_DB_PASSWORD` in local
    `.env`. Never commit credentials.
-2. Build only the Dagster image. The database/role initialization below is
-   idempotent and checks existing ownership/privileges; it never resets passwords.
-   Supply existing PostgreSQL administrator credentials as exported environment
-   variables `ICEBERG_DB_USER`/`ICEBERG_DB_PASSWORD` through your secure setup.
-   They are passed only to the one-off initialization container, not the services.
+2. Build the existing Spark base image first (`docker compose --env-file .env
+   -f infra/compose/compose.lakehouse.yaml build spark`), then the Dagster images.
+   The database/role initialization below is idempotent and checks existing
+   ownership/privileges; it never resets passwords. The current Compose code
+   service receives `ICEBERG_DB_USER`/`ICEBERG_DB_PASSWORD` from `.env` for Spark
+   catalog access and initialization. Do not override them with empty host env
+   values via `run -e NAME`. Configure a nonempty `DAGSTER_DB_PASSWORD` first.
 
 ```bash
 docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   -f infra/compose/compose.dagster.yaml build dagster-webserver dagster-code
 docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   -f infra/compose/compose.dagster.yaml run --rm --no-deps \
-  -e ICEBERG_DB_USER -e ICEBERG_DB_PASSWORD --entrypoint python \
+  --entrypoint python \
   dagster-code /opt/dagster/app/init_metadata.py --execute
 docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
   -f infra/compose/compose.dagster.yaml run --rm --no-deps --entrypoint dagster \
@@ -326,20 +308,38 @@ Read-only live tests (after startup) and an opt-in disposable clean-volume check
 
 ```bash
 SEMANTIC_API_TEST_URL=http://127.0.0.1:8000 uv run pytest -q tests/integration/test_semantic_api.py
-node tests/e2e/semantic_playground.mjs
 uv run python -m scripts.smoke.semantic_clean_volume --execute
 ```
 
-The browser test requires Chrome and Node22; paths/URLs can be configured using
-`CHROME_BIN`, `SEMANTIC_UI_TEST_URL`, `SEMANTIC_BROWSER_OUTPUT`. Screenshots are
-local artifacts that can contain displayed review text. The clean-volume check
-creates a unique test volume, proves missing state fails closed, provisions the
-real model through the existing downloader, and compares its actual fingerprint.
+The clean-volume check creates a unique test volume, proves missing state fails
+closed, provisions the real model through the existing downloader, and compares
+its actual fingerprint.
 It never indexes or copies ACTIVE state; it leaves the test model volume for
 inspection and stops only its own disposable API container.
 
-The application services extend the existing lakehouse Compose project; they
-do not initialize or mutate lakehouse data. Copy `.env.example` to `.env`, keep
+The application services extend the `travel-lakehouse` Compose project. The
+base Compose file includes Kafka, available as `kafka:9092` within the project
+and as `travel-lakehouse-kafka` in Docker.
+
+From the repository root, manage the full project with:
+
+```bash
+docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.dagster.yaml \
+  -f infra/compose/compose.app.yaml \
+  up -d
+```
+
+On a host upgrading from `travel-lakehouse-g01` and `weather-kafka`, keep both
+old projects stopped. Add `-f infra/compose/compose.reuse-volumes.yaml` after
+the other Compose files whenever creating or recreating services so they reuse
+the existing volumes. Include both the Dagster file and the volume override
+when using the override. Fresh installations use new project volumes.
+
+The application services read published lakehouse data. They
+do not initialize or mutate lakehouse data. On a fresh installation, copy
+`.env.example` to `.env`. Keep
 the approved TripAdvisor build/snapshot pins, then run:
 
 ```bash
@@ -566,3 +566,537 @@ with verified readback for all 25 tables and counts matching PLAN; calendars wer
 already present. Video test output, Trino and rerun acceptance are pending.
 Comment/cohort migration is not yet
 implemented; existing APIs and the word cloud remain on their current pins.
+
+### Fresh clone versus existing data
+
+Starting Dagster does not restore Bronze objects, Iceberg tables/snapshots, model
+artifacts or Qdrant generation state. See
+`docs/tasks/Dagster_Clean_Clone_Readiness_Audit.md` for the checked prerequisites
+and remaining clean-environment blockers. Clone the committed revision containing
+all required changes; local uncommitted/untracked files are not reproduced by Git.
+Rebuild `dagster-code` after changing `src/` or `configs/` because those paths are
+copied into its image; restarting only reloads bind-mounted orchestration/scripts.
+No fresh-machine end-to-end acceptance is claimed from current-host service health.
+
+
+## Weather streaming PostgreSQL schema
+
+On a fresh machine with an empty PostgreSQL volume, the Compose `postgres`
+service creates the `weather_streaming` database and all five tables in its
+`weather_streaming` schema during startup. It loads the locations in
+`ingestion/collectors/openmeteo/province_long_lat.csv` with their matching
+ingestion status rows. Start PostgreSQL and verify it from the repository root:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml up -d --wait postgres
+python3 scripts/postgres/weather_streaming_schema.py --compose --database weather_streaming --check
+```
+
+An existing PostgreSQL volume skips the initial bootstrap. For an existing
+database, `--apply` can initialize the same schema using the shared SQL file.
+
+To load the city CSV into an existing `weather_streaming` database, stream it
+to the same seed script from the repository root:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -v seed_from_stdin=1 -U "$POSTGRES_USER" -d weather_streaming -f /docker-entrypoint-initdb.d/load-weather-cities.sql' \
+  < ingestion/collectors/openmeteo/province_long_lat.csv
+```
+
+The seed uses the travel geography ID as `city_id` and sets the timezone to
+`Asia/Ho_Chi_Minh` for new rows. Reruns preserve existing city and ingestion
+status rows.
+
+Use `scripts/postgres/weather_streaming_schema.py` with the name of an existing
+database. `--check` verifies the five tables, column types, nullability, and keys
+in a read-only transaction. `--apply` creates the `weather_streaming` schema and
+its tables in one transaction, or verifies an existing installation. A partial
+or incompatible installation is reported as an error.
+
+For a database in the Compose `postgres` service, set `WEATHER_DB` to its name
+and run from the repository root:
+
+```bash
+python3 scripts/postgres/weather_streaming_schema.py --compose --database "$WEATHER_DB" --apply
+python3 scripts/postgres/weather_streaming_schema.py --compose --database "$WEATHER_DB" --check
+```
+
+For a direct connection, omit `--compose` and configure the local `psql` client
+with `PGHOST`, `PGPORT`, `PGUSER`, and a libpq password file if required.
+
+Insert each `weather_streaming.cities` row and its matching
+`weather_streaming.ingestion_status` row in the same transaction. The foreign
+key from `cities` to `ingestion_status` is checked at commit, so an ingestion
+status row can be inserted after its city while enforcing the one-to-one
+relationship.
+
+## Open-Meteo forecast client
+
+With Compose PostgreSQL running and `weather_streaming.cities` seeded, run one
+fetch from the repository root. The city filter is useful for a live check:
+
+```bash
+uv run --locked --with-requirements scripts/weather/requirements.txt \
+  python -m travel_intelligence.ingestion.openmeteo_forecast \
+  --city-id vn-travel-geo:ha-noi
+```
+
+The JSON contains `hourly` (24 rows for today in Vietnam, with temperature and
+rain) and `daily` (seven rows from tomorrow, with temperature min/max, rain and
+maximum 10 m wind speed). `forecast_time` and `fetched_at` are UTC timestamps.
+`forecast_date` is a Vietnam calendar date. Omit `--city-id` to fetch the catalog
+one city at a time. This client runs once per invocation and prints to stdout.
+
+Run the focused unit tests with `uv run --locked pytest -q
+tests/unit/test_openmeteo_forecast.py`.
+
+## Weather Kafka producer
+
+With PostgreSQL, Kafka and both weather topics ready, start a Kafka reader in
+one terminal before running the producer. Use `weather.raw.daily` in place of
+`weather.raw.hourly` to inspect daily messages:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server kafka:9092 --topic weather.raw.hourly \
+  --partition 0 --offset latest --property print.key=true --timeout-ms 90000
+```
+
+From another terminal at the repository root, run one real publish for Hanoi:
+
+```bash
+flock -n /tmp/travel-weather-producer.lock \
+  uv run --locked --with-requirements scripts/weather/requirements.txt \
+  --with-requirements scripts/kafka/requirements.txt \
+  python -m travel_intelligence.ingestion.weather_producer \
+  --city-id vn-travel-geo:ha-noi
+```
+
+The producer prints one result per city. When a city's forecast is unchanged,
+it reports `unchanged` with `published: 0`, and the reader sees no new message
+for that city. Check the saved metrics and ingestion status:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d weather_streaming' <<'SQL'
+SELECT record_key, last_payload, published_at
+FROM weather_streaming.producer_state
+WHERE city_id = 'vn-travel-geo:ha-noi'
+ORDER BY published_at DESC LIMIT 10;
+
+SELECT city_id, status, last_checked_at, last_success_at, last_published_at, error_message
+FROM weather_streaming.ingestion_status
+WHERE city_id = 'vn-travel-geo:ha-noi';
+SQL
+```
+
+`last_payload` contains only the weather metrics. The producer saves state for
+acknowledged Kafka messages in the same PostgreSQL statement as the ingestion
+status. If a process stops after an acknowledgment and before the save, a
+subsequent run may send that record again.
+
+For hourly operation, add this line with `crontab -e` after replacing the repo
+path and verifying the paths to `flock` and `uv`. The cron run processes the
+full catalog and uses the same lock as the manual run:
+
+```cron
+0 * * * * cd /absolute/path/to/travel-intelligent-lakehouse && /usr/bin/flock -n /tmp/travel-weather-producer.lock /usr/bin/uv run --locked --with-requirements scripts/weather/requirements.txt --with-requirements scripts/kafka/requirements.txt python -m travel_intelligence.ingestion.weather_producer >> "$HOME/weather-producer.log" 2>&1
+```
+
+If you changed the Kafka host port, pass `--bootstrap-server 127.0.0.1:<port>`.
+
+## Weather Spark consumer
+
+Use the Compose files that started the current project. For a project reusing
+the earlier volumes, include the volume override as shown below. For a fresh
+project, omit the last `-f` pair. From the repository root, define `compose`
+in each Bash terminal where you use the array:
+
+```bash
+compose=(docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.dagster.yaml \
+  -f infra/compose/compose.app.yaml \
+  -f infra/compose/compose.reuse-volumes.yaml)
+```
+
+To attach the checkpoint volume for the first time, wait for any application
+using the `spark` driver to finish and recreate just that container. Set the
+mount owner to the Spark UID once:
+
+```bash
+"${compose[@]}" up -d --no-deps --force-recreate --wait spark
+"${compose[@]}" exec -T --user 0 spark chown 185:185 /var/lib/weather-checkpoints
+```
+
+Start the consumer in a terminal. Use one instance at a time for the two
+checkpoints. The first launch reads the retained Kafka offsets and Maven may
+download the Kafka connector. The Spark driver and worker images already
+include the matching Hadoop 3.3.4 client JARs:
+
+```bash
+"${compose[@]}" exec \
+  -e SPARK_APPLICATION_CORES=1 -e SPARK_EXECUTOR_CORES=1 -e SPARK_EXECUTOR_MEMORY=1g \
+  -e SPARK_DRIVER_PORT=0 -e SPARK_BLOCK_MANAGER_PORT=0 \
+  spark /opt/spark/bin/spark-submit \
+  --conf spark.jars.ivy=/tmp/weather-streaming-ivy \
+  --exclude-packages org.apache.hadoop:hadoop-client-api,org.apache.hadoop:hadoop-client-runtime \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.9 \
+  /workspace/scripts/weather/consume_forecasts.py
+```
+
+If Ivy reports `Host repo1.maven.org not found`, check DNS and access to Maven
+Central from `spark`. Once access is restored, retry the consumer in the same
+container to reuse the Ivy cache.
+
+Run the weather producer for Hanoi and allow a 60-second trigger interval.
+The consumer skips invalid messages with their topic, partition, and offset.
+Hourly forecasts before today's Vietnam date and daily forecasts through today
+are expired. The hourly `rain` and daily `rain_sum` fields are stored as
+`precipitation` and `precipitation_sum`, respectively. Check the stored rows
+in PostgreSQL:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d weather_streaming' <<'SQL'
+SELECT city_id, forecast_time, temperature_2m, precipitation, fetched_at, processed_at
+FROM weather_streaming.hourly_forecast
+WHERE city_id = 'vn-travel-geo:ha-noi' ORDER BY forecast_time LIMIT 5;
+
+SELECT city_id, forecast_date, temperature_2m_max, temperature_2m_min,
+       precipitation_sum, wind_speed_10m_max, fetched_at, processed_at
+FROM weather_streaming.daily_forecast
+WHERE city_id = 'vn-travel-geo:ha-noi' ORDER BY forecast_date LIMIT 7;
+SQL
+```
+
+To check recovery, stop the consumer with Ctrl+C and run the same `spark-submit`
+command. The queries resume from their `hourly` and `daily` checkpoints. Verify
+that the same or older `fetched_at` leaves existing rows and `processed_at`
+unchanged. A PostgreSQL failure fails the transaction and leaves the Spark batch
+eligible for replay from its checkpoint.
+
+## Weather REST API
+
+In `.env`, set `WEATHER_DATABASE_URL` to
+`postgresql://weather_api:<url-encoded-password>@postgres:5432/weather_streaming`,
+replacing the placeholder with the password. Set it before the first Compose
+startup to provision the reader automatically. On a fresh PostgreSQL volume,
+`provision-weather-api-role.sh` runs after the city seed, applies the reader
+grants, and sets the password from that URL. A blank DSN or a DSN for an external
+server skips local provisioning.
+
+For an existing PostgreSQL volume that still needs a reader, run the same grants
+script from the repository root and set the password interactively. Reapplying
+the grants leaves an existing password in place.
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec -T postgres sh -ec \
+  'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d weather_streaming' \
+  < scripts/postgres/weather_api_role.sql
+
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  exec postgres sh -ec \
+  'exec psql -X -U "$POSTGRES_USER" -d weather_streaming -c "\password weather_api"'
+```
+
+With an existing stack running, rebuild the API service using the same Compose
+files used to start it. Include the existing volume override if the stack uses it.
+
+```bash
+docker compose --env-file .env \
+  -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.app.yaml \
+  up -d --no-deps --build api
+```
+
+```bash
+api=http://localhost:8000
+weather="$api/api/v1/weather"
+city=vn-travel-geo:ha-noi
+
+curl -fsS "$weather/cities"
+curl -fsS "$weather/cities/$city/hourly"
+curl -fsS "$weather/cities/$city/daily"
+curl -fsS "$weather/cities/$city/ingestion-status"
+curl -i "$weather/cities/unknown-city/hourly"
+curl -i "$api/ready"
+```
+
+Hourly returns today's Vietnam window with an expected count of 24. Daily
+starts tomorrow and covers the next seven Vietnam calendar days. UTC timestamps
+use `Z`. Temperature is in Celsius, rain in millimeters and wind in km/h. A known
+city without forecast rows returns `200` with `items: []`. An unknown city
+returns `404`. Weather returns `503` if the database connection or query fails.
+Subsequent requests can acquire a new connection when PostgreSQL is back.
+`/ready` continues to check Gold on Trino. `last_published_at` tracks the Kafka
+producer, while each forecast's `processed_at` tracks the stored forecast.
+
+## Import JSON snapshots into Bronze through Dagster
+
+`import_bronze` imports existing JSON snapshots for TripAdvisor, Foody, TikTok,
+Vexere, Google Trends and tourism events. It also accepts combined Google Trends
+CSV snapshots. Supply a source export that matches its adapter.
+
+The input directory is selected by `DAGSTER_OBSERVATION_INPUT_DIR` and mounted
+read-only at `/opt/dagster/inputs` in `dagster-code`. The default host directory
+is `data/dagster-observation-inputs`. Place the JSON file there before launching.
+Do not mount credentials or arbitrary host directories as ingestion inputs.
+
+After changing `src/`, rebuild the code service to load the updated code from
+its image. Use the same Compose files you used to start the stack, including
+`compose.reuse-volumes.yaml` if it uses existing G01 volumes. For a stack
+started with the lakehouse and Dagster files:
+
+```bash
+docker compose --env-file .env -f infra/compose/compose.lakehouse.yaml \
+  -f infra/compose/compose.dagster.yaml up -d --no-deps --build dagster-code
+```
+
+Open the existing Dagster UI, reload its code location, select `import_bronze`
+and supply Run Config (replace the file/source/date with your real input):
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: tripadvisor
+      snapshot: tripadvisor/tripadvisor_comments.json
+      ingest_date: "2026-11-12"
+      execute_writes: true
+```
+
+A manual write Run publishes Parquet and an accepted manifest in the initialized
+`BRONZE_BUCKET`, then reads back and validates the objects in the same Run.
+Default `execute_writes: false` only validates/adapts the local JSON. An unchanged
+already-published batch returns `already_published` only after readback succeeds.
+It reports `rows_updated: 0` and logs `Thành công, không có dữ liệu mới được cập nhật`.
+Rerun an interrupted batch with the same source, input bytes and `ingest_date`;
+the writer reuses valid stored bytes/timestamps and refuses conflicting objects.
+If a published Parquet is missing/corrupt, the Run fails rather than claiming
+success or silently overwriting it. There is no automatic retry or downstream
+Silver materialization. Output metadata supplies the accepted manifest/object
+pins for the next stage; no raw review text is written to Dagster metadata.
+
+The shared single-file CLI uses the same adapters and Bronze writer as Dagster.
+With MinIO credentials exported,
+publish a real snapshot using:
+
+```bash
+uv run python -m scripts.ingestion.publish tripadvisor /path/to/tripadvisor.json \
+  --allow-local-source --ingest-date YYYY-MM-DD
+```
+
+Replace `YYYY-MM-DD` with the intended ingestion date and retain it on an
+interrupted batch rerun. Connection options are `--endpoint`, `--bucket` and
+`--secure`. The bucket defaults to `BRONZE_BUCKET`, then `S3_BUCKET`, then
+`travel-lakehouse`. Use Dagster `import_bronze` with `execute_writes: false`
+to validate an input file before publishing.
+
+### Reviewed TikTok and Vexere
+
+Copy the source files into the existing Dagster input directory using the
+relative paths below, or update the paths in Run Config. The reviewed TikTok
+snapshot is checked against the cleaned export for video metrics, associations
+and comments. Vexere route decisions retain the source row index and record
+hash used to associate them with transport offers in Silver.
+
+Use `import_bronze` or materialize `bronze_ingestion` with the following config
+for TikTok:
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: tiktok_reviewed
+      snapshot: tiktok/tiktok_reviewed_v2.json
+      cleaned_snapshot: tiktok/tiktok_cleaned.json
+      ingest_date: "2026-11-29"
+      execute_writes: false
+```
+
+Use a separate run for Vexere:
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: vexere_route
+      snapshot: vexere/vexere_route.json
+      ingest_date: "2026-11-29"
+      execute_writes: false
+```
+
+Set `ingest_date` to the ingestion date in `Asia/Ho_Chi_Minh` and keep it for
+retries of that batch. Check `accepted_records`, `input_sha256` and, for TikTok,
+`cleaned_sha256` in the dry-run metadata. Set `execute_writes: true` to publish.
+The accepted manifests are under `bronze/_manifests/tiktok/` and
+`bronze/_manifests/vexere/`. Check for `state: VERIFIED` and record types
+`reviewed_video_snapshot` and `route_decision`, respectively. Rerun with the same
+inputs to confirm `already_published` and `rows_updated: 0`.
+
+For a TikTok batch with original crawl evidence, use `raw_snapshot` in place
+of `cleaned_snapshot`. Its SHA-256 must match `metadata.source_sha256` in the
+reviewed file. That batch publishes as `reviewed_video_v1`. Vexere transport
+offers use `source: vexere` and publish as `transport_offer`.
+
+## Tourism events ingestion
+
+Copy the raw snapshot into the Dagster input folder:
+
+```bash
+install -D -m 0644 data/raw/tourism_events.json \
+  data/dagster-observation-inputs/tourism_events/tourism_events.json
+```
+
+Use this run config in `import_bronze` or when materializing `bronze_ingestion`.
+Set `ingest_date` to the intended ingestion date.
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: tourism_events
+      snapshot: tourism_events/tourism_events.json
+      ingest_date: "2026-11-26"
+      execute_writes: true
+```
+
+Bronze keeps one row per event with the original JSON payload and uses
+`event_id` as the source record ID. The adapter requires event identity,
+name, type, province, source, URL, valid start and end dates, and a crawl
+timestamp with timezone. Duplicate event IDs in the same file reject the
+snapshot. Optional fields such as `image_url` may be null.
+
+The default bucket is `travel-lakehouse`. Parquet keys use
+`bronze/tourism_events/ingest_date=<date>/batch_id=<batch_id>/part-*.parquet`.
+The manifest is `bronze/_manifests/tourism_events/<batch_id>.json`.
+The opt-in Dagster integration test accepts
+`TLCN_TOURISM_EVENTS_TEST_SNAPSHOT` as a path relative to its fixture input mount.
+
+## Google Trends ingestion (2020–2026)
+
+To export all 64 existing cached series (5,312 observations) for one Dagster run:
+
+```bash
+uv run python -m travel_intelligence.ingestion.google_trends \
+  --output data/google_trends_csv \
+  --start 2020-01-01 --end 2026-11-25 \
+  --cache-only \
+  --csv-output data/dagster-observation-inputs/google_trends/google_trends.csv
+```
+
+The date range selects the original query window. Cache-only export fails on a
+missing query and leaves the previous combined file available. Each row carries
+the query metadata, collection timestamp, observation date and interest score.
+Open `bronze_ingestion` or `import_bronze` and use:
+
+```yaml
+ops:
+  bronze_importing:
+    config:
+      source: google_trends
+      snapshot: google_trends/google_trends.csv
+      ingest_date: "2026-11-26"
+      execute_writes: true
+```
+
+In the default bucket `travel-lakehouse`, new Parquet objects use
+`bronze/google_trends/ingest_date=<date>/batch_id=<batch_id>/part-*.parquet`.
+The manifest is `bronze/_manifests/google_trends/<batch_id>.json`.
+Existing manifests continue to point to the original Parquet keys, including
+keys under `interest_over_time/`. The job validates the full CSV before writing
+one Bronze batch per query. Reusing the same CSV skips previously committed
+batches. After an interrupted write, rerun with its original `ingest_date`.
+The summary includes `published_batches`, `skipped_batches`, and `rows_updated`.
+
+The collector's `--snapshot-dir` option still exports per-query JSON snapshots,
+which the same job accepts. For the opt-in Dagster integration test, mount
+a small Trends CSV containing at least two queries alongside the other test
+snapshots and set
+`TLCN_GOOGLE_TRENDS_TEST_SNAPSHOT` to its path relative to the mounted directory.
+
+To collect and write Bronze locally:
+
+```bash
+uv run python -m travel_intelligence.ingestion.google_trends --province 'Hà Nội'
+```
+
+The default destination list is `configs/geography/province_aliases.yaml`;
+`province.yaml` is not present in this repository. This is the project's travel
+geography list (including destinations such as Phú Quốc), not an administrative
+province registry. Supply `--provinces path/to/province.yaml` for another list:
+accepts `geographies: [{geo_id: ..., geo_name: ...}]`,
+`provinces: [{id: ..., name: ...}]`, or a YAML list of names.
+Omit `--province` to ingest every configured destination.
+
+Defaults: keyword `du lịch {province}`, searches originating in Vietnam (`VN`),
+web search, all categories, 2020-01-01 through min(2026-12-31, today).
+Use `--keyword-template '{province}'` to search place names alone.
+This measures interest in destination keywords, not searches from each province.
+The entire time range is requested together; Google chooses the returned time
+resolution. The CSV snapshot and Bronze payload store timestamps and interest
+scores. No future observations or missing-series zeros are generated.
+
+Each query writes a UTF-8 CSV under `data/google_trends/raw/`, with one row per
+timeline point and columns for destination, keyword, search origin, category,
+timezone, collection timestamp, UTC date and interest score. An existing JSON cache for the same query is reused
+to create the CSV without a new Google Trends request. Source-aligned Bronze Parquet
+and manifests use the existing Bronze writer under `data/google_trends/objects/`.
+Reruns with the same query reuse that cache and publication is idempotent.
+For a fresh collection of the same historical window, supply a new `--output`
+directory; revised Google responses form a separate Bronze batch, not an overwrite.
+Consumers must select the intended batch rather than sum repeated collections.
+
+Add `--minio` to publish to an existing bucket using `MINIO_ENDPOINT`,
+`MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, and `S3_BUCKET` from the environment.
+To load the repo `.env`, run with `uv run --env-file .env python -m
+travel_intelligence.ingestion.google_trends --minio`. No bucket is created.
+
+Collection uses `pytrends==4.9.2` (`TrendReq(hl="vi-VN", tz=420)`),
+with a 15-second interval between destination requests. `--max-retries 3`
+allows three total attempts; `--retry-delay 60` waits 60 seconds between attempts
+only for `TooManyRequestsError`. Initialization, `build_payload()` and
+`interest_over_time()` are inside the retry block. Other errors stop immediately;
+exhausted retries raise an error and retain previously completed destinations.
+No sleep occurs after the last failed attempt. Install dependencies with `uv sync`.
+Pytrends uses unofficial Google endpoints, which may change; real-source
+collection is NOT VERIFIED. No proxy rotation or CAPTCHA bypass is used.
+Google's official API alpha has a rolling five-year window, which cannot cover
+all of 2020–2026: https://developers.google.com/search/apis/trends .
+Scores are normalized 0–100 within each individual query window and cannot be
+compared directly between independent destination requests; they are not search
+counts: https://support.google.com/trends/answer/4365533 .
+
+
+## Branch integration (2026-12-11)
+
+Merged `feature/docker-env-pipeline` into `frontend` with the owner's explicit
+Kafka/streaming exception. Streaming is optional through `WEATHER_DATABASE_URL`;
+historical Weather/Trends retain their joint conformed selection and rollback.
+Existing Events, transport and social release pins, five-Fact serving, and
+repository instructions are retained. Incoming weather tests are reconciled with
+the retained historical API contract. This merge does not publish a data release.
+
+Verification on the combined tree:
+
+```powershell
+.venv/Scripts/python.exe -m pytest tests/unit/test_five_primary_facts.py tests/unit/test_five_fact_chart_sources.py tests/unit/test_weather_trends_cutover.py tests/unit/test_weather_api.py tests/unit/test_business_analytics.py tests/unit/test_analytics_v5_cutover.py tests/unit/test_api_tripadvisor_places.py tests/unit/test_foody_geography_api.py -q -p no:cacheprovider --tb=short
+.venv/Scripts/python.exe -m ruff check src/travel_intelligence/api/config.py src/travel_intelligence/api/main.py src/travel_intelligence/api/routes/transport.py src/travel_intelligence/api/routes/trends.py src/travel_intelligence/api/routes/weather.py
+# From frontend/:
+npm.cmd test -- --reporter=dot
+npm.cmd run build
+```
+
+Observed: 87 selected Python tests and 58 frontend tests passed; targeted Ruff
+and frontend build passed. Test charts emitted zero-size container warnings;
+the production build emitted a chunk-size warning. Docker, Kafka, Spark/Trino,
+real-data ingestion and streaming end-to-end behavior are NOT VERIFIED by these
+checks. Existing untracked data, logs and temporary outputs were left outside
+commits. PRD and Architecture documents at the prescribed paths remain absent.

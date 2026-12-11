@@ -7,6 +7,7 @@ from asyncio import to_thread
 from contextlib import asynccontextmanager
 from typing import Any
 
+import asyncpg
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -24,6 +25,9 @@ from travel_intelligence.api.routes.social import router as social_router
 from travel_intelligence.api.routes.transport import router as transport_router
 from travel_intelligence.api.routes.trends import router as trends_router
 from travel_intelligence.api.routes.weather import router as weather_router
+from travel_intelligence.api.routes.weather_streaming import (
+    router as weather_streaming_router,
+)
 from travel_intelligence.api.weather_trends import initialize_backend
 
 
@@ -50,7 +54,18 @@ def create_app(
                 logging.getLogger(__name__).warning(
                     "Semantic initialization unavailable"
                 )
-        yield
+        if getattr(resolved_settings, "weather_database_url", None):
+            app.state.weather_pool = await asyncpg.create_pool(
+                dsn=resolved_settings.weather_database_url,
+                min_size=0,
+                max_size=4,
+            )
+        try:
+            yield
+        finally:
+            if app.state.weather_pool is not None:
+                await app.state.weather_pool.close()
+                app.state.weather_pool = None
 
     app = FastAPI(
         title="Travel Intelligence API",
@@ -64,6 +79,7 @@ def create_app(
     app.state.weather_trends_fallback = False
     app.state.business_analytics = None
     app.state.semantic_search = semantic_service
+    app.state.weather_pool = None
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.cors_origins),
@@ -81,6 +97,7 @@ def create_app(
     app.include_router(events_router)
     app.include_router(weather_router)
     app.include_router(analytics_router)
+    app.include_router(weather_streaming_router)
 
     return app
 

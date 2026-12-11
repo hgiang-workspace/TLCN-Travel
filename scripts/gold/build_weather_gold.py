@@ -9,6 +9,7 @@ from pathlib import Path
 from pyspark.sql import functions as F
 from pyspark.sql.types import StructType
 
+from scripts.gold.build_google_trends_gold import write_gold_build
 from scripts.smoke.spark_iceberg_smoke import build_spark
 from travel_intelligence.gold.weather_monthly import aggregate_months
 from travel_intelligence.silver.weather import digest
@@ -17,10 +18,11 @@ SOURCE = "travel.silver_v2.weather_daily"
 TARGET = "travel.gold_v2.fact_weather_monthly"
 SOURCE_FILES = {
     "builder_sha256": "scripts/gold/build_weather_gold.py",
+    "writer_sha256": "scripts/gold/build_google_trends_gold.py",
     "aggregation_sha256": "src/travel_intelligence/gold/weather_monthly.py",
     "shared_digest_sha256": "src/travel_intelligence/silver/weather.py",
     "csv_adapter_sha256": "src/travel_intelligence/ingestion/weather.py",
-    "canonical_json_sha256": "src/travel_intelligence/ingestion/tripadvisor.py",
+    "canonical_json_sha256": "src/travel_intelligence/ingestion/adapters.py",
     "capture_spec_sha256": "src/travel_intelligence/ingestion/open_meteo_capture.py",
     "request_spec_sha256": "src/travel_intelligence/ingestion/open_meteo_request.py",
     "ddl_sha256": "infra/spark/sql/gold_v2_weather.sql",
@@ -58,8 +60,8 @@ def main() -> None:
         "statistic_precision_decimal_places": 6,
     }
     build_id = digest(build_inputs)
-    if args.execute_writes and args.expected_build_id != build_id:
-        raise ValueError("WRITE requires expected build ID from current Gold PLAN")
+    if args.expected_build_id is not None and args.expected_build_id != build_id:
+        raise ValueError("Gold build differs from the supplied expected build")
     ddl = (root / SOURCE_FILES["ddl_sha256"]).read_text(encoding="utf-8")
     spark = build_spark()
     source, gold = None, None
@@ -99,43 +101,10 @@ def main() -> None:
                 code_hashes[key]
             ):
                 raise ValueError("Weather Gold source/DDL changed during build")
-        result = {
-            "status": "plan_only", "snapshot_id": None,
-            "spark_snapshot_verified": False,
-        }
+        result = {"status": "plan_only", "snapshot_id": None, "spark_snapshot_verified": False}
         if args.execute_writes:
-            spark.sql(ddl)
+            result = write_gold_build(spark, TARGET, ddl, expected, gold, build_id, count)
 
-            def same(actual):
-                return (
-                    actual.count() == count
-                    and not actual.exceptAll(gold).limit(1).count()
-                    and not gold.exceptAll(actual).limit(1).count()
-                )
-
-            existing = spark.table(TARGET).where(
-                F.col("gold_build_id") == build_id
-            ).select(*gold.columns)
-            if existing.limit(1).count():
-                if not same(existing):
-                    raise ValueError("Existing weather Gold differs; refusing write")
-                result["status"] = "already_present"
-            else:
-                gold.writeTo(TARGET).append()
-                result["status"] = "written"
-            spark.catalog.refreshTable(TARGET)
-            refs = spark.sql(
-                f"SELECT snapshot_id FROM {TARGET}.refs WHERE name = 'main'"
-            ).collect()
-            if len(refs) != 1:
-                raise ValueError("Cannot resolve Gold weather snapshot; inspect first")
-            snapshot = str(refs[0]["snapshot_id"])
-            committed = spark.read.option("snapshot-id", snapshot).table(TARGET).where(
-                F.col("gold_build_id") == build_id
-            ).select(*gold.columns)
-            if not same(committed):
-                raise ValueError("Gold weather snapshot verification failed")
-            result.update(snapshot_id=snapshot, spark_snapshot_verified=True)
         print(json.dumps({
             "mode": "WRITE" if args.execute_writes else "PLAN",
             "writes_authorized": args.execute_writes, "target": TARGET,
@@ -143,6 +112,7 @@ def main() -> None:
             "first_month": min(row["period_start"] for row in rows).isoformat(),
             "last_month": max(row["period_start"] for row in rows).isoformat(),
             "gold_source_point_count": len({row["source_point_sk"] for row in rows}),
+            "row_counts": {TARGET: count},
             "gold_ddl_verified": True, "write_result": result,
             "trino_verified": False, "ready_for_dashboard": False,
             "note": (
@@ -150,7 +120,7 @@ def main() -> None:
                 "rain. Six-decimal precision. Requested source points, not province "
                 "means or station measurements. Model is explicitly requested ERA5."
             ),
-        }, ensure_ascii=True, indent=2))
+        }, ensure_ascii=True, indent=None if args.execute_writes else 2))
     finally:
         if gold is not None:
             gold.unpersist()

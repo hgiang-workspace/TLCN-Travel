@@ -17,3 +17,4 @@ data/
 *.safetensors
 .*
 !.env.example
+ingestion/google_trend/raw/*

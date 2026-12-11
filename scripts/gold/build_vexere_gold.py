@@ -9,9 +9,10 @@ from pathlib import Path
 from pyspark.sql import functions as F
 from pyspark.sql.types import StructType
 
+from scripts.gold.build_google_trends_gold import write_gold_build
 from scripts.smoke.spark_iceberg_smoke import build_spark
 
-SOURCE = "travel.silver_v2.vexere_offer"
+SOURCE = "travel.silver_v2.vexere_offer_reviewed"
 TARGET = "travel.gold_v2.fact_transport_offer"
 
 
@@ -22,6 +23,10 @@ def main():
     parser.add_argument("--execute-writes", action="store_true")
     parser.add_argument("--expected-build-id")
     args = parser.parse_args()
+    if not 0 < args.silver_snapshot_id <= 2**63 - 1:
+        parser.error("Silver snapshot must be a positive BIGINT")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.silver_build_id):
+        parser.error("Invalid Silver build ID")
 
     root = Path(__file__).resolve().parents[2]
     ddl_path = root / "infra/spark/sql/gold_v2_vexere.sql"
@@ -31,8 +36,11 @@ def main():
         "silver_snapshot_id": args.silver_snapshot_id,
         "silver_build_id": args.silver_build_id,
         "builder_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "writer_sha256": hashlib.sha256(
+            Path(write_gold_build.__code__.co_filename).read_bytes()
+        ).hexdigest(),
         "ddl_sha256": hashlib.sha256(ddl_path.read_bytes()).hexdigest(),
-        "contract_version": "vexere-gold-v1",
+        "contract_version": "vexere-gold-v2",
     }
     gold_build_id = (
         "sha256:"
@@ -45,10 +53,11 @@ def main():
         ).hexdigest()
     )
 
+    if args.expected_build_id is not None and args.expected_build_id != gold_build_id:
+        raise ValueError("Gold build ID differs from expected build")
     spark = build_spark()
     try:
-        if args.execute_writes and args.expected_build_id != gold_build_id:
-            raise ValueError("WRITE requires expected build ID from current PLAN")
+        spark.sparkContext.setLogLevel("WARN")
         spark.conf.set("spark.sql.session.timeZone", "UTC")
 
         source = (
@@ -116,58 +125,14 @@ def main():
 
         if types(gold.schema) != types(expected):
             raise ValueError("Gold column names/types differ from DDL")
-        for field in expected:
-            if (
-                not field.nullable
-                and gold.where(F.col(field.name).isNull()).limit(1).count()
-            ):
-                raise ValueError(f"Required Gold field is NULL: {field.name}")
-        if spark.catalog.tableExists(TARGET):
-            actual = spark.table(TARGET).schema
-            if types(actual) != types(expected) or {
-                f.name: f.nullable for f in actual
-            } != {f.name: f.nullable for f in expected}:
-                raise ValueError("Existing Gold schema differs from DDL")
-        gold = gold.select(*expected.fieldNames())
+        required = [field.name for field in expected if not field.nullable]
+        if gold.where(" OR ".join(f"{name} IS NULL" for name in required)).limit(1).count():
+            raise ValueError("Required Vexere Gold fields are missing")
         result = {"status": "plan_only", "snapshot_id": None}
         if args.execute_writes:
-            spark.sql(ddl)
-            existing = (
-                spark.table(TARGET)
-                .where(F.col("gold_build_id") == gold_build_id)
-                .select(*gold.columns)
-            )
-
-            def same(left, right):
-                return (
-                    left.count() == gold_count
-                    and not left.exceptAll(right).limit(1).count()
-                    and not right.exceptAll(left).limit(1).count()
-                )
-
-            if existing.count():
-                if not same(existing, gold):
-                    raise ValueError("Existing build differs; refusing write")
-                result["status"] = "already_present"
-            else:
-                gold.writeTo(TARGET).append()
-                result["status"] = "written"
-            spark.catalog.refreshTable(TARGET)
-            refs = spark.sql(
-                f"SELECT snapshot_id FROM {TARGET}.refs WHERE name = 'main'"
-            ).collect()
-            if len(refs) != 1:
-                raise ValueError("Cannot resolve Gold snapshot; inspect before retry")
-            snapshot_id = int(refs[0]["snapshot_id"])
-            committed = (
-                spark.read.option("snapshot-id", str(snapshot_id))
-                .table(TARGET)
-                .where(F.col("gold_build_id") == gold_build_id)
-                .select(*gold.columns)
-            )
-            if not same(committed, gold):
-                raise ValueError("Gold verification failed; inspect before retry")
-            result.update(snapshot_id=snapshot_id, spark_snapshot_verified=True)
+            # Use the contract nullability for Iceberg's required-column checks.
+            frame = spark.createDataFrame(gold.select(*expected.fieldNames()).rdd, expected).cache()
+            result = write_gold_build(spark, TARGET, ddl, expected, frame, gold_build_id, gold_count)
 
         summary = [
             row.asDict()
@@ -194,6 +159,7 @@ def main():
             "write_result": result,
             "trino_verified": False,
             "target": TARGET,
+            "row_counts": {TARGET: gold_count},
             "gold_build_id": gold_build_id,
             "build_inputs": build_inputs,
             "silver_rows": source_count,
@@ -212,9 +178,9 @@ def main():
             json.dumps(
                 report,
                 ensure_ascii=False,
-                indent=2,
+                indent=None if args.execute_writes else 2,
                 default=str,
-            )
+            ), flush=True,
         )
     finally:
         spark.stop()

@@ -9,11 +9,53 @@ from pathlib import Path
 from pyspark.sql import functions as F
 from pyspark.sql.types import StructType
 
+from scripts.silver.commit_weather import signature, table_write_lock
 from scripts.smoke.spark_iceberg_smoke import build_spark
 from travel_intelligence.ingestion.tripadvisor import canonical_json
 
 SOURCE = "travel.silver_v2.google_trends_monthly"
 TARGET = "travel.gold_v2.fact_search_interest_monthly"
+
+
+def write_gold_build(spark, target, ddl, schema, gold, build_id, count):
+    """Serialize compare-and-append and verify the snapshot for this build."""
+    with table_write_lock(spark, target):
+        if spark.catalog.tableExists(target):
+            spark.catalog.refreshTable(target)
+            if signature(spark.table(target).schema) != signature(schema):
+                raise ValueError(f"Existing {target} schema differs from DDL")
+        else:
+            spark.sql(ddl)
+
+        existing = spark.table(target).where(F.col("gold_build_id") == build_id)
+        status = "already_present"
+        if not existing.limit(1).count():
+            gold.writeTo(target).option("snapshot-property.gold.build-id", build_id).append()
+            status = "written"
+
+        spark.catalog.refreshTable(target)
+        snapshots = spark.table(f"{target}.snapshots").where(
+            F.col("summary")["gold.build-id"] == build_id
+        ).select("snapshot_id").take(2)
+        if not snapshots:
+            snapshots = spark.table(f"{target}.refs").where(
+                F.col("name") == "main"
+            ).select("snapshot_id").take(2)
+        if len(snapshots) != 1 or snapshots[0]["snapshot_id"] is None:
+            raise ValueError(f"Cannot resolve a single Gold snapshot for {target}")
+
+        snapshot_id = str(snapshots[0]["snapshot_id"])
+        committed = (
+            spark.read.option("snapshot-id", snapshot_id).table(target)
+            .where(F.col("gold_build_id") == build_id).select(*gold.columns)
+        )
+        if (
+            committed.count() != count
+            or committed.exceptAll(gold).limit(1).count()
+            or gold.exceptAll(committed).limit(1).count()
+        ):
+            raise ValueError(f"Gold snapshot verification failed for {target}")
+    return {"status": status, "snapshot_id": snapshot_id, "spark_snapshot_verified": True}
 
 
 def main():
@@ -43,8 +85,8 @@ def main():
         canonical_json(build_inputs).encode("utf-8")
     ).hexdigest()
 
-    if args.execute_writes and args.expected_build_id != build_id:
-        raise ValueError("WRITE requires build ID from current PLAN")
+    if args.expected_build_id is not None and args.expected_build_id != build_id:
+        raise ValueError("Gold build differs from the supplied expected build")
     spark = build_spark()
     try:
         spark.conf.set("spark.sql.session.timeZone", "UTC")
@@ -165,56 +207,9 @@ def main():
 
         gold = gold.select(*expected.fieldNames())
 
-        def same(left, right):
-            return (
-                left.count() == gold_count
-                and not left.exceptAll(right).limit(1).count()
-                and not right.exceptAll(left).limit(1).count()
-            )
-
-        result = {
-            "status": "plan_only",
-            "snapshot_id": None,
-            "spark_snapshot_verified": False,
-        }
-
+        result = {"status": "plan_only", "snapshot_id": None, "spark_snapshot_verified": False}
         if args.execute_writes:
-            spark.sql(ddl)
-            existing = (
-                spark.table(TARGET)
-                .where(F.col("gold_build_id") == build_id)
-                .select(*gold.columns)
-            )
-
-            if existing.limit(1).count():
-                if not same(existing, gold):
-                    raise ValueError("Existing build differs; refusing write")
-                result["status"] = "already_present"
-            else:
-                gold.writeTo(TARGET).append()
-                result["status"] = "written"
-
-            spark.catalog.refreshTable(TARGET)
-            refs = spark.sql(
-                f"SELECT snapshot_id FROM {TARGET}.refs WHERE name = 'main'"
-            ).collect()
-            if len(refs) != 1:
-                raise ValueError("Cannot resolve committed Gold snapshot")
-
-            snapshot_id = int(refs[0]["snapshot_id"])
-            committed = (
-                spark.read.option("snapshot-id", str(snapshot_id))
-                .table(TARGET)
-                .where(F.col("gold_build_id") == build_id)
-                .select(*gold.columns)
-            )
-            if not same(committed, gold):
-                raise ValueError("Gold verification failed; inspect before retry")
-
-            result.update(
-                snapshot_id=snapshot_id,
-                spark_snapshot_verified=True,
-            )
+            result = write_gold_build(spark, TARGET, ddl, expected, gold, build_id, gold_count)
 
         coverage = gold.agg(
             F.min("period_start").alias("first_month"),
@@ -232,9 +227,10 @@ def main():
             "excluded_rows": source_count - gold_count,
             **coverage,
             "gold_ddl_verified": True,
+            "row_counts": {TARGET: gold_count},
             "write_result": result,
             "trino_verified": False,
-        }, ensure_ascii=True, indent=2, default=str))
+        }, ensure_ascii=True, indent=None if args.execute_writes else 2, default=str))
     finally:
         spark.stop()
 

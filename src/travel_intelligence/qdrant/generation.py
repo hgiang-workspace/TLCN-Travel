@@ -340,8 +340,15 @@ def index_generation(
     execute_writes=False,
     fail_after_reviews=False,
     batch_size=256,
+    upsert_retries=3,
 ):
     """No-op by default. Only a fully verified generation can become ACTIVE."""
+    if (
+        isinstance(upsert_retries, bool)
+        or not isinstance(upsert_retries, int)
+        or upsert_retries < 0
+    ):
+        raise GenerationError("upsert_retries must be a nonnegative integer")
     generation = generation_id(identity)
     if set(points_by_role) != ROLES or batch_size < 1:
         raise GenerationError("both point datasets and positive batch size required")
@@ -428,6 +435,7 @@ def index_generation(
                     identity["collections"][role],
                     [point for point in points if point[0] in missing],
                     batch_size=batch_size,
+                    retries=upsert_retries,
                 )
                 summary, _ = reconcile(
                     api,
@@ -466,3 +474,80 @@ def index_generation(
             state["generations"][generation] = record
             store.save(state)
             raise
+
+def activate_generation(api, store, generation):
+    """Activate an existing VERIFIED generation without indexing or upserts."""
+    with store.locked():
+        state = store.load()
+        record = state["generations"].get(generation)
+
+        if record is None:
+            raise GenerationError("generation not found")
+        if record.get("status") != "VERIFIED":
+            raise GenerationError("generation must be VERIFIED before activation")
+
+        identity = record["identity"]
+        if generation_id(identity) != generation:
+            raise GenerationError("generation identity mismatch")
+        if identity.get("contract_version") != CONTRACT_VERSION:
+            raise GenerationError("generation contract version mismatch")
+
+        verification = record.get("verification", {})
+        if set(verification) != ROLES:
+            raise GenerationError("both roles must be verified")
+
+        for role in sorted(ROLES):
+            summary = verification[role]
+            expected = summary.get("expected")
+
+            if (
+                not isinstance(expected, int)
+                or isinstance(expected, bool)
+                or expected < 0
+                or summary.get("actual") != expected
+                or any(
+                    summary.get(key) != 0
+                    for key in ("missing", "unexpected", "conflicting")
+                )
+                or summary.get("vector_dimension")
+                != identity["vector"]["dimension"]
+                or not summary.get("ids_fingerprint")
+                or not summary.get("payload_fingerprint")
+            ):
+                raise GenerationError(f"incomplete verification: {role}")
+
+            actual_ids = [
+                str(point["id"])
+                for point in api.scroll_generation(
+                    identity["collections"][role], generation
+                )
+            ]
+            if (
+                len(actual_ids) != expected
+                or len(set(actual_ids)) != expected
+                or fingerprint(sorted(actual_ids))
+                != summary["ids_fingerprint"]
+            ):
+                raise GenerationError(f"Qdrant points changed: {role}")
+
+        old = state.get("active")
+        if old:
+            if old == generation:
+                raise GenerationError("generation is already ACTIVE")
+            old_record = state["generations"].get(old)
+            if old_record is None or old_record.get("status") != "ACTIVE":
+                raise GenerationError("inconsistent ACTIVE pointer")
+
+        activated = deepcopy(state)
+        if old:
+            activated["generations"][old] = transition(
+                activated["generations"][old], "VERIFIED"
+            )
+
+        activated["generations"][generation] = transition(
+            activated["generations"][generation], "ACTIVE"
+        )
+        activated["active"] = generation
+        store.save(activated)
+
+        return {"generation": generation, "status": "ACTIVE"}

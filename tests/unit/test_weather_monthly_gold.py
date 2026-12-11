@@ -70,6 +70,18 @@ def test_missing_day_is_not_filled_or_scaled_up_to_complete_month():
     assert summary["excluded_months"][0]["available_days"] == 28
 
 
+def test_current_silver_schema_preserves_monthly_results():
+    daily = daily_fixture()
+    expected = aggregate(daily)
+    for row in daily:
+        for key in ("source_date_raw", "units_verified", "date_timezone_verified", "quality_codes"):
+            row.pop(key)
+    assert aggregate(daily) == expected
+    daily[0]["rain_unit"] = None
+    with pytest.raises(ValueError, match="verified native API"):
+        aggregate(daily)
+
+
 def test_entire_missing_month_is_reported_from_native_request_range():
     daily = daily_fixture(date(2020, 2, 1), date(2020, 3, 31))
     daily = [row for row in daily if row["source_date"].month == 3]

@@ -94,5 +94,8 @@ def test_coordinate_mismatch_does_not_invent_location_or_drop_source():
     row = project_record(source, province, POLYGON)
     assert row["location_status"] == "outside_or_boundary_uncertain"
     assert row["price_valid"] and not row["rating_valid"]
+    source.pop("price_unit_verified")
+    source.pop("rating_scale_verified")
+    assert project_record(source, province, POLYGON) == row
     source["latitude"] = float("nan")
     assert project_record(source, province, POLYGON)["latitude"] is None

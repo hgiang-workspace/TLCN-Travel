@@ -1,0 +1,23 @@
+services:
+  minio:
+    ports: !reset []
+  trino:
+    ports: !reset []
+    mem_limit: 1536m
+  qdrant:
+    ports: !reset []
+  spark-master:
+    ports: !reset []
+  spark-worker:
+    ports: !reset []
+    mem_limit: 1536m
+  spark-history-server:
+    ports: !reset []
+  dagster-code:
+    mem_limit: 1536m
+  dagster-webserver:
+    mem_limit: 512m
+    ports: !override
+      - "127.0.0.1:0:3000"
+  dagster-daemon:
+    mem_limit: 512m

@@ -1,19 +1,35 @@
-"""One external asset per catalog table; one manual, read-only observation job."""
+"""Dagster definitions for materializable assets and existing catalog tables."""
 
 import dagster as dg
 
+from orchestration.dagster.gold_assets import (
+    DASHBOARD_GOLD_ASSETS,
+    GOLD_SOURCES,
+    build_dashboard_gold,
+)
 from orchestration.dagster.jobs import (
+    bronze_ingestion,
     build_dim_geography,
     build_tripadvisor_gold,
+    import_bronze,
+    index_qdrant,
     load_multisource_silver_v2,
+    load_tripadvisor_silver_v2,
     plan_gold,
     plan_tripadvisor_gold,
-    validate_bronze,
 )
 from orchestration.dagster.resources import ObservationResource
+from orchestration.dagster.silver_assets import (
+    ASSET_KEYS,
+    DASHBOARD_SILVER_ASSETS,
+    load_dashboard_silver,
+    load_vexere_silver,
+)
 
 
 def iceberg_key(schema: str, table: str) -> dg.AssetKey:
+    if schema == "silver_v2" and table in ASSET_KEYS:
+        return ASSET_KEYS[table]
     return dg.AssetKey(["iceberg", schema, table])
 
 
@@ -42,10 +58,14 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
     available = set(tables)
     if len(available) != len(tables):
         raise ValueError("duplicate physical tables")
-    assets = [dg.AssetSpec("bronze_validation")]
+    assets = []
     for schema, table in sorted(available):
+        if schema == "silver_v2" and table in ASSET_KEYS:
+            continue
+        if schema == "gold_v2" and table in GOLD_SOURCES:
+            continue
         deps = (
-            [dg.AssetKey("bronze_validation")]
+            [dg.AssetKey("bronze_ingestion")]
             if schema == "silver_v2"
             else [
                 iceberg_key(*parent)
@@ -64,14 +84,12 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
                             "sample CLI excluded"
                         ),
                     },
-                    "tripadvisor_silver_write": {
-                        "status": "BLOCKED",
-                        "reason": (
-                            "Native writer/new-build compatibility "
-                            "and recovery not verified"
-                        ),
-                    },
                 }
+            )
+        if schema == "silver_v2" and table == "review":
+            metadata["native_normalization"] = (
+                "Manual load_tripadvisor_silver_v2 registered; runtime NOT VERIFIED; "
+                "existing-place incremental SCD2 and foreign-build key collisions fail closed"
             )
         assets.append(
             dg.AssetSpec(
@@ -100,7 +118,7 @@ def observe_states(context):
     # Rediscover on each manual run. Reload the existing code location after
     # catalog DDL to synchronize the declarative UI inventory; no registry/state.
     tables = observer.discover_tables()
-    sources = [(dg.AssetKey("bronze_validation"), observer.bronze)]
+    sources = []
     for schema, table in tables:
         sources.append(
             (
@@ -163,15 +181,24 @@ def defs():
     # Native lazy loader: imports/tests need no live catalog. Catalog failures
     # are load errors, not an invented empty inventory or stale snapshot fallback.
     return dg.Definitions(
-        assets=table_assets(ObservationResource().discover_tables()),
+        assets=[
+            bronze_ingestion, *DASHBOARD_SILVER_ASSETS,
+            *DASHBOARD_GOLD_ASSETS,
+            *table_assets(ObservationResource().discover_tables()),
+        ],
         jobs=[
             observe_current_v2,
-            validate_bronze,
             plan_gold,
             plan_tripadvisor_gold,
             build_dim_geography,
             build_tripadvisor_gold,
             load_multisource_silver_v2,
+            load_tripadvisor_silver_v2,
+            index_qdrant,
+            import_bronze,
+            load_dashboard_silver,
+            load_vexere_silver,
+            build_dashboard_gold,
         ],
         resources={"observer": ObservationResource()},
     )

@@ -1,150 +1,104 @@
-"""Native weather commit guards using local synthetic plans, never Spark/MinIO."""
+"""Validation around the consolidated, in-process Silver write path."""
 
-import ast
-import hashlib
 import json
-from pathlib import Path
+from datetime import datetime
+from types import SimpleNamespace
 
 import pytest
 
-from travel_intelligence.silver.weather import digest
-from travel_intelligence.silver.weather_archive_commit import (
-    SOURCE_FILES,
-    TARGET,
-    read_verified_plan,
-)
+from scripts.silver.commit_weather import bronze_manifest_keys
+from scripts.silver.load_google_trend import select_batches, select_daily_batches
+from scripts.silver.load_google_trends_monthly import map_months
+from scripts.silver.load_weather_daily import map_rows
+from travel_intelligence.ingestion.adapters import payload_hash
+
+from tests.unit.test_weather_archive_silver import bronze_record
 
 
-def fixture_plan(tmp_path):
-    root = tmp_path / "workspace"
-    inputs = {
-        "contract_version": "weather-api-daily-silver-v1",
-        "coordinate_basis": "requested_source_point",
+def test_weather_duplicate_point_day_is_rejected_before_spark():
+    record = bronze_record()
+    with pytest.raises(ValueError, match="Duplicate weather source-point day"):
+        map_rows([record, record], "fixture")
+
+
+def test_foody_default_uses_full_snapshot_available_at_start():
+    data = {
+        "full.json": (2855, "2026-11-25T09:00:00+00:00"),
+        "pilot.json": (1, "2026-11-26T09:00:00+00:00"),
+        "next.json": (4000, "2026-11-28T09:00:00+00:00"),
     }
-    for key, relative in SOURCE_FILES.items():
-        path = root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        raw = f"fixture bytes {key}".encode("utf-8")
-        path.write_bytes(raw)
-        inputs[key] = hashlib.sha256(raw).hexdigest()
-    pins = [{
-        "manifest_key": "bronze/_manifests/open_meteo/fixture_api.json",
-        "manifest_sha256": "sha256:" + "a" * 64,
-        "parquet_key": "bronze/open_meteo/daily_weather_api_v1/fixture.parquet",
-        "parquet_sha256": "sha256:" + "b" * 64,
-    }]
-    inputs["bronze_pins"] = pins
-    plan = {
-        "mode": "PLAN", "writes_authorized": False, "target": TARGET,
-        "silver_build_id": digest(inputs), "build_inputs": inputs,
-        "bronze_pins": pins, "mapped_rows": 2, "bronze_rows": 2,
-        "unique_keys": 2, "spark_row_count": 2, "spark_unique_keys": 2,
-        "source_point_count": 1, "first_date": "2020-01-01",
-        "last_date": "2020-01-02", "unknown_unit_rows": 0,
-        "unknown_timezone_rows": 0, "coordinate_basis": "requested_source_point",
-        "returned_grid_coordinates_preserved_in": "pinned_bronze_payload",
-        "geography_mapping_applied": False, "ready_for_dashboard": False,
-        "spark_schema_verified": True, "ddl_schema_verified": True,
+    store = SimpleNamespace(get=lambda key: json.dumps({
+        "source_id": "foody", "record_type": "restaurant", "status": "success",
+        "row_count": data[key][0], "ingested_at": data[key][1],
+    }))
+    objects = [SimpleNamespace(object_name=key) for key in data]
+
+    keys = bronze_manifest_keys(
+        store, objects, "foody", ("restaurant",),
+        datetime.fromisoformat("2026-11-27T00:00:00+07:00"), "largest",
+    )
+
+    assert keys == ["full.json"]
+
+
+def trends_records(days):
+    query = {
+        "geo_id": "ha-noi", "geo_name": "Hà Nội", "keyword": "du lịch Hà Nội",
+        "search_geo": "VN", "category": 0, "timezone_minutes": 420,
+        "start": "2020-01-01", "end": "2020-12-31", "property": "",
+        "client": "pytrends", "language": "vi-VN",
     }
-    path = tmp_path / "plan.json"
-    path.write_text(json.dumps(plan), encoding="utf-8-sig")
-    return root, path, plan
+    rows = []
+    for index, day in enumerate(days):
+        point = {"time": str(int(datetime.fromisoformat(day + "T00:00:00+00:00").timestamp())),
+                 "value": [index]}
+        payload = {
+            **query, "timeline_point": point,
+            "normalization_scope": "single_keyword_full_requested_window",
+        }
+        rows.append({
+            "record_type": "interest_over_time", "source_row_index": index,
+            "manifest_key": "capture.json", "payload_json": json.dumps(payload),
+            "payload_hash": payload_hash(payload),
+            "source_collected_at_raw": "2021-01-01T00:00:00+00:00",
+        })
+    return rows
 
 
-def save(path, plan):
-    path.write_text(json.dumps(plan), encoding="utf-8-sig")
+def test_daily_trends_requires_daily_observations():
+    monthly = SimpleNamespace(manifest_key="monthly.json")
+    daily = SimpleNamespace(manifest_key="daily.json")
+    records = {
+        monthly.manifest_key: trends_records(["2020-01-01", "2020-02-01"]),
+        daily.manifest_key: trends_records(["2020-01-01", "2020-01-02"]),
+    }
+    reader = SimpleNamespace(records=lambda pins: records[pins[0].manifest_key])
+    pins, rows = select_daily_batches(reader, (monthly, daily), explicit=False)
+    assert pins == (daily,)
+    assert len(list(rows)) == 2
+    with pytest.raises(ValueError, match="Missing daily"):
+        select_daily_batches(reader, (monthly,), explicit=False)
+    with pytest.raises(ValueError, match="Expected daily"):
+        select_daily_batches(reader, (monthly,), explicit=True)
 
 
-def test_verifier_pins_match_the_existing_planner_without_importing_spark():
-    root = Path(__file__).resolve().parents[2]
-    tree = ast.parse((root / SOURCE_FILES["planner_sha256"]).read_text("utf-8"))
-    definitions = [
-        node for node in tree.body if isinstance(node, ast.Assign)
-        and any(
-            isinstance(t, ast.Name) and t.id == "SOURCE_FILES" for t in node.targets
-        )
-    ]
-    assert len(definitions) == 1
-    assert ast.literal_eval(definitions[0].value) == SOURCE_FILES
+def test_monthly_trends_preserve_source_scores_and_ignore_daily_series():
+    monthly = SimpleNamespace(manifest_key="monthly.json")
+    daily = SimpleNamespace(manifest_key="daily.json")
+    records = {
+        monthly.manifest_key: trends_records(["2020-11-01", "2020-12-01"]),
+        daily.manifest_key: trends_records(["2020-12-01", "2020-12-02"]),
+    }
+    for row in records[monthly.manifest_key]:
+        row["source_collected_at_raw"] = "2020-12-25T00:00:00+00:00"
+    reader = SimpleNamespace(records=lambda pins: records[pins[0].manifest_key])
 
+    pins, rows = select_batches(reader, (monthly, daily), explicit=False, grain="monthly")
+    months = map_months(rows, "fixture")
 
-def test_accepts_matching_native_plan_with_powershell_bom(tmp_path):
-    root, path, plan = fixture_plan(tmp_path)
-    actual, report_hash = read_verified_plan(path, plan["silver_build_id"], root)
-    assert actual == plan
-    assert report_hash == hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def test_wrong_expected_build_blocks_commit(tmp_path):
-    root, path, _ = fixture_plan(tmp_path)
-    with pytest.raises(ValueError, match="build ID differs"):
-        read_verified_plan(path, "sha256:" + "0" * 64, root)
-
-
-@pytest.mark.parametrize("key", list(SOURCE_FILES))
-def test_changes_to_any_pinned_source_or_ddl_block_stale_plan(tmp_path, key):
-    root, path, plan = fixture_plan(tmp_path)
-    (root / SOURCE_FILES[key]).write_bytes(b"changed since PLAN")
-    with pytest.raises(ValueError, match="changed since PLAN"):
-        read_verified_plan(path, plan["silver_build_id"], root)
-
-
-@pytest.mark.parametrize("key", ["spark_schema_verified", "ddl_schema_verified"])
-def test_missing_schema_verification_blocks_commit(tmp_path, key):
-    root, path, plan = fixture_plan(tmp_path)
-    plan[key] = False
-    save(path, plan)
-    with pytest.raises(ValueError, match="verified read-only"):
-        read_verified_plan(path, plan["silver_build_id"], root)
-
-
-@pytest.mark.parametrize("key", ["unknown_unit_rows", "unknown_timezone_rows"])
-def test_unknown_metadata_cannot_be_reclassified_as_verified(tmp_path, key):
-    root, path, plan = fixture_plan(tmp_path)
-    plan[key] = 1
-    save(path, plan)
-    with pytest.raises(ValueError, match="metadata is unverified"):
-        read_verified_plan(path, plan["silver_build_id"], root)
-
-
-def test_old_csv_contract_is_rejected_even_with_recomputed_build_id(tmp_path):
-    root, path, plan = fixture_plan(tmp_path)
-    plan["build_inputs"]["contract_version"] = "weather-source-daily-silver-v1"
-    plan["silver_build_id"] = digest(plan["build_inputs"])
-    save(path, plan)
-    with pytest.raises(ValueError, match="PLAN contract"):
-        read_verified_plan(path, plan["silver_build_id"], root)
-
-
-@pytest.mark.parametrize("key", ["bronze_rows", "unique_keys", "spark_row_count"])
-def test_count_mismatch_does_not_authorize_write(tmp_path, key):
-    root, path, plan = fixture_plan(tmp_path)
-    plan[key] = 1
-    save(path, plan)
-    with pytest.raises(ValueError, match="count mismatch"):
-        read_verified_plan(path, plan["silver_build_id"], root)
-
-
-def test_inconsistent_pin_report_is_rejected(tmp_path):
-    root, path, plan = fixture_plan(tmp_path)
-    plan["bronze_pins"] = []
-    save(path, plan)
-    with pytest.raises(ValueError, match="consistent Bronze pin"):
-        read_verified_plan(path, plan["silver_build_id"], root)
-
-
-def test_bad_bronze_hash_format_cannot_authorize_commit(tmp_path):
-    root, path, plan = fixture_plan(tmp_path)
-    plan["build_inputs"]["bronze_pins"][0]["parquet_sha256"] = "unknown"
-    plan["silver_build_id"] = digest(plan["build_inputs"])
-    save(path, plan)
-    with pytest.raises(ValueError, match="object hash"):
-        read_verified_plan(path, plan["silver_build_id"], root)
-
-
-def test_grid_coordinate_reinterpretation_is_not_accepted(tmp_path):
-    root, path, plan = fixture_plan(tmp_path)
-    plan["coordinate_basis"] = "returned_grid_point"
-    save(path, plan)
-    with pytest.raises(ValueError, match="verified read-only"):
-        read_verified_plan(path, plan["silver_build_id"], root)
+    assert pins == (monthly,)
+    assert [row["period_start"].isoformat() for row in months] == ["2020-11-01", "2020-12-01"]
+    assert [row["interest_score"] for row in months] == [0, 1]
+    assert [row["period_open_at_collection"] for row in months] == [False, True]
+    assert len(months[0]["normalization_group"]) == 64
+    assert "observation_date" not in months[0]

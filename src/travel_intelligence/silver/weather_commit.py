@@ -13,7 +13,7 @@ SOURCE_FILES = {
     "mapper_sha256": "src/travel_intelligence/silver/weather.py",
     "source_adapter_sha256": "src/travel_intelligence/ingestion/weather.py",
     "canonical_json_sha256": "src/travel_intelligence/ingestion/tripadvisor.py",
-    "ddl_sha256": "infra/spark/sql/silver_v2_weather.sql",
+    "ddl_sha256": "infra/spark/sql/silver_weather_daily.sql",
 }
 
 
@@ -50,9 +50,11 @@ def read_verified_plan(path: Path, expected_build_id: str, root: Path) -> tuple:
     ):
         raise ValueError("Weather PLAN must contain one consistent Bronze pin")
     pin = pins[0]
-    if not isinstance(pin, dict) or set(pin) != {
+    required = {
         "manifest_key", "manifest_sha256", "parquet_key", "parquet_sha256",
-    }:
+    }
+    shards = {"parquet_keys", "parquet_sha256s"}
+    if not isinstance(pin, dict) or set(pin) not in (required, required | shards):
         raise ValueError("Invalid weather Bronze pin fields")
     for field in ("manifest_key", "parquet_key"):
         if not isinstance(pin[field], str) or not pin[field]:

@@ -37,7 +37,7 @@ def main() -> None:
     reader = BronzeSnapshotReader(store, allowed_sources=("open_meteo",))
     reader.verify(pins)
     root = Path(__file__).resolve().parents[2]
-    ddl_path = root / "infra/spark/sql/silver_v2_weather.sql"
+    ddl_path = root / "infra/spark/sql/silver_weather_daily.sql"
     ddl = ddl_path.read_text(encoding="utf-8")
     build_inputs = {
         "bronze_pins": [asdict(pin) for pin in pins],
@@ -84,11 +84,11 @@ def main() -> None:
             match.group(1)
         )
         schema = StructType.fromJson(json.loads(parsed.json()))
-        if any(set(row) != set(schema.fieldNames()) for row in mapped):
-            raise ValueError("Weather mapping fields differ from DDL")
+        columns = schema.fieldNames()
+        projected = [{name: row[name] for name in columns} for row in mapped]
         # Bound driver-created partitions; do not change global Spark settings.
         partitions = max(1, min(64, (len(mapped) + 1999) // 2000))
-        source_rows = spark.sparkContext.parallelize(mapped, partitions)
+        source_rows = spark.sparkContext.parallelize(projected, partitions)
         frame = spark.createDataFrame(source_rows, schema).cache()
         spark_count = frame.count()
         spark_unique = frame.select("observation_sk").distinct().count()

@@ -30,7 +30,7 @@ from travel_intelligence.sentiment.enrichment import (
     enrich_reviews,
     validate_text,
 )
-from travel_intelligence.sentiment.reuse_config import load_taxonomy_mapping
+from travel_intelligence.sentiment.taxonomy import load_taxonomy_mapping
 from travel_intelligence.silver.normalization import source_record_id
 from travel_intelligence.silver.tripadvisor_source import (
     TripAdvisorReviewOccurrence,

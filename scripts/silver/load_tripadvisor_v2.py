@@ -1,132 +1,262 @@
 #!/usr/bin/env python3
-"""Native TripAdvisor Silver v2 loader with read-only preflight by default."""
-
-from __future__ import annotations
+"""Native Bronze normalization. Default is read-only; explicit flag enables writes."""
 
 import argparse
 import json
+import os
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.silver.commit_tripadvisor_v2_candidate import run as commit_candidate
-from scripts.silver.plan_tripadvisor_v2_candidate import prepare_execution_plan
-from travel_intelligence.sentiment.legacy_snapshot_migration import (
-    PinnedLegacyMigrationReader,
+from minio import Minio
+
+from scripts.setup.iceberg_tables import definitions
+from travel_intelligence.api.config import ApiSettings
+from travel_intelligence.api.database import TrinoDatabase
+from travel_intelligence.ingestion.bronze_read import (
+    BronzeObjectPin,
+    BronzeSnapshotReader,
+    pin_bronze_objects,
 )
-from travel_intelligence.silver.tripadvisor_v2 import SILVER_TABLES
+from travel_intelligence.ingestion.bronze_writer import MinioObjectStore
+from travel_intelligence.silver.candidate_writer import (
+    PartialCommitError,
+    SparkIcebergCandidateAdapter,
+    WriteAuthorization,
+    commit_candidate,
+    plan_candidate,
+    validate_candidate,
+    verify_candidate,
+    _attach_spark_utc,
+    _native_equal,
+    _native_place_transition,
+    normalize_rows_for_spark,
+)
+from travel_intelligence.silver.tripadvisor_v2 import (
+    SILVER_TABLES,
+    KEYS,
+    table_payload_hash,
+    build_native_candidate_manifest,
+)
+from travel_intelligence.silver.tripadvisor_v2_read import (
+    TripAdvisorSilverV2BuildAssembler,
+)
 
-ROOT = Path(__file__).resolve().parents[2]
-DDL = ROOT / "infra/spark/sql/silver_v2_tripadvisor_proposal.sql"
+
+def assemble(manifest_keys, expected_pins=None):
+    client = Minio(
+        os.getenv("MINIO_ENDPOINT", "minio:9000"),
+        access_key=os.environ["MINIO_ROOT_USER"],
+        secret_key=os.environ["MINIO_ROOT_PASSWORD"],
+        secure=os.getenv("MINIO_SECURE", "false").lower() == "true",
+    )
+    store = MinioObjectStore(
+        client,
+        os.getenv("MINIO_BUCKET", os.getenv("BRONZE_BUCKET", "travel-lakehouse")),
+    )
+    if not manifest_keys or len(set(manifest_keys)) != len(manifest_keys):
+        raise ValueError("Distinct explicit Bronze manifest keys are required")
+    pins = tuple(
+        sorted(
+            expected_pins or pin_bronze_objects(store, manifest_keys),
+            key=lambda pin: pin.manifest_key,
+        )
+    )
+    if [pin.manifest_key for pin in pins] != sorted(manifest_keys):
+        raise ValueError("Expected pins do not match requested manifests")
+    reader = BronzeSnapshotReader(store, allowed_sources=("tripadvisor",))
+    rows, build_id = TripAdvisorSilverV2BuildAssembler(reader).assemble_bronze_only(
+        pins
+    )
+    manifest = build_native_candidate_manifest(rows, bronze_pins=pins)
+    if manifest.build_id != build_id:
+        raise ValueError("Native assembly/manifest identity mismatch")
+    return reader, pins, validate_candidate(plan_candidate(rows, manifest))
 
 
-def parse_args() -> argparse.Namespace:
+def verify_trino(database, adapter, build):
+    """Verify exact-snapshot source coverage, including rows owned by older builds."""
+    result = {}
+    for table in SILVER_TABLES:
+        expected = list(
+            normalize_rows_for_spark(
+                table, build.rows.tables[table], adapter.candidate_schema(table)
+            )
+        )
+        snapshot = build.snapshot_ids[table]
+        if snapshot is None:
+            if expected or adapter.current_snapshot(table) is not None:
+                raise RuntimeError(f"Unpinned native verification: {table}")
+            result[table] = {"covered_input_rows": 0, "matched_stored_rows": 0}
+            continue
+        keys = ("source_id", "place_id") if table == "source_place" else KEYS[table]
+        identities = sorted({tuple(row[k] for k in keys) for row in expected})
+        stored = []
+        for start in range(0, len(identities), 250):
+            chunk = identities[start : start + 250]
+            predicate = " OR ".join(
+                "(" + " AND ".join(f"{key} = ?" for key in keys) + ")" for _ in chunk
+            )
+            stored.extend(
+                database.fetch_all(
+                    f"SELECT * FROM travel.silver_v2.{table} FOR VERSION AS OF ? WHERE {predicate}",
+                    (
+                        int(snapshot),
+                        *(value for identity in chunk for value in identity),
+                    ),
+                )
+            )
+        stored = [_attach_spark_utc(row) for row in stored]
+        identities = [tuple(row[k] for k in KEYS[table]) for row in stored]
+        if len(identities) != len(set(identities)):
+            raise RuntimeError(f"Trino duplicate keys: {table}")
+        if table == "source_place":
+            if any(_native_place_transition(expected, stored)):
+                raise RuntimeError("Trino source_place SCD2 coverage mismatch")
+        else:
+            indexed = dict(zip(identities, stored))
+            for row in expected:
+                match = indexed.get(tuple(row[k] for k in KEYS[table]))
+                if match is None or not _native_equal(table, row, match):
+                    raise RuntimeError(f"Trino source coverage mismatch: {table}")
+        result[table] = {
+            "covered_input_rows": len(expected),
+            "matched_stored_rows": len(stored),
+            "matched_stored_payload_hash": table_payload_hash(stored, KEYS[table]),
+        }
+    return result
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest-key", action="append", required=True)
-    parser.add_argument("--review-snapshot", type=int, required=True)
-    parser.add_argument("--aspect-snapshot", type=int, required=True)
-    parser.add_argument("--run-snapshot", type=int, required=True)
-    parser.add_argument("--code-commit", required=True)
-    parser.add_argument("--execution-manifest-timestamp", required=True)
-    parser.add_argument("--expected-build-id")
-    parser.add_argument("--expected-evidence-manifest-hash")
-    parser.add_argument("--expected-candidate-manifest-hash")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--provision-only", action="store_true")
-    mode.add_argument("--execute-writes", action="store_true")
-    return parser.parse_args()
-
-
-def ddl_statements(path: Path = DDL) -> tuple[str, ...]:
-    content = "\n".join(
-        line.split("--", 1)[0]
-        for line in path.read_text(encoding="utf-8").splitlines()
-    )
-    statements = []
-    for part in content.split(";"):
-        statement = part.strip()
-        if statement:
-            statements.append(statement)
-    if len(statements) != len(SILVER_TABLES) + 1:
-        raise RuntimeError("TripAdvisor Silver v2 DDL is incomplete")
-    return tuple(statements)
-
-
-def provision_empty_targets() -> None:
-    from scripts.smoke.spark_iceberg_smoke import build_spark
-
-    spark = build_spark()
-    spark.sparkContext.setLogLevel("WARN")
+    parser.add_argument("--expected-pins", type=Path)
+    parser.add_argument("--execute-writes", action="store_true")
+    args = parser.parse_args()
+    spark = None
+    build = None
+    commit_started = False
+    adapter = None
+    report = {
+        "state": "PRE_WRITE_FAILED",
+        "snapshot_ids": {},
+        "plan": {},
+        "counts": {},
+        "writes_authorized": args.execute_writes,
+    }
     try:
-        namespaces = {
-            row.namespace for row in spark.sql("SHOW NAMESPACES IN travel").collect()
-        }
-        observed = set()
-        if "silver_v2" in namespaces:
-            observed = {
-                row.tableName
-                for row in spark.sql("SHOW TABLES IN travel.silver_v2").collect()
-            }
-            if not observed <= set(SILVER_TABLES):
-                raise RuntimeError("existing Silver v2 table set is conflicting")
-            for table in SILVER_TABLES:
-                if table not in observed:
-                    continue
-                qualified = f"travel.silver_v2.{table}"
-                snapshots = spark.sql(
-                    f"SELECT snapshot_id FROM {qualified}.snapshots"
-                ).collect()
-                if snapshots or spark.table(qualified).limit(1).count():
-                    raise RuntimeError("Silver v2 target is not empty")
-        for statement in ddl_statements():
-            if statement.startswith("CREATE TABLE"):
-                table = statement.split("travel.silver_v2.", 1)[1].split()[0]
-                if table in observed:
-                    continue
-            spark.sql(statement)
-        observed = {
-            row.tableName
-            for row in spark.sql("SHOW TABLES IN travel.silver_v2").collect()
-        }
-        if observed != set(SILVER_TABLES):
-            raise RuntimeError(
-                "Silver v2 provisioning did not create the exact table set"
+        expected = (
+            tuple(
+                BronzeObjectPin(**pin)
+                for pin in json.loads(args.expected_pins.read_text())
             )
+            if args.expected_pins
+            else None
+        )
+        reader, pins, build = assemble(args.manifest_key, expected)
+        report.update(
+            build_id=build.manifest.build_id,
+            manifest_hash=build.manifest.manifest_hash,
+            bronze_pins=[asdict(pin) for pin in pins],
+            counts={t: len(build.rows.tables[t]) for t in SILVER_TABLES},
+            payload_hashes={
+                t: v["payload_hash"] for t, v in build.manifest.table_payloads.items()
+            },
+        )
+        from scripts.smoke.spark_iceberg_smoke import build_spark
+
+        spark = build_spark()
+        missing = [
+            t
+            for t in SILVER_TABLES
+            if not spark.catalog.tableExists(f"travel.silver_v2.{t}")
+        ]
+        if missing:
+            if not args.execute_writes:
+                raise ValueError(
+                    f"Missing Silver tables; bootstrap required: {missing}"
+                )
+            # Existing repository DDL, no alternate schema or replacement writer.
+            ddl = definitions()
+            spark.sql("CREATE NAMESPACE IF NOT EXISTS travel.silver_v2")
+            for table in missing:
+                spark.sql(ddl[f"travel.silver_v2.{table}"][1])
+        adapter = SparkIcebergCandidateAdapter(spark, allow_unenriched_reviews=True)
+        report["plan"] = adapter.preflight_candidate(
+            build.rows, build_id=build.manifest.build_id
+        )
+        review_field = spark.table("travel.silver_v2.review").schema[
+            "enrichment_generation_id"
+        ]
+        report["schema_change"] = (
+            None
+            if review_field.nullable or not report["plan"]["review"]["insert_rows"]
+            else "review.enrichment_generation_id DROP NOT NULL"
+        )
+        reader.verify(pins)
+        if not args.execute_writes:
+            report["state"] = "PLAN"
+        else:
+            if report["schema_change"]:
+                spark.sql(
+                    "ALTER TABLE travel.silver_v2.review ALTER COLUMN enrichment_generation_id DROP NOT NULL"
+                )
+                spark.catalog.refreshTable("travel.silver_v2.review")
+            commit_started = True
+            build = commit_candidate(
+                build, adapter, authorization=WriteAuthorization(True)
+            )
+            report["snapshot_ids"] = dict(build.snapshot_ids)
+            build = verify_candidate(build, adapter)
+            database = TrinoDatabase(ApiSettings.from_env())
+            report["verification"] = verify_trino(database, adapter, build)
+            report["committed_snapshot_ids"] = dict(adapter.committed_snapshot_ids)
+            report["snapshot_semantics"] = (
+                "verified input coverage; existing ownership preserved"
+            )
+            report["state"] = "VERIFIED"
+        print(json.dumps(report, sort_keys=True), flush=True)
+        return 0
+    except Exception as exc:
+        if isinstance(exc, PartialCommitError):
+            build = exc.build
+        if build is not None:
+            report["snapshot_ids"] = dict(build.snapshot_ids)
+        if commit_started:
+            report["committed_snapshot_ids"] = dict(adapter.committed_snapshot_ids)
+            observed = {}
+            report["observed_main_snapshot_ids"] = {}
+            for table in SILVER_TABLES:
+                try:
+                    report["observed_main_snapshot_ids"][table] = (
+                        adapter.current_snapshot(table)
+                    )
+                    snapshots = spark.sql(
+                        f"SELECT snapshot_id, summary FROM travel.silver_v2.{table}.snapshots"
+                    ).collect()
+                    observed[table] = [
+                        int(row.snapshot_id)
+                        for row in snapshots
+                        if row.summary.get("silver.build-id") == build.manifest.build_id
+                    ]
+                except Exception:
+                    observed[table] = None
+                    report["observed_main_snapshot_ids"].setdefault(table, None)
+            report["observed_build_snapshot_ids"] = observed
+            report["state"] = (
+                "PARTIAL_UNVERIFIED"
+                if report["snapshot_ids"] or any(observed.values())
+                else "COMMIT_UNKNOWN"
+            )
+        report["error"] = f"{type(exc).__name__}: {exc}"
+        print(json.dumps(report, sort_keys=True), flush=True)
+        return 1
     finally:
-        spark.stop()
-
-
-def main() -> None:
-    args = parse_args()
-    assembly, evidence, candidate, plan = prepare_execution_plan(
-        args, silver_reader_type=PinnedLegacyMigrationReader
-    )
-    expected = (
-        args.expected_build_id,
-        args.expected_evidence_manifest_hash,
-        args.expected_candidate_manifest_hash,
-    )
-    actual = (
-        assembly.input_build_id,
-        evidence.manifest_hash,
-        candidate.manifest_hash,
-    )
-    if not args.execute_writes and not args.provision_only:
-        print(json.dumps(plan, ensure_ascii=False, sort_keys=True, default=str))
-        return
-    if any(value is None for value in expected):
-        raise RuntimeError("execute-writes requires all three expected manifest hashes")
-    if expected != actual:
-        raise RuntimeError(f"approved execution manifest mismatch: {actual!r}")
-    provision_empty_targets()
-    args.mode = "NEW"
-    args.resume_snapshot = []
-    if args.provision_only:
-        commit_candidate(args, silver_reader_type=PinnedLegacyMigrationReader)
-        return
-    commit_candidate(args, silver_reader_type=PinnedLegacyMigrationReader)
+        if spark is not None:
+            spark.stop()
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

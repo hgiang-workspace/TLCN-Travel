@@ -12,6 +12,9 @@ import sys
 import time
 from pathlib import Path
 
+# The standalone Spark driver can start outside the repository working directory.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from travel_intelligence.qdrant.generation import (
     GenerationStore,
     generation_id,
@@ -65,6 +68,11 @@ def main() -> None:
     parser.add_argument("--state-file", default=os.getenv("QDRANT_GENERATION_STATE"))
     parser.add_argument("--activate", action="store_true")
     parser.add_argument("--execute-writes", action="store_true")
+    parser.add_argument(
+        "--fail-fast",
+        action="store_true",
+        help="Zero upsert retries (one attempt); default retains three retries",
+    )
     args = parser.parse_args()
     snapshots = {
         "review": args.review_snapshot,
@@ -108,6 +116,7 @@ def main() -> None:
             "identity": identity,
             "text_basis": "review",
             "published": False,
+            "upsert_retries": 0 if args.fail_fast else 3,
         }
         if not args.execute_writes:
             print(json.dumps(report, sort_keys=True))
@@ -143,6 +152,7 @@ def main() -> None:
             activate=args.activate,
             execute_writes=True,
             batch_size=int(config["indexing"]["batch_size"]),
+            upsert_retries=0 if args.fail_fast else 3,
         )
         progress("indexing_complete", status=result["status"])
         print(json.dumps(result, sort_keys=True))

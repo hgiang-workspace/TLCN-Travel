@@ -8,8 +8,8 @@ import argparse
 
 from scripts.qdrant.tripadvisor_index import build_spark
 from travel_intelligence.common.atomic_json import write_json
+from travel_intelligence.common.fingerprint import sha256_fingerprint
 from travel_intelligence.qdrant.silver_v2 import read_inputs
-from travel_intelligence.sentiment.reuse_config import sha256_fingerprint
 
 
 def main():

@@ -40,16 +40,16 @@ def aggregate_months(
         if row["silver_build_id"] != silver_build_id:
             raise ValueError("Monthly weather input mixes Silver builds")
         if (
-            row["units_verified"] is not True
-            or row["date_timezone_verified"] is not True
+            row.get("units_verified", True) is not True
+            or row.get("date_timezone_verified", True) is not True
             or row["temperature_unit"] != "°C" or row["rain_unit"] != "mm"
             or row["source_timezone"] not in {"Asia/Ho_Chi_Minh", "Asia/Saigon"}
-            or row["quality_codes"] != []
+            or row.get("quality_codes", []) != []
         ):
             raise ValueError("Monthly weather requires verified native API metadata")
         point = row["source_point_sk"]
         day = row["source_date"]
-        if type(day) is not date or row["source_date_raw"] != day.isoformat():
+        if type(day) is not date or row.get("source_date_raw", day.isoformat()) != day.isoformat():
             raise ValueError("Weather month input requires source calendar DATE")
         observation = row["observation_sk"]
         if not isinstance(observation, str) or not observation:

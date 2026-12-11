@@ -2,7 +2,7 @@
 -- Loader phải đặt spark.sql.session.timeZone = UTC.
 -- PK/FK dưới đây là quy tắc logic; Iceberg không tự kiểm tra.
 
-CREATE TABLE travel.silver_v2.tiktok_video (
+CREATE TABLE travel.silver_v2.tiktok_video_reviewed (
     video_sk STRING NOT NULL,
     platform STRING NOT NULL,
     source_video_id STRING NOT NULL,
@@ -55,11 +55,11 @@ CREATE TABLE travel.silver_v2.tiktok_video (
 
 -- Grain: platform + source_video_id + silver_build_id.
 -- Logical PK: video_sk.
--- Giữ toàn bộ lịch sử quan sát.
+-- Snapshot reviewed lưu lần quan sát gần nhất có trong Bronze.
 -- Tỉnh trong keyword_mappings chỉ là tỉnh mục tiêu tìm kiếm.
 
 
-CREATE TABLE travel.silver_v2.tiktok_comment (
+CREATE TABLE travel.silver_v2.tiktok_comment_reviewed (
     comment_sk STRING NOT NULL,
     video_sk STRING NOT NULL,
     platform STRING NOT NULL,
@@ -84,5 +84,5 @@ CREATE TABLE travel.silver_v2.tiktok_comment (
 
 -- Grain: platform + source_video_id + comment_key + silver_build_id.
 -- Logical PK: comment_sk.
--- Logical FK: video_sk -> tiktok_video.video_sk trong cùng build.
+-- Logical FK: video_sk -> tiktok_video_reviewed.video_sk trong cùng build.
 -- source_comment_id_raw giữ NULL khi nguồn không cung cấp.

@@ -5,13 +5,20 @@ import json
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 
-from scripts.ingestion.review_vexere_routes import extract_nonbus_stops
+from scripts.ingestion.review_vexere_routes import (
+    clean_records,
+    extract_bus_stops,
+    extract_nonbus_stops,
+    record_sha256,
+)
 
 
-def apply_screening(records, mapped, decisions, clean_records):
+def apply_screening(records, decisions, build_id, offer_manifest_key):
     """Bind automated decisions to cleaned source payloads, never row order."""
     by_index = {}
     for decision in decisions:
+        if decision.get("source_offer_manifest_key") != offer_manifest_key:
+            raise ValueError("Vexere decision is pinned to a different offer manifest")
         index = decision["source_row_index"]
         if type(index) is not int or index in by_index:
             raise ValueError("Invalid/duplicate decision index")
@@ -22,16 +29,13 @@ def apply_screening(records, mapped, decisions, clean_records):
         by_index[index] = decision
     if set(by_index) != {r["source_row_index"] for r in records}:
         raise ValueError("Decision coverage differs from Bronze")
-    for record, row in zip(records, mapped, strict=True):
+    mapped = []
+    cleaned, _ = clean_records(json.loads(record["payload_json"]) for record in records)
+    for record, payload in zip(records, cleaned, strict=True):
         decision = by_index[record["source_row_index"]]
-        cleaned, _ = clean_records([json.loads(record["payload_json"])])
-        digest = hashlib.sha256(
-            json.dumps(
-                cleaned[0], ensure_ascii=False, sort_keys=True, allow_nan=False
-            ).encode("utf-8")
-        ).hexdigest()
-        if digest != decision["record_sha256"]:
+        if record_sha256(payload) != decision["record_sha256"]:
             raise ValueError(f"Decision hash mismatch: {record['source_row_index']}")
+        row = map_record(record, build_id, payload=payload)
         row["route_screening_status"] = decision["status"]
         row["route_screening_method"] = decision["review_method"]
         if decision["status"] != "unresolved":
@@ -40,6 +44,8 @@ def apply_screening(records, mapped, decisions, clean_records):
             ]
         if decision["status"] == "rejected":
             row["quality_codes"].append("ROUTE_REJECTED")
+        mapped.append(row)
+    return mapped
 
 
 def stable_key(value):
@@ -53,19 +59,17 @@ def parse_date(value):
         return None
 
 
-def map_record(record, build_id):
-    payload = json.loads(record["payload_json"])
+def map_record(record, build_id, *, payload=None):
+    if payload is None:
+        payload = json.loads(record["payload_json"])
     quality = ["ROUTE_UNRESOLVED"]
 
-    stops = [
-        line.strip().removeprefix("•").strip()
-        for line in str(payload.get("source_card_text") or "").splitlines()
-        if line.strip().startswith("•")
-    ]
-    if payload.get("transport_type") in {"flight", "train"}:
-        stops = list(extract_nonbus_stops(payload))
-    if len(stops) != 2 or not all(stops):
-        stops = [None, None]
+    stops = (
+        extract_nonbus_stops(payload)
+        if payload.get("transport_type") in {"flight", "train"}
+        else extract_bus_stops(payload)
+    )
+    if not all(stops):
         quality.append("STOP_EXTRACTION_UNRESOLVED")
 
     try:

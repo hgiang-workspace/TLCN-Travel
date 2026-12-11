@@ -1,6 +1,3 @@
-"""Gold warehouse contracts and release-control primitives."""
+"""Active Gold v2 transformations and table builders."""
 
-from travel_intelligence.gold.contracts import GOLD_TABLES
-from travel_intelligence.gold.manifest import build_gold_manifest
-
-__all__ = ["GOLD_TABLES", "build_gold_manifest"]
+__all__: tuple[str, ...] = ()

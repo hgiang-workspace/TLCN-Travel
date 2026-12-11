@@ -49,7 +49,7 @@ CREATE TABLE travel.silver_v2.review (
   raw_review_id STRING, logical_review_id STRING, place_id STRING, review_title STRING,
   review_text STRING NOT NULL, review_rating DOUBLE, rating_scale DOUBLE, language_code STRING,
   review_created_at_utc TIMESTAMP, event_at_utc TIMESTAMP, quality_status STRING NOT NULL,
-  dedup_status STRING NOT NULL, enrichment_generation_id STRING NOT NULL,
+  dedup_status STRING NOT NULL, enrichment_generation_id STRING,
   silver_build_id STRING NOT NULL
 ) USING iceberg; -- only successfully matched/eligible enrichment occurrences
 

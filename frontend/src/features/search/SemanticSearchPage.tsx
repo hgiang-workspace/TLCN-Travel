@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getSemanticStatus, semanticSearch } from '../../api/semantic'
 import { PageIntro, PanelTitle, StateView } from '../../shared/components/UI'
 import type { SearchMode, SemanticHit, SemanticQuery } from '../../types/semantic'
+import { WeatherWidget } from './WeatherWidget'
 
 export function SemanticSearchPage() {
   const [query, setQuery] = useState('')
@@ -47,6 +48,7 @@ export function SemanticSearchPage() {
         </div>
       </>}
     </div>
+    <WeatherWidget />
   </div>
 }
 

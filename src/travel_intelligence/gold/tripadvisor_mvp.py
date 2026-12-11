@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from typing import Any, Mapping, Sequence
 
-from travel_intelligence.sentiment.reuse_config import sha256_fingerprint
+from travel_intelligence.common.fingerprint import sha256_fingerprint
 from travel_intelligence.silver.province import (
     load_travel_geography_taxonomy,
     normalize_province,

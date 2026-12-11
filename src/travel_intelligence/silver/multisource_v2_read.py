@@ -7,12 +7,12 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import Any, Mapping
 
+from travel_intelligence.common.fingerprint import sha256_fingerprint
 from travel_intelligence.ingestion.bronze_read import (
     BronzeConsistencyError,
     BronzeObjectPin,
     BronzeSnapshotReader,
 )
-from travel_intelligence.sentiment.reuse_config import sha256_fingerprint
 from travel_intelligence.silver.multisource_v2 import (
     MultiSourceBronzeRecord,
     PreparedMultiSourceRows,

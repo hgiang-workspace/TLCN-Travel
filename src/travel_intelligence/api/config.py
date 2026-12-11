@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
 
 def _integer(name: str, default: int) -> int:
@@ -15,6 +16,23 @@ def _integer(name: str, default: int) -> int:
     if value <= 0:
         raise ValueError(f"{name} must be positive")
     return value
+
+
+def dashboard_gold_pin(prefix: str) -> tuple[int, str]:
+    snapshot = os.getenv(f"{prefix}_GOLD_SNAPSHOT_ID", "").strip()
+    build = os.getenv(f"{prefix}_GOLD_BUILD_ID", "").strip()
+    if (
+        re.fullmatch(r"[0-9]{1,19}", snapshot) is None
+        or not 0 < int(snapshot) <= 2**63 - 1
+        or re.fullmatch(r"sha256:[0-9a-f]{64}", build) is None
+    ):
+        from fastapi import HTTPException
+
+        raise HTTPException(
+            status_code=503,
+            detail=f"{prefix.title()} Gold release is not pinned",
+        )
+    return int(snapshot), build
 
 
 @dataclass(frozen=True)
@@ -44,6 +62,7 @@ class ApiSettings:
     analytics_release_file: str = "configs/serving/business_analytics.json"
     five_fact_charts_enabled: bool = False
     five_fact_charts_manifest: str = "configs/serving/five_fact_charts.json"
+    weather_database_url: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_env(cls) -> ApiSettings:
@@ -76,6 +95,7 @@ class ApiSettings:
                 "ANALYTICS_RELEASE_FILE", "configs/serving/business_analytics.json"
             ),
             weather_trends_gold_backend=weather_trends_backend,
+            weather_database_url=os.getenv("WEATHER_DATABASE_URL", "").strip() or None,
             tripadvisor_source_record_snapshot=(
                 _integer("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT", 1)
                 if os.getenv("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT")

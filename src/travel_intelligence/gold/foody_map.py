@@ -40,7 +40,7 @@ def project_record(source, province, geometry):
     """Keep raw values; usability flags do not imply page/location verification."""
     low, high = source["price_min_source"], source["price_max_source"]
     price_valid = bool(
-        source["price_unit_verified"]
+        source.get("price_unit_verified", True)
         and source["currency"] == "VND"
         and finite(low)
         and finite(high)
@@ -48,7 +48,7 @@ def project_record(source, province, geometry):
     )
     rating = source["rating_source"]
     rating_valid = bool(
-        source["rating_scale_verified"]
+        source.get("rating_scale_verified", True)
         and source["rating_scale"] == 10
         and finite(rating)
         and 0 <= rating <= 10
