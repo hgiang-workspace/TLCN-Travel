@@ -12,6 +12,8 @@ import {
   YAxis,
 } from 'recharts'
 import { getJson } from '../../api/client'
+import { getAnalyticsEvents, getSearchAnalytics } from '../../api/businessAnalytics'
+import type { AnalyticsEvent as TourismEvent } from '../../api/businessAnalytics'
 
 type Series = {
   normalization_group: string
@@ -20,25 +22,6 @@ type Series = {
   keyword: string
   request_start: string
   request_end: string
-}
-
-type Point = {
-  period_start: string
-  interest_score: number
-}
-
-type TourismEvent = {
-  geo_id: string
-  event_sk: string
-  event_name: string
-  start_date: string
-  end_date: string
-  source_url: string
-}
-
-function shiftMonth(month: string, offset: number) {
-  const [year, number] = month.split('-').map(Number)
-  return new Date(Date.UTC(year, number - 1 + offset, 1)).toISOString().slice(0, 7)
 }
 
 export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSeriesChange }: {
@@ -60,11 +43,9 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
   })
 
   const events = useQuery({
-    queryKey: ['tourism-events', 'all'],
+    queryKey: ['analytics-events', 'all'],
     enabled: withEvents,
-    queryFn: ({ signal }) => getJson<{ items: TourismEvent[] }>(
-      '/api/v1/events', undefined, signal,
-    ),
+    queryFn: ({ signal }) => getAnalyticsEvents(signal),
   })
   const availableSeries = (series.data?.items ?? []).filter(item =>
     !withEvents || events.data?.items.some(event => event.geo_id === item.geo_id),
@@ -77,14 +58,9 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
   const group = current?.normalization_group ?? ''
 
   const monthly = useQuery({
-    queryKey: ['google-trends-monthly', group],
+    queryKey: ['search-analytics', group, withEvents],
     enabled: Boolean(group),
-    queryFn: ({ signal }) =>
-      getJson<{ items: Point[] }>(
-        '/api/v1/trends/monthly',
-        new URLSearchParams({ normalization_group: group }),
-        signal,
-      ),
+    queryFn: ({ signal }) => getSearchAnalytics(group, signal, undefined, withEvents ? 3 : undefined),
   })
 
   if (series.isPending) {
@@ -106,24 +82,12 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
     )
   }
 
-  const eventItems = (events.data?.items ?? []).filter(event => event.geo_id === current?.geo_id)
-    .sort((a, b) => a.start_date.localeCompare(b.start_date) || a.event_sk.localeCompare(b.event_sk))
-  const firstEventMonth = eventItems[0]?.start_date.slice(0, 7)
-  const lastEventMonth = eventItems.map(event => event.end_date.slice(0, 7)).sort().at(-1)
-  const windowStart = firstEventMonth ? shiftMonth(firstEventMonth, -3) : undefined
-  const windowEnd = lastEventMonth ? shiftMonth(lastEventMonth, 3) : undefined
-  const monthlyItems = [...(monthly.data?.items ?? [])].sort((a, b) => a.period_start.localeCompare(b.period_start))
-  const months = withEvents && windowStart && windowEnd ? (() => {
-    const result: string[] = []
-    for (let month = windowStart; month <= windowEnd; month = shiftMonth(month, 1)) result.push(month)
-    return result
-  })() : monthlyItems.map(item => item.period_start.slice(0, 7))
-  const scores = new Map(monthlyItems.map(item => [item.period_start.slice(0, 7), item.interest_score]))
-  const points = months.map((month, index) => ({
-    index,
-    month,
-    interest: scores.get(month) ?? null,
+  const eventItems = monthly.data?.events ?? []
+  const points = (monthly.data?.items ?? []).map((row, index) => ({
+    ...row, index, interest: row.interest_score,
   }))
+  const windowStart = points[0]?.month
+  const windowEnd = points.at(-1)?.month
   const visibleEvents = withEvents ? eventItems.filter(event => !hiddenEventIds.has(event.event_sk)) : []
   const toggleEvent = (eventId: string) => setHiddenEventIds(previous => {
     const next = new Set(previous)
@@ -135,9 +99,8 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
     const index = eventItems.findIndex(item => item.event_sk === event.event_sk)
     return `hsl(${(Math.max(index, 0) * 137.508 + 32) % 360} 62% 44%)`
   }
-  const eventsForMonth = (month: string) => visibleEvents.filter(event =>
-    month >= event.start_date.slice(0, 7) && month <= event.end_date.slice(0, 7),
-  )
+  const eventsForMonth = (month: string) => (points.find(row => row.month === month)?.events ?? [])
+    .filter(event => !hiddenEventIds.has(event.event_sk))
   const title = withEvents ? 'Xu hướng tìm kiếm và sự kiện' : 'Mức quan tâm tìm kiếm theo thời gian'
 
   return (
@@ -320,7 +283,7 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
                       {visibleEvents.map(event => <li key={event.event_sk}>
                         <p className="font-medium">{event.event_name}</p>
                         <p className="text-xs text-muted">{event.start_date} → {event.end_date} · Ngày theo nguồn, chưa xác minh độ chính xác</p>
-                        {/^https?:\/\//i.test(event.source_url) && <a className="text-brand underline" href={event.source_url} target="_blank" rel="noopener noreferrer">Xem nguồn sự kiện</a>}
+                        {event.source_url && /^https?:\/\//i.test(event.source_url) && <a className="text-brand underline" href={event.source_url} target="_blank" rel="noopener noreferrer">Xem nguồn sự kiện</a>}
                       </li>)}
                     </ul>
                   </details>}

@@ -1,9 +1,9 @@
 import { FoodyProvinceMap } from './FoodyProvinceMap'
 import { TransportComparison } from './TransportComparison'
 import { useState } from 'react'
+import { ArrowUpRight, BarChart3, ChartNoAxesCombined, Globe2, Layers3 } from 'lucide-react'
 import { GoogleTrendsChart } from './GoogleTrendChart'
 import {
-  PageIntro,
   DataNotes,
 } from '../../shared/components/UI'
 import { TikTokVideoCharts } from './TikTokVideoCharts'
@@ -56,15 +56,21 @@ export function MarketPage() {
   const [tab, setTab] = useState(0)
 
   return (
-    <div>
-      <PageIntro
-        title="Phân tích du lịch"
-      />
+    <div className="market-studio">
+      <header className="market-hero">
+        <div className="market-hero-copy"><span className="studio-kicker"><span /> MARKET INTELLIGENCE</span>
+          <h1>Phân tích du lịch</h1><div className="hero-subheading">Góc nhìn từ dữ liệu.</div>
+          <p>Đọc xu hướng. Hiểu trải nghiệm. Khám phá những chuyển động của du lịch Việt Nam.</p>
+          <div className="hero-topics"><span><ChartNoAxesCombined size={14} /> Xu hướng</span><span><Globe2 size={14} /> Đa nguồn</span><span><Layers3 size={14} /> Bằng chứng</span></div>
+        </div>
+        <div className="market-hero-art" aria-hidden="true"><div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><div className="hero-orbit orbit-three" /><div className="hero-compass"><Globe2 size={65} strokeWidth={.7} /></div><span className="hero-art-label">VIETNAM<br /><strong>EXPLORE THE PERSPECTIVE</strong></span><ArrowUpRight className="hero-art-arrow" size={25} /></div>
+      </header>
+      <div className="studio-section-heading"><div><BarChart3 size={17} /><h2>Không gian phân tích</h2></div><span>CHỌN MỘT GÓC NHÌN BÊN DƯỚI</span></div>
 
       <div
         role="tablist"
         aria-label="Nhóm phân tích du lịch"
-        className="mt-6 flex flex-wrap gap-3"
+        className="studio-tabs mt-6 flex flex-wrap gap-3"
       >
         {tabs.map((title, index) => (
           <button
@@ -76,7 +82,7 @@ export function MarketPage() {
             className={`chip ${tab === index ? 'chip-active' : ''}`}
             onClick={() => setTab(index)}
           >
-            {title}
+            <span className="studio-tab-number" aria-hidden="true">0{index + 1}</span>{title}<ArrowUpRight size={15} aria-hidden="true" />
           </button>
         ))}
       </div>

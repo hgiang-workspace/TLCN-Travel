@@ -2,19 +2,18 @@ import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { getJson } from '../../api/client'
-import { getWeatherSeries } from '../../api/weather'
+import { getAnalyticsEvents, getWeatherEventAnalytics } from '../../api/businessAnalytics'
 import { WeatherComparisonControls } from './WeatherComparisonControls'
 import { useWeatherSelection } from './useWeatherSelection'
-import { eventColor, eventsInMonth, eventWeatherWindow, metricLabels, monthIndex, monthKey, monthLabel } from './weatherComparisons'
-import type { WeatherEvent, WeatherMetric } from './weatherComparisons'
+import { eventColor, metricLabels, monthIndex, monthKey, monthLabel } from './weatherComparisons'
+import type { WeatherMetric } from './weatherComparisons'
 
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
 
 export function WeatherEventsChart() {
   const events = useQuery({
-    queryKey: ['tourism-events', 'all'],
-    queryFn: ({ signal }) => getJson<{ items: WeatherEvent[] }>('/api/v1/events', undefined, signal),
+    queryKey: ['analytics-events', 'all'],
+    queryFn: ({ signal }) => getAnalyticsEvents(signal),
   })
   const geographies = new Set((events.data?.items ?? []).map(event => event.geo_id))
   const selection = useWeatherSelection(geographies)
@@ -22,15 +21,15 @@ export function WeatherEventsChart() {
   const [hidden, setHidden] = useState<Set<string>>(() => new Set())
   const [padding, setPadding] = useState(3)
   const id = selection.weatherPoint?.source_point_sk ?? ''
+  const geo = selection.current?.geo_id ?? ''
   const weather = useQuery({
-    queryKey: ['weather-all-months', id], enabled: Boolean(id),
-    queryFn: ({ signal }) => getWeatherSeries(id, signal), staleTime: 300_000,
+    queryKey: ['weather-event-analytics', id, geo, padding], enabled: Boolean(id && geo),
+    queryFn: ({ signal }) => getWeatherEventAnalytics(id, geo, padding, signal), staleTime: 300_000,
   })
-  const localEvents = (events.data?.items ?? []).filter(event => event.geo_id === selection.current?.geo_id)
-    .sort((a, b) => a.start_date.localeCompare(b.start_date) || a.event_sk.localeCompare(b.event_sk))
+  const localEvents = weather.data?.events ?? []
   const visible = localEvents.filter(event => !hidden.has(event.event_sk))
   // Legend changes do not move the time window; overlaps retain separate event IDs/colors.
-  const data = eventWeatherWindow(localEvents, weather.data?.items ?? [], padding)
+  const data = weather.data?.items ?? []
   const measure = metricLabels[metric]
   const ticks = data.filter((_, index) => index % (data.length > 24 ? 3 : 2) === 0 || index === data.length - 1).map(row => row.month_index)
   const hasWeather = data.some(row => row[metric] !== null)
@@ -85,7 +84,7 @@ export function WeatherEventsChart() {
                               return <div className="max-w-xs rounded-xl border border-line bg-white p-3 text-sm shadow-lg">
                                 <strong>{monthLabel(row.month)}</strong>
                                 <p>{measure.label}: {row[metric] === null ? 'Chưa có dữ liệu' : `${number.format(row[metric])} ${measure.unit}`}</p>
-                                {eventsInMonth(visible, index).map(event => <p className="mt-1" key={event.event_sk}>• {event.event_name}</p>)}
+                                {row.events.filter(event => !hidden.has(event.event_sk)).map(event => <p className="mt-1" key={event.event_sk}>• {event.event_name}</p>)}
                               </div>
                             }} />
                           </ComposedChart>
@@ -104,7 +103,7 @@ export function WeatherEventsChart() {
                     <details className="mt-4 text-sm"><summary className="cursor-pointer text-brand">Ngày và nguồn sự kiện</summary>
                       <ul className="mt-2 space-y-2">{localEvents.map(event => <li key={event.event_sk}>
                         {event.event_name}: {event.start_date} → {event.end_date}
-                        {' '}<a className="text-brand underline" href={event.source_url} target="_blank" rel="noreferrer">Nguồn</a>
+                        {' '}{event.source_url && /^https?:\/\//i.test(event.source_url) && <a className="text-brand underline" href={event.source_url} target="_blank" rel="noreferrer">Nguồn</a>}
                       </li>)}</ul>
                     </details>
                   </>}

@@ -1,15 +1,31 @@
 # Du lịch Việt Nam
 
-Existing React/TypeScript/Vite frontend with two product pages:
+Existing React/TypeScript/Vite frontend with three product pages:
+
+The shared shell uses a forest-green sidebar, warm ivory content surfaces and
+subtle decorative scenery across all three pages. Analysis has a dedicated
+editorial hero and numbered category tabs. Motion controls are available on
+each page; operating-system reduced-motion preferences are respected. These
+presentation changes do not fix or hide API errors.
+
+- `/explore`: **Khám phá Việt Nam**, the default landing page. Map-first UI
+  preview with searchable/clickable historical province boundaries, domain tabs,
+  zoom controls and animated CSS/SVG nature scenes. No place, ABSA or coverage
+  data is connected on this page. Map colors are decorative. The local boundary
+  asset represents 63 provinces in 2020, not current administrative geography.
+  Motion can be disabled and respects `prefers-reduced-motion`.
+  The explorer shell also includes decorative mountains, wind-swaying trees,
+  shore waves, mist and falling leaves behind the page and below the sidebar
+  navigation. These layers ignore pointer events and share the motion toggle.
 
 - `/market`: **Phân tích du lịch**, with tabs **Xu hướng du lịch**,
   **Sự kiện & mạng xã hội**, and **Dịch vụ & di chuyển**.
 - `/semantic-search`: **Tìm kiếm ngữ nghĩa**, with review/aspect results grouped
   by place and links to their original TripAdvisor source.
 
-The root and retired/unknown routes redirect to `/market`. The old Overview,
+The root redirects to `/explore`; retired/unknown routes redirect to `/market`. The old Overview,
 keyword Explore and Place/Compare pages have been removed. Navigation has only
-the two retained experiences. Default analysis tab is Tourism Trends.
+the discovery, analysis and semantic search experiences. Default analysis tab is Tourism Trends.
 
 The browser reads FastAPI only; it does not query Trino, Iceberg, MinIO or
 Qdrant directly. Backend services, data pipelines and published releases are
