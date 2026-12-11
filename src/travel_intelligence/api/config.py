@@ -42,6 +42,8 @@ class ApiSettings:
     weather_trends_gold_backend: str = "legacy"
     business_analytics_enabled: bool = False
     analytics_release_file: str = "configs/serving/business_analytics.json"
+    five_fact_charts_enabled: bool = False
+    five_fact_charts_manifest: str = "configs/serving/five_fact_charts.json"
 
     @classmethod
     def from_env(cls) -> ApiSettings:
@@ -59,6 +61,13 @@ class ApiSettings:
                 "WEATHER_TRENDS_GOLD_BACKEND must be legacy or conformed_v2"
             )
         return cls(
+            five_fact_charts_enabled=os.getenv(
+                "FIVE_FACT_CHARTS_ENABLED", "false"
+            ).lower()
+            in {"true", "1"},
+            five_fact_charts_manifest=os.getenv(
+                "FIVE_FACT_CHARTS_MANIFEST", "configs/serving/five_fact_charts.json"
+            ),
             business_analytics_enabled=os.getenv(
                 "BUSINESS_ANALYTICS_ENABLED", "false"
             ).lower()

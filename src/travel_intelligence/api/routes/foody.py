@@ -35,7 +35,12 @@ def map_data(request: Request):
         ORDER BY province_id, name, observation_sk
     """
     try:
-        rows = request.app.state.database.fetch_all(sql, [int(snapshot), build])
+        charts = getattr(request.app.state, "five_fact_charts", None)
+        rows = (
+            charts.foody_map(snapshot, build)
+            if charts
+            else request.app.state.database.fetch_all(sql, [int(snapshot), build])
+        )
     except GoldReadinessError as exc:
         raise HTTPException(status_code=503, detail="Foody map unavailable") from exc
     if not rows:
@@ -44,18 +49,26 @@ def map_data(request: Request):
     if len(boundaries) != 1:
         raise HTTPException(status_code=503, detail="Inconsistent map boundary version")
     return {
-        "items": province_summary(rows), "places": rows, "totals": aggregate(rows),
-        "gold_build_id": build, "gold_snapshot_id": snapshot,
-        "boundary_sha256": next(iter(boundaries)), "boundary_year": 2020,
-        "source": "foody", "price_measure": "mean_source_range_not_actual_spend",
+        "items": province_summary(rows),
+        "places": rows,
+        "totals": aggregate(rows),
+        "gold_build_id": build,
+        "gold_snapshot_id": snapshot,
+        "boundary_sha256": next(iter(boundaries)),
+        "boundary_year": 2020,
+        "source": "foody",
+        "price_measure": "mean_source_range_not_actual_spend",
+        **(charts.metadata("fact_place_observation") if charts else {}),
     }
 
 
 def geography_totals(items):
     rated = sum(row["rated_place_count"] for row in items)
-    rating_sum = fsum(
-        row["rating_sum"] for row in items if row["rating_sum"] is not None
-    ) if rated else None
+    rating_sum = (
+        fsum(row["rating_sum"] for row in items if row["rating_sum"] is not None)
+        if rated
+        else None
+    )
     return {
         "province_count": len(items),
         "place_count": sum(row["place_count"] for row in items),
@@ -81,8 +94,13 @@ def geography(
         ORDER BY province_id
     """
     try:
-        items = request.app.state.database.fetch_all(
-            sql, [PROVINCE_SNAPSHOT_ID, PROVINCE_BUILD_ID]
+        charts = getattr(request.app.state, "five_fact_charts", None)
+        items = (
+            charts.foody_geography(PROVINCE_SNAPSHOT_ID, PROVINCE_BUILD_ID)
+            if charts
+            else request.app.state.database.fetch_all(
+                sql, [PROVINCE_SNAPSHOT_ID, PROVINCE_BUILD_ID]
+            )
         )
     except GoldReadinessError as exc:
         raise HTTPException(
@@ -92,10 +110,17 @@ def geography(
         raise HTTPException(status_code=503, detail="Foody geography release is empty")
     if region is not None:
         items = [row for row in items if row["region_id"] == region]
-    items = [dict(row, rating_mean=(
-        row["rating_sum"] / row["rated_place_count"]
-        if row["rated_place_count"] else None
-    )) for row in items]
+    items = [
+        dict(
+            row,
+            rating_mean=(
+                row["rating_sum"] / row["rated_place_count"]
+                if row["rated_place_count"]
+                else None
+            ),
+        )
+        for row in items
+    ]
     for row in items:
         if "silver_snapshot_id" in row:
             row["silver_snapshot_id"] = str(row["silver_snapshot_id"])
@@ -103,19 +128,26 @@ def geography(
     for key in ("north", "central", "south"):
         group = [row for row in items if row["region_id"] == key]
         if group:
-            regions.append({
-                "region_id": key, "region_name": group[0]["region_name"],
-                **geography_totals(group),
-            })
+            regions.append(
+                {
+                    "region_id": key,
+                    "region_name": group[0]["region_name"],
+                    **geography_totals(group),
+                }
+            )
     return {
-        "items": items, "regions": regions, "totals": geography_totals(items),
+        "items": items,
+        "regions": regions,
+        "totals": geography_totals(items),
         "region_filter": region,
         "gold_build_id": PROVINCE_BUILD_ID,
         # Snapshot IDs exceed JavaScript's safe integer range.
         "gold_snapshot_id": str(PROVINCE_SNAPSHOT_ID),
-        "source": "foody", "geography_version": "vn63-2024-12-31",
+        "source": "foody",
+        "geography_version": "vn63-2024-12-31",
         "geography_scope": "historical_source_label_rollup_not_verified_location",
         "count_scope": "source_observations_not_market_coverage",
+        **(charts.metadata("fact_place_observation") if charts else {}),
     }
 
 
@@ -132,7 +164,12 @@ def price_rating(request: Request):
         ORDER BY province_raw, name, observation_sk
     """
     try:
-        items = request.app.state.database.fetch_all(sql, [SNAPSHOT_ID, BUILD_ID])
+        charts = getattr(request.app.state, "five_fact_charts", None)
+        items = (
+            charts.foody_price(SNAPSHOT_ID, BUILD_ID)
+            if charts
+            else request.app.state.database.fetch_all(sql, [SNAPSHOT_ID, BUILD_ID])
+        )
     except GoldReadinessError as exc:
         raise HTTPException(
             status_code=503, detail="Foody Gold is unavailable"
@@ -146,4 +183,5 @@ def price_rating(request: Request):
         "price_measure": "range_midpoint_not_actual_spend",
         "geography_scope": "source_labels_not_canonical_mapping",
         "verification_scope": "source_schema_policy_not_individual_page_verification",
+        **(charts.metadata("fact_place_observation") if charts else {}),
     }

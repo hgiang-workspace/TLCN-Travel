@@ -17,6 +17,8 @@ services:
       WEATHER_TRENDS_GOLD_BACKEND: ${WEATHER_TRENDS_GOLD_BACKEND:-conformed_v2}
       BUSINESS_ANALYTICS_ENABLED: ${BUSINESS_ANALYTICS_ENABLED:-true}
       ANALYTICS_RELEASE_FILE: /app/configs/serving/business_analytics.json
+      FIVE_FACT_CHARTS_ENABLED: ${FIVE_FACT_CHARTS_ENABLED:-true}
+      FIVE_FACT_CHARTS_MANIFEST: /app/configs/serving/five_fact_charts.json
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       SEMANTIC_SEARCH_ENABLED: ${SEMANTIC_SEARCH_ENABLED:-true}
       QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}

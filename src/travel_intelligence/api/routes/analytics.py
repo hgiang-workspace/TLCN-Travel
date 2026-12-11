@@ -5,11 +5,30 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from travel_intelligence.api.database import GoldReadinessError
+from travel_intelligence.gold.analytical_model import analytical_model_catalog
 
 router = APIRouter(prefix="/api/v1/analytics", tags=["business analytics"])
 Group = Annotated[str, Query(pattern=r"^[0-9a-f]{64}$")]
 Point = Annotated[str, Query(pattern=r"^sha256:[0-9a-f]{64}$")]
 Geo = Annotated[str, Query(min_length=1, max_length=150)]
+
+
+@router.get("/model")
+def model_catalog(request: Request):
+    """Business schema catalog, independent of analytical data availability."""
+    catalog = analytical_model_catalog()
+    charts = getattr(request.app.state, "five_fact_charts", None)
+    catalog["serving_sources_changed"] = charts is not None
+    catalog["chart_cutover_active"] = charts is not None
+    if charts:
+        catalog["active_gold_release_id"] = charts.manifest["release_id"]
+        catalog["active_fact_snapshots"] = charts.manifest["snapshots"]
+        catalog["context_sources_retained"] = [
+            "foody_boundary_and_source_metadata",
+            "tripadvisor_place_filters_and_legacy_sentiment_fields",
+            "social_video_and_comment_term_support",
+        ]
+    return catalog
 
 
 def service(request):

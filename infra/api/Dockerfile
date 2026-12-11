@@ -24,6 +24,7 @@ COPY --chown=api:api src/travel_intelligence /app/src/travel_intelligence
 COPY configs/models/embedding.yaml /app/configs/models/embedding.yaml
 COPY configs/serving/qdrant.yaml /app/configs/serving/qdrant.yaml
 COPY configs/serving/business_analytics.json /app/configs/serving/business_analytics.json
+COPY configs/serving/five_fact_charts.json /app/configs/serving/five_fact_charts.json
 
 USER api
 EXPOSE 8000

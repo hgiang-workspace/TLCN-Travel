@@ -14,6 +14,7 @@ from travel_intelligence.api.business_analytics import initialize_analytics
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
 from travel_intelligence.api.events import router as events_router
+from travel_intelligence.api.five_fact_charts import initialize_five_fact_charts
 from travel_intelligence.api.routes.analytics import router as analytics_router
 from travel_intelligence.api.routes.foody import router as foody_router
 from travel_intelligence.api.routes.health import router as health_router
@@ -37,6 +38,7 @@ def create_app(
     async def lifespan(app):
         await to_thread(initialize_backend, app)
         await to_thread(initialize_analytics, app)
+        await to_thread(initialize_five_fact_charts, app)
         if semantic_service is None and resolved_settings.semantic_enabled:
             from travel_intelligence.qdrant.search import SemanticSearchService
 

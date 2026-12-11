@@ -437,9 +437,26 @@ were accepted by the owner on 2026-12-02 at 23:09:17 Vietnam time. Receipt
 snapshot pins and unchanged API values including 82 selected months. The active
 manifest and rollback manifest match the receipt. No Gold rebuild, cutover rerun
 or frontend contract change is needed. Browser visual acceptance is still NOT
-VERIFIED; Foody, TripAdvisor, transport, TikTok and semantic APIs retain their
-previous source selections. The cutover workflow remains available for an
+VERIFIED. The source selections in that receipt describe the 2026-12-02 state;
+see the 2026-12-10 update below. The cutover workflow remains available for an
 explicit future release, with value checks and rollback.
+
+**Five primary Facts serving (2026-12-10):** Search and Weather retain their pinned
+V5 adapters. Foody map, price/rating and geography measurements now read V5
+`fact_place_observation`; the dashboard aspect counts/mentions read
+`fact_review_aspect_snapshot`; transport reads `fact_transport_offer_snapshot`.
+`GET /api/v1/analytics/model` reports `chart_cutover_active=true` on the tested
+deployment. These are query-source changes, not just catalog labels. Boundaries,
+source metadata and legacy sentiment response fields retain verified context;
+TikTok/wordcloud retain their auxiliary sources. Semantic and place-detail APIs
+are outside this chart cutover. Existing physical schemas are preserved.
+The source manifest is `configs/serving/five_fact_charts.json`; disable the new
+adapter bundle with `FIVE_FACT_CHARTS_ENABLED=false` and recreate only the API to
+roll back. Startup validates all seven pinned tables and context compatibility
+before activating the bundle; otherwise prior adapters remain selected.
+Observed checks: 61 Python tests, 14 frontend tests, 71 live-data shadow comparisons
+and a post-deploy nine-endpoint smoke probe. See
+[five-Fact chart cutover](docs/tasks/Five_Fact_Chart_Cutover_2026-12-10.md).
 
 **Current B2B model direction (2026-12-01):** the owner requested one date
 dimension and fewer unnecessary dimensions. The isolated

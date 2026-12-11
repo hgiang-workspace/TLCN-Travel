@@ -325,9 +325,13 @@ def analytics_aspects(
         place_type=place_type,
         geo_ids=geo_id,
     )
-    rows = _fetch(
-        request,
-        f"""
+    charts = getattr(request.app.state, "five_fact_charts", None)
+    rows = (
+        []
+        if charts
+        else _fetch(
+            request,
+            f"""
         WITH d AS (
           SELECT * FROM travel.gold_v2.dim_place FOR VERSION AS OF ?
         ), a AS (
@@ -342,13 +346,19 @@ def analytics_aspects(
         FROM d JOIN a ON d.place_id = a.place_id WHERE {filters}
         GROUP BY a.aspect_code ORDER BY aspect_review_count DESC, a.aspect_code ASC
         """,
-        [
-            settings.tripadvisor_dim_place_snapshot,
-            settings.tripadvisor_aspect_snapshot,
-            settings.tripadvisor_gold_build_id,
-            *values,
-        ],
+            [
+                settings.tripadvisor_dim_place_snapshot,
+                settings.tripadvisor_aspect_snapshot,
+                settings.tripadvisor_gold_build_id,
+                *values,
+            ],
+        )
     )
+    if charts:
+        try:
+            rows = charts.aspects(filters, values)
+        except GoldReadinessError as exc:
+            raise HTTPException(503, "Five-Fact aspect data is unavailable") from exc
     output = []
     for row in rows:
         denominator = int(row["aspect_review_count"])

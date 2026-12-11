@@ -9,10 +9,7 @@ router = APIRouter(
     tags=["transport"],
 )
 
-BUILD_ID = (
-    "sha256:47945fdbb965e947e9bf04b928a735d3"
-    "345fff04a0a3a06c628847140ffe3471"
-)
+BUILD_ID = "sha256:47945fdbb965e947e9bf04b928a735d3345fff04a0a3a06c628847140ffe3471"
 SNAPSHOT_ID = 4840905165530447545
 
 
@@ -40,9 +37,14 @@ def get_dashboard(request: Request):
     """
 
     try:
-        items = request.app.state.database.fetch_all(
-            sql,
-            [SNAPSHOT_ID, BUILD_ID],
+        charts = getattr(request.app.state, "five_fact_charts", None)
+        items = (
+            charts.transport()
+            if charts
+            else request.app.state.database.fetch_all(
+                sql,
+                [SNAPSHOT_ID, BUILD_ID],
+            )
         )
     except GoldReadinessError as exc:
         raise HTTPException(
@@ -58,4 +60,5 @@ def get_dashboard(request: Request):
         "source": "vexere",
         "screening_scope": "automated_stop_text_only",
         "count_unit": "observed_record_not_unique_trip",
+        **(charts.metadata("fact_transport_offer_snapshot") if charts else {}),
     }

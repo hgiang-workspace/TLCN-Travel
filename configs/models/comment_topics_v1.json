@@ -1,0 +1,11 @@
+{
+  "version": "comment-term-topics-v1",
+  "basis": "exact_normalized_term_phrase_cues_not_context_or_sentiment",
+  "topics": [
+    {"code":"cost","label":"Giá cả","cues":["giá","giá vé","vé","chi phí","bao nhiêu","đắt","rẻ","miễn phí","phí","tiền"]},
+    {"code":"transport","label":"Di chuyển","cues":["đường đi","đường","xe buýt","xe bus","xe khách","tàu","taxi","sân bay","bến xe","gửi xe","đỗ xe","thuê xe","di chuyển","kẹt xe"]},
+    {"code":"food","label":"Ăn uống","cues":["món ăn","đồ ăn","ăn uống","nhà hàng","quán ăn","ẩm thực","cà phê","cafe","phở","bún","bánh","hải sản","đặc sản","ngon"]},
+    {"code":"stay","label":"Lưu trú","cues":["khách sạn","homestay","resort","nhà nghỉ","phòng","đặt phòng","lưu trú","chỗ ở","villa"]},
+    {"code":"experience","label":"Trải nghiệm","cues":["tham quan","trải nghiệm","chụp ảnh","check in","check-in","leo núi","cắm trại","tắm biển","lễ hội","bảo tàng","chùa","du thuyền","chèo thuyền","tour"]}
+  ]
+}
