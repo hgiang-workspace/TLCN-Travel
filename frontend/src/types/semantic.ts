@@ -2,6 +2,8 @@ export type SearchMode = 'reviews' | 'aspects' | 'both'
 
 export interface SemanticQuery { q: string; mode: SearchMode; top_k: number }
 export interface SemanticHit {
+  image_urls?: string[]
+  image_url?: string | null
   place_name?: string | null
   source_url?: string | null
   review_text?: string | null

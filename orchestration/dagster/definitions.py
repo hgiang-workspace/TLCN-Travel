@@ -4,7 +4,9 @@ import dagster as dg
 
 from orchestration.dagster.gold_assets import (
     DASHBOARD_GOLD_ASSETS,
+    DESTINATION_ASSET,
     GOLD_SOURCES,
+    REGION_PROVINCE_ASSETS,
     build_dashboard_gold,
 )
 from orchestration.dagster.jobs import (
@@ -13,7 +15,9 @@ from orchestration.dagster.jobs import (
     build_tripadvisor_gold,
     import_bronze,
     index_qdrant,
+    load_destination,
     load_multisource_silver_v2,
+    load_region_province,
     load_tripadvisor_silver_v2,
     plan_gold,
     plan_tripadvisor_gold,
@@ -62,7 +66,9 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
     for schema, table in sorted(available):
         if schema == "silver_v2" and table in ASSET_KEYS:
             continue
-        if schema == "gold_v2" and table in GOLD_SOURCES:
+        if schema == "gold_v2" and table in {
+            *GOLD_SOURCES, "region", "province", "destination",
+        }:
             continue
         deps = (
             [dg.AssetKey("bronze_ingestion")]
@@ -184,6 +190,8 @@ def defs():
         assets=[
             bronze_ingestion, *DASHBOARD_SILVER_ASSETS,
             *DASHBOARD_GOLD_ASSETS,
+            *REGION_PROVINCE_ASSETS,
+            DESTINATION_ASSET,
             *table_assets(ObservationResource().discover_tables()),
         ],
         jobs=[
@@ -199,6 +207,8 @@ def defs():
             load_dashboard_silver,
             load_vexere_silver,
             build_dashboard_gold,
+            load_region_province,
+            load_destination,
         ],
         resources={"observer": ObservationResource()},
     )

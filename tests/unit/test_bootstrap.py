@@ -15,16 +15,25 @@ from scripts.setup import iceberg_tables as tables  # noqa: E402
 
 def test_repository_ddl_has_exact_table_inventory():
     ddl = tables.definitions()
-    assert len(ddl) == 18
+    assert len(ddl) == 21
     assert len([t for t in ddl if ".silver_v2." in t]) == 14
-    assert len([t for t in ddl if ".gold_v2." in t]) == 4
+    assert len([t for t in ddl if ".gold_v2." in t]) == 7
+    assert "valid_from DATE NOT NULL" in ddl["travel.gold_v2.province"][0]
+    assert set(ddl) >= {"travel.gold_v2.region", "travel.gold_v2.province"}
+    assert ddl["travel.gold_v2.destination"][0].splitlines() == [
+        "destination_id BIGINT NOT NULL,",
+        "    name STRING NOT NULL,",
+        "    destination_type STRING NOT NULL,",
+        "    province_id STRING NOT NULL",
+    ]
     assert (
         "legacy_review_sentiment_id" not in ddl["travel.silver_v2.review_sentiment"][0]
     )
 
 
 @pytest.mark.parametrize("execute", [False, True])
-def test_all_schema_conflicts_checked_before_any_ddl(monkeypatch, execute):
+@pytest.mark.parametrize("conflict", ["travel.gold_v2.b", "travel.gold_v2.destination"])
+def test_all_schema_conflicts_checked_before_any_ddl(monkeypatch, execute, conflict):
     # Use Spark's schema JSON protocol without starting a Spark session.
     from pyspark.sql.types import LongType, StructField, StructType
 
@@ -37,13 +46,16 @@ def test_all_schema_conflicts_checked_before_any_ddl(monkeypatch, execute):
         "definitions",
         lambda: {
             "travel.gold_v2.a": ("id BIGINT", "CREATE TABLE a"),
-            "travel.gold_v2.b": ("id BIGINT", "CREATE TABLE b"),
+            conflict: ("id BIGINT", "CREATE TABLE b"),
         },
     )
     spark.catalog.tableExists.side_effect = [False, True]
     spark.table.return_value.schema = StructType([])
-    with pytest.raises(ValueError, match="Schema conflict"):
+    with pytest.raises(ValueError, match="Schema conflict") as error:
         tables.bootstrap(spark, execute=execute)
+    assert ("migrate_destination_province.py" in str(error.value)) == (
+        conflict == "travel.gold_v2.destination"
+    )
     spark.sql.assert_not_called()
 
 

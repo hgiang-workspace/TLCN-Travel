@@ -14,6 +14,8 @@ DDL_FILES = (
     "infra/spark/sql/silver_v2_tripadvisor_proposal.sql",
     "infra/spark/sql/silver_v2_multisource_mvp_proposal.sql",
     "infra/spark/sql/gold_v2_tripadvisor_mvp_proposal.sql",
+    "infra/spark/sql/gold_v2_region_province.sql",
+    "infra/spark/sql/gold_v2_destination.sql",
 )
 
 
@@ -33,8 +35,8 @@ def definitions():
         if table in tables:
             raise ValueError(f"Duplicate DDL: {table}")
         tables[table] = (columns.strip(), match.group(0))
-    if len(tables) != 18:
-        raise ValueError("Expected repository DDL for 14 Silver and 4 Gold tables")
+    if len(tables) != 21:
+        raise ValueError("Expected repository DDL for 14 Silver and 7 Gold tables")
     return tables
 
 
@@ -61,7 +63,14 @@ def bootstrap(spark, *, execute=False):
     for table, schema in expected.items():
         if spark.catalog.tableExists(table):
             if signature(spark.table(table).schema) != signature(schema):
-                raise ValueError(f"Schema conflict: {table}; no table changes applied")
+                hint = (
+                    "; run scripts/setup/migrate_destination_province.py in PLAN mode, "
+                    "then --execute after review"
+                    if table == "travel.gold_v2.destination" else ""
+                )
+                raise ValueError(
+                    f"Schema conflict: {table}; no table changes applied{hint}"
+                )
         else:
             missing.append(table)
     created = []

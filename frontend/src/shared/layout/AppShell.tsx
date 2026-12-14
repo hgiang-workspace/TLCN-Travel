@@ -2,6 +2,7 @@ import { BarChart3, Compass, Sparkles, Pause, Play, ArrowUpRight } from 'lucide-
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { TravelAtmosphere } from '../../features/explore/TravelAtmosphere'
+import { ExploreSidebar } from '../../features/explore/ExploreSidebar'
 import './premium-shell.css'
 
 const navigation = [
@@ -15,6 +16,10 @@ export function AppShell() {
   const exploring = pathname === '/explore' || pathname === '/'
   const [motion, setMotion] = useState(true)
   const current = navigation.find(item => item.to === pathname)?.label ?? 'Khám phá Việt Nam'
+  if (exploring) return <div className="explore-layout">
+    <ExploreSidebar />
+    <main className="explore-main"><p className="explore-breadcrumb">TRAVEL INTELLIGENCE</p><Outlet /></main>
+  </div>
   return <div className={`premium-shell min-h-screen bg-canvas font-sans text-ink ${exploring ? 'explorer-shell' : ''} ${!exploring && !motion ? 'shell-motion-paused' : ''}`}>
     <TravelAtmosphere />
     <aside className="premium-sidebar fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-line bg-white md:flex">

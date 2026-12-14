@@ -265,3 +265,50 @@ build_dashboard_gold = dg.define_asset_job(
     selection=DASHBOARD_GOLD_ASSETS,
     executor_def=dg.in_process_executor,
 )
+
+
+def reference_asset(table, loader="load_region_province.py"):
+    parents = {"province": "region", "destination": "province"}
+    metadata = {"table_name": f"travel.gold_v2.{table}"}
+    if table == "destination":
+        metadata.update({
+            "merge_key": "destination_id",
+            "foreign_key": "province_id -> travel.gold_v2.province.province_id",
+            "reference_scope": "province_id exists; no province version selected",
+        })
+
+    @dg.asset(
+        key=_gold_key(table),
+        deps=[_gold_key(parents[table])] if table in parents else [],
+        group_name="gold_v2",
+        metadata=metadata,
+    )
+    def load_reference(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
+        report = _run_builder(context, loader, ["--table", table])
+        if (
+            report["target"] != f"travel.gold_v2.{table}"
+            or report["status"] not in {"written", "already_present"}
+            or not report["spark_snapshot_verified"]
+        ):
+            raise dg.Failure(f"Unverified reference commit for {table}")
+        if report["status"] == "already_present":
+            context.log.info("Thành công, không có dữ liệu mới được cập nhật")
+        return dg.MaterializeResult(
+            data_version=dg.DataVersion(report["data_version"]),
+            metadata={
+                "dagster/row_count": report["row_count"],
+                "rows_updated": report["rows_updated"],
+                "status": report["status"],
+                "snapshot_id": report["snapshot_id"],
+                "source_csv": report["source_csv"],
+                "source_sha256": report["source_sha256"],
+                "build_inputs": dg.MetadataValue.json(report["build_inputs"]),
+                "spark_snapshot_verified": True,
+            },
+        )
+
+    return load_reference
+
+
+REGION_PROVINCE_ASSETS = [reference_asset(table) for table in ("region", "province")]
+DESTINATION_ASSET = reference_asset("destination", "load_destination.py")

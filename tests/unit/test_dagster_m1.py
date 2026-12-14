@@ -41,6 +41,9 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
     if created:
         tables += tuple(("silver_v2", table) for table in ASSET_KEYS)
         tables += tuple(("gold_v2", table) for table in GOLD_SOURCES)
+        tables += tuple(
+            ("gold_v2", name) for name in ("region", "province", "destination")
+        )
     monkeypatch.setattr(ObservationResource, "discover_tables", lambda _: tables)
     loaded = defs()
     dg.Definitions.validate_loadable(loaded)
@@ -48,6 +51,8 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
     expected = {f"iceberg/{s}/{t}" for s, t in TABLES} | {"iceberg/silver_v2/foody_place"}
     expected |= {key.to_user_string() for key in ASSET_KEYS.values()}
     expected |= {f"iceberg/gold_v2/{table}" for table in GOLD_SOURCES}
+    expected |= {"iceberg/gold_v2/region", "iceberg/gold_v2/province"}
+    expected.add("iceberg/gold_v2/destination")
     keys = [
         key.to_user_string()
         for asset in assets
@@ -68,7 +73,21 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
         "load_dashboard_silver",
         "load_vexere_silver",
         "build_dashboard_gold",
+        "load_region_province",
+        "load_destination",
     }
+    destination = dg.AssetKey(["iceberg", "gold_v2", "destination"])
+    destination_job = loaded.resolve_job_def("load_destination")
+    assert destination_job.asset_layer.executable_asset_keys == {destination}
+    assert len(destination_job.graph.node_defs) == 1
+    dg.validate_run_config(destination_job, {})
+    destination_asset = next(
+        a for a in assets if isinstance(a, dg.AssetsDefinition) and destination in a.keys
+    )
+    assert destination_asset.asset_deps[destination] == {
+        dg.AssetKey(["iceberg", "gold_v2", "province"])
+    }
+    assert destination_asset.metadata_by_key[destination]["merge_key"] == "destination_id"
     job = loaded.resolve_job_def("load_dashboard_silver")
     assert len(job.graph.node_defs) == 7
     assert job.asset_layer.executable_asset_keys == set(ASSET_KEYS.values()) - {

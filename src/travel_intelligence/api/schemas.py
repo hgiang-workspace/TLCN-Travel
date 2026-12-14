@@ -22,6 +22,8 @@ class SemanticSearchRequest(BaseModel):
 
 
 class SemanticHit(BaseModel):
+    image_urls: list[str] = Field(default_factory=list)
+    image_url: str | None = None
     place_name: str | None = None
     source_url: str | None = None
     review_text: str | None = None

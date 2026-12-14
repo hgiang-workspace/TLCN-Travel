@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
+from travel_intelligence.api.semantic_media import TripAdvisorMedia, router as media_router
 from travel_intelligence.api.events import router as events_router
 from travel_intelligence.api.routes.foody import router as foody_router
 from travel_intelligence.api.routes.health import router as health_router
@@ -33,6 +34,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app):
+        app.state.tripadvisor_media.load()
         if semantic_service is None and resolved_settings.semantic_enabled:
             from travel_intelligence.qdrant.search import SemanticSearchService
 
@@ -67,6 +69,7 @@ def create_app(
     app.state.database = database or TrinoDatabase(resolved_settings)
     app.state.semantic_search = semantic_service
     app.state.weather_pool = None
+    app.state.tripadvisor_media = TripAdvisorMedia(resolved_settings.tripadvisor_media_root)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.cors_origins),
@@ -77,6 +80,7 @@ def create_app(
     app.include_router(health_router)
     app.include_router(places_router)
     app.include_router(search_router)
+    app.include_router(media_router)
     app.include_router(social_router)
     app.include_router(transport_router)
     app.include_router(foody_router)

@@ -1,89 +1,232 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Compass, MapPin, Mountain, Trees, Waves, Wind, Search, Hotel, Utensils, Bus, Pause, Play, RotateCcw, Plus, Minus } from 'lucide-react'
-import { Link } from 'react-router'
+import { MapPin, RotateCcw, Search } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { getSemanticStatus, semanticSearch } from '../../api/semantic'
+import { getFoodyMap, type FoodyPlace } from '../../api/foody'
+import type { SemanticHit, SemanticQuery } from '../../types/semantic'
+import { ExploreIcon } from './ExploreSidebar'
 import './explorer.css'
 import './explorer-refinement.css'
+import './explore-search.css'
 
-type Shape = { province_id: string; province_name: string; path: string; bounds: number[] }
-type MapAsset = { viewBox: string; features: Shape[] }
-const domains = [
-  { label: 'Tham quan', icon: Mountain, description: 'Thiên nhiên, văn hóa & những điểm dừng chân.' },
-  { label: 'Lưu trú', icon: Hotel, description: 'Khách sạn, homestay & không gian nghỉ ngơi.' },
-  { label: 'Ẩm thực', icon: Utensils, description: 'Hương vị địa phương, nhà hàng & cà phê.' },
-  { label: 'Di chuyển', icon: Bus, description: 'Khám phá thông tin nhà xe & tuyến di chuyển.' },
+type Place = {
+  id: string; name: string; subtitle: string; province: string | null
+  category: string | null; aspects: string[]; description: string
+  image?: string; images?: string[]; sourceUrl?: string; demo: boolean; positive: boolean; score: number
+  source?: 'tripadvisor' | 'foody'
+  food?: { price: string | null; rating: number | null; reviewCount: number | null }
+}
+type ProvinceShape = { province_id: string; province_name: string; path: string; bounds: number[] }
+type MapAsset = { viewBox: string; features: ProvinceShape[] }
+const imageRoot = '/figma/explore/'
+const defaultQuery = 'chỗ đi dạo yên tĩnh, gần thiên nhiên'
+const categories = ['Tất cả', 'Tham quan', 'Lưu trú', 'Ẩm thực', 'Di chuyển']
+const preferences = ['Cảnh đẹp', 'Yên tĩnh', 'Gần thiên nhiên', 'Dễ di chuyển']
+const defaultPreferences = ['Yên tĩnh', 'Gần thiên nhiên']
+const demoPlaces: Place[] = [
+  { id: 'demo-xuan-huong', name: 'Hồ Xuân Hương', subtitle: 'Đà Lạt, Lâm Đồng · Tham quan', province: 'Lâm Đồng', category: 'Tham quan', aspects: ['Gần thiên nhiên', 'Yên tĩnh', 'Cảnh đẹp'], description: 'Gợi ý: đi dạo ven hồ và ngắm cảnh.', image: '2a2c05ce358edd1d.png', demo: true, positive: true, score: 3 },
+  { id: 'demo-lang-biang', name: 'Khu Du Lịch Lang Biang', subtitle: 'Lạc Dương, Lâm Đồng · Tham quan', province: 'Lâm Đồng', category: 'Tham quan', aspects: ['Gần thiên nhiên', 'Yên tĩnh', 'Cảnh đẹp'], description: 'Gợi ý: ngắm cảnh cao nguyên và gần thiên nhiên.', image: '3b998fcca1f47d0d.png', demo: true, positive: true, score: 2 },
+  { id: 'demo-da-nang', name: 'Điểm dạo ven biển', subtitle: 'Đà Nẵng · Ví dụ minh họa', province: 'Đà Nẵng', category: 'Tham quan', aspects: ['Gần thiên nhiên', 'Yên tĩnh', 'Cảnh đẹp', 'Dễ di chuyển'], description: 'Chỉ xuất hiện khi tìm trên phạm vi toàn quốc.', demo: true, positive: true, score: 1 },
 ]
+const savedKey = 'travel-explorer-saved-places'
 
-export function NatureScene({ theme = 'forest' }: { theme?: string }) {
-  return <div className={`nature-scene nature-${theme}`} aria-hidden="true">
-    <div className="nature-sun" /><div className="nature-cloud cloud-one" /><div className="nature-cloud cloud-two" />
-    <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice">
-      <path fill="#a4c9bb" d="M0 200 90 75 185 185 300 65 440 195 520 110 600 190V300H0Z" />
-      <path fill="#639c88" d="M0 240 140 155 260 240 410 130 600 250V300H0Z" />
-      <path fill="#276854" d="M0 270Q140 210 280 260T600 235V300H0Z" />
-      {[35, 85, 480, 540].map((x, i) => <g className="nature-tree" key={x} style={{ animationDelay: `${i}s`, transformOrigin: `${x}px 300px` }}><path fill="#174f43" d={`M${x} 165l-28 65h15l-24 40h29v30h16v-30h29l-24-40h15Z`} /></g>)}
-      <path className="nature-water" fill="#7ac6c7" d="M230 245Q330 230 600 245V300H160Q330 275 230 245Z" />
-      <g className="nature-ripples" fill="none" stroke="#dbf3e8" strokeWidth="2"><path d="M310 260h70m45 14h90m-260 12h70m170 5h60" /></g>
-    </svg>
-    {[0, 1, 2, 3, 4].map(i => <i className="nature-leaf" key={i} style={{ left: `${12 + i * 19}%`, animationDelay: `${i * -2.4}s` }} />)}
-  </div>
+function readSaved(): Place[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(savedKey) ?? '[]')
+    return Array.isArray(value) ? value.filter((p): p is Place => p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.description === 'string' && typeof p.subtitle === 'string' && Array.isArray(p.aspects) && p.aspects.every((a: unknown) => typeof a === 'string') && typeof p.demo === 'boolean' && typeof p.positive === 'boolean' && typeof p.score === 'number') : []
+  } catch { return [] }
+}
+
+function photoUrls(values: unknown[]): string[] {
+  return [...new Set(values.filter((url): url is string => typeof url === 'string' && /^https?:\/\//.test(url)))].slice(0, 3)
+}
+
+function searchText(value: string): string {
+  return value.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+}
+
+function foodyPlace(row: FoodyPlace): Place {
+  const rating = row.rating_valid && row.rating_source !== null && Number.isFinite(row.rating_source) ? row.rating_source : null
+  const price = row.price_valid && row.price_min_source !== null && row.price_max_source !== null && Number.isFinite(row.price_min_source) && Number.isFinite(row.price_max_source)
+    ? `${row.price_min_source.toLocaleString('vi-VN')} đ – ${row.price_max_source.toLocaleString('vi-VN')} đ` : null
+  return {
+    id: `foody:${row.observation_sk}`, name: row.name?.trim() || 'Quán chưa có tên',
+    subtitle: `Foody · ${row.province_name} · Ẩm thực`, province: row.province_name,
+    category: 'Ẩm thực', source: 'foody', aspects: [],
+    description: row.address?.trim() || 'Chưa có địa chỉ', sourceUrl: row.source_url ?? undefined,
+    demo: false, positive: false, score: rating ?? -1,
+    food: { price, rating, reviewCount: row.review_count !== null && Number.isInteger(row.review_count) && row.review_count >= 0 ? row.review_count : null },
+  }
+}
+
+function realPlaces(hits: SemanticHit[]): Place[] {
+  const groups = new Map<string, Place>()
+  const labels: Record<string, string> = { ambiance: 'Không gian', cleanliness: 'Vệ sinh', food: 'Ẩm thực', location: 'Vị trí', price: 'Giá', service: 'Dịch vụ', speed: 'Tốc độ' }
+  const sentiments: Record<string, string> = { positive: 'Tích cực', neutral: 'Trung lập', negative: 'Tiêu cực' }
+  for (const hit of hits) {
+    const images = photoUrls([...(hit.image_urls ?? []), hit.image_url])
+    const tag = `${hit.aspect_code ? labels[hit.aspect_code] ?? hit.aspect_code : 'Cảm xúc'}: ${sentiments[hit.sentiment] ?? hit.sentiment}`
+    const current = groups.get(hit.place_id)
+    if (current) {
+      if (!current.aspects.includes(tag)) current.aspects.push(tag)
+      current.positive ||= hit.sentiment === 'positive'
+      current.score = Math.max(current.score, hit.score)
+      current.images = photoUrls([...(current.images ?? []), ...images])
+      current.image = current.images[0]
+    } else groups.set(hit.place_id, {
+      id: hit.place_id, name: hit.place_name ?? 'Địa điểm chưa có tên',
+      subtitle: 'TripAdvisor · Kết quả từ đánh giá', province: null, category: null,
+      aspects: [tag], description: hit.review_text ?? hit.chunk_text,
+      sourceUrl: hit.source_url ?? undefined, images, image: images[0], source: 'tripadvisor', demo: false,
+      positive: hit.sentiment === 'positive', score: hit.score,
+    })
+  }
+  return [...groups.values()]
+}
+
+function PlaceCard({ place, selected, saved, onSave }: { place: Place; selected: string[]; saved: boolean; onSave: () => void }) {
+  const [failedImages, setFailedImages] = useState<string[]>([])
+  const images = place.demo ? place.image ? [imageRoot + place.image] : [] : photoUrls([...(Array.isArray(place.images) ? place.images : []), place.image])
+  const aspects = place.demo ? place.aspects.filter(a => selected.includes(a)) : place.aspects
+  return <article className={`explore-result-row ${images.length || !place.demo ? 'has-image' : ''} ${place.source === 'foody' ? 'is-foody' : ''}`}>
+    {images.length > 0 ? <div className="explore-place-gallery" data-count={images.length} aria-label={`Ảnh ${place.name}`}>
+      {images.map((image, index) => failedImages.includes(image) ? <div key={image} className="explore-place-image explore-image-missing" role="img" aria-label={`Không tải được ảnh ${index + 1} của ${place.name}`}>Không tải được ảnh</div> : <img key={image} className="explore-place-image" src={image} alt={`${place.name} · Ảnh ${index + 1}`} loading="lazy" decoding="async" onError={() => setFailedImages(previous => [...previous, image])} />)}
+    </div> : !place.demo && <div className="explore-place-image explore-image-missing" role="img" aria-label={`Chưa có ảnh ${place.name}`}>Chưa có ảnh</div>}
+    <div className="explore-result-card">
+      <div className="explore-place-heading"><h3>{place.name}</h3><p>{place.subtitle}</p></div>
+      <div className="explore-place-aspects">
+        <button type="button" className="explore-save" aria-label={`${saved ? 'Bỏ lưu' : 'Lưu'} ${place.name}`} aria-pressed={saved} onClick={onSave} title={saved ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm trên thiết bị này'}><ExploreIcon name="favorite" /></button>
+        {aspects.length > 0 && <span>{aspects.map(a => `${place.demo ? '✓ ' : ''}${a}`).join('    ·    ')}</span>}
+      </div>
+      <p className={`explore-place-description ${place.demo || place.source === 'foody' ? '' : 'is-review'}`}>{place.description}</p>
+      {place.food && <dl className="explore-foody-meta">
+        <div><dt>Khoảng giá tham khảo</dt><dd>{place.food.price ?? 'Chưa có dữ liệu'}</dd></div>
+        <div><dt>Điểm Foody</dt><dd>{place.food.rating != null ? `${place.food.rating.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}/10` : 'Chưa có dữ liệu'}</dd></div>
+        <div><dt>Số đánh giá</dt><dd>{place.food.reviewCount != null ? place.food.reviewCount.toLocaleString('vi-VN') : 'Chưa có dữ liệu'}</dd></div>
+      </dl>}
+      {!place.demo && place.sourceUrl && /^https?:\/\//.test(place.sourceUrl) && <a className="explore-source-link" href={place.sourceUrl} target="_blank" rel="noopener noreferrer">{place.source === 'foody' ? 'Xem trên Foody ↗' : 'Xem đánh giá trên TripAdvisor ↗'}</a>}
+    </div>
+  </article>
 }
 
 export function ExplorerPage() {
-  const [asset, setAsset] = useState<MapAsset | null>(null)
-  const [error, setError] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  const [selected, setSelected] = useState('vn63:lam-dong')
-  const [query, setQuery] = useState('')
-  const [tab, setTab] = useState('Tổng quan')
-  const [motion, setMotion] = useState(true)
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const savedOnly = params.get('saved') === '1'
+  const [query, setQuery] = useState(defaultQuery)
+  const [scope, setScope] = useState('')
+  const [category, setCategory] = useState('Tham quan')
+  const [aspects, setAspects] = useState(defaultPreferences)
+  const [positive, setPositive] = useState(true)
+  const [sort, setSort] = useState('relevance')
+  const [saved, setSaved] = useState(readSaved)
+  const [submitted, setSubmitted] = useState<SemanticQuery | null>(null)
+  const [foodyQuery, setFoodyQuery] = useState('')
+  const [submittedFoodyQuery, setSubmittedFoodyQuery] = useState('')
+  const [foodyLimit, setFoodyLimit] = useState(20)
+  const [mapAsset, setMapAsset] = useState<MapAsset | null>(null)
+  const [mapError, setMapError] = useState(false)
+  const [mapAttempt, setMapAttempt] = useState(0)
+  const [mapSelection, setMapSelection] = useState('')
+  const [provinceQuery, setProvinceQuery] = useState('')
   const [zoom, setZoom] = useState(1)
+  const [showMap, setShowMap] = useState(true)
+  const foodyMode = category === 'Ẩm thực' && !savedOnly
+  const live = submitted !== null && !savedOnly && !foodyMode
+  const foody = useQuery({ queryKey: ['foody-map-price-places'], queryFn: ({ signal }) => getFoodyMap(signal), enabled: foodyMode, retry: false })
+  const status = useQuery({ queryKey: ['semantic-status'], queryFn: ({ signal }) => getSemanticStatus(signal), enabled: live, retry: false })
+  const available = status.data?.ready === true && status.data.model_compatible
+  const search = useQuery({
+    queryKey: ['explore-semantic-results', submitted, status.data?.active_generation],
+    queryFn: ({ signal }) => semanticSearch(submitted!, signal),
+    enabled: live && available, retry: false,
+  })
   useEffect(() => {
     const controller = new AbortController()
     fetch('/maps/vietnam-63-hdx-2020.json', { signal: controller.signal }).then(r => {
       if (!r.ok) throw new Error('map')
       return r.json() as Promise<MapAsset>
-    }).then(setAsset).catch(() => { if (!controller.signal.aborted) setError(true) })
+    }).then(setMapAsset).catch(() => { if (!controller.signal.aborted) setMapError(true) })
     return () => controller.abort()
-  }, [attempt])
-  const province = asset?.features.find(p => p.province_id === selected)
-  const name = province?.province_name ?? 'Lâm Đồng'
-  const theme = /khanh-hoa|da-nang|ba-ria|binh-thuan|kien-giang|quang-ninh/.test(selected) ? 'coast' : 'forest'
-  const results = asset?.features.filter(p => p.province_name.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi'))) ?? []
-  const choose = (id: string) => { setSelected(id); setQuery(''); setZoom(1) }
-  const box = asset?.viewBox.split(/\s+/).map(Number) ?? [0, 0, 600, 642]
-  const bounds = province?.bounds
-  const cx = bounds ? (bounds[0] + bounds[2]) / 2 : box[2] / 2
-  const cy = bounds ? (bounds[1] + bounds[3]) / 2 : box[3] / 2
-  const width = box[2] / zoom, height = box[3] / zoom
-  const viewBox = zoom === 1 ? box.join(' ') : `${cx - width / 2} ${cy - height / 2} ${width} ${height}`
-  return <div className={`travel-explorer ${motion ? '' : 'motion-paused'}`} data-nature={theme}>
-    <header className="explorer-header"><div className="explorer-heading-copy"><span className="eyebrow">VIETNAM · TRAVEL EXPLORER</span><h1>Khám phá Việt Nam<span>.</span></h1><p>Mỗi vùng đất, một câu chuyện. Chạm vào bản đồ để bắt đầu.</p></div><button className="motion-toggle" aria-pressed={motion} onClick={() => setMotion(!motion)}>{motion ? <Pause size={15} /> : <Play size={15} />}{motion ? 'Tắt chuyển động' : 'Bật chuyển động'}</button></header>
-    <div className="explorer-workspace">
-      <section className={`living-map map-${theme}`} aria-label="Bản đồ khám phá Việt Nam">
-        <div className="map-search"><Search size={19} /><input aria-label="Tìm tỉnh thành" placeholder="Bạn muốn khám phá nơi nào?" value={query} onChange={e => setQuery(e.target.value)} />{query && <div className="province-results">{results.length ? results.map(p => <button key={p.province_id} onClick={() => choose(p.province_id)}><MapPin size={15} />{p.province_name}</button>) : <p>Không tìm thấy tỉnh/thành theo tên này.</p>}</div>}</div>
-        <div className="map-caption"><div><span className="eyebrow">BẢN ĐỒ KHÁM PHÁ</span><h2>Bạn muốn đi đâu?</h2></div><p>Chọn một tỉnh/thành<br />trên bản đồ bên dưới.</p></div>
-        <div className="ocean-lines" aria-hidden="true"><i /><i /><i /></div>
-        {error ? <div className="map-message" role="alert">Không tải được bản đồ.<button onClick={() => { setError(false); setAttempt(attempt + 1) }}>Thử lại</button></div> : !asset ? <p className="map-message" role="status">Đang mở bản đồ…</p> : <svg className="vietnam-map" viewBox={viewBox} aria-label="Ranh giới tỉnh thành năm 2020">
-          {asset.features.map((p, i) => <path key={p.province_id} d={p.path} fill={p.province_id === selected ? '#087e72' : ['#c5d9ba', '#b4d1af', '#d5dfbd', '#aecbad'][i % 4]} stroke="#f7fbef" strokeWidth={0.65} vectorEffect="non-scaling-stroke" role="button" tabIndex={0} aria-label={`Khám phá ${p.province_name}`} aria-pressed={p.province_id === selected} onClick={() => choose(p.province_id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(p.province_id) } }}><title>{p.province_name} · Chưa kết nối độ phủ</title></path>)}
+  }, [mapAttempt])
+  function toggleSave(place: Place) {
+    const next = saved.some(p => p.id === place.id) ? saved.filter(p => p.id !== place.id) : [...saved, place]
+    setSaved(next)
+    try { localStorage.setItem(savedKey, JSON.stringify(next)) } catch { /* Saving still works for the current page when storage is unavailable. */ }
+  }
+  function reset() {
+    setScope(''); setCategory('Tham quan'); setAspects(defaultPreferences)
+    setPositive(true); setSort('relevance'); setZoom(1); setSubmitted(null)
+    setMapSelection(''); setProvinceQuery('')
+    setFoodyQuery(''); setSubmittedFoodyQuery(''); setFoodyLimit(20)
+  }
+  function chooseCategory(label: string) {
+    setCategory(label); setSubmitted(null); setSort('relevance'); setFoodyLimit(20)
+    if (label === 'Ẩm thực') { setAspects([]); setPositive(false) }
+    else if (foodyMode) { setAspects(defaultPreferences); setPositive(true) }
+  }
+  function chooseProvince(name: string) {
+    const next = mapSelection === name ? '' : name
+    setMapSelection(next); setProvinceQuery(''); setZoom(1)
+    if (!live && !savedOnly) setScope(next)
+    setFoodyLimit(20)
+  }
+  const provinceNames = (mapAsset?.features ?? (foodyMode ? foody.data?.items : undefined))?.map(p => p.province_name).sort((a, b) => a.localeCompare(b, 'vi')) ?? []
+  const provinceMatches = mapAsset?.features.filter(p => p.province_name.toLocaleLowerCase('vi').includes(provinceQuery.trim().toLocaleLowerCase('vi'))) ?? []
+  const selectedProvince = mapAsset?.features.find(p => p.province_name === mapSelection)
+  const box = mapAsset?.viewBox.split(/\s+/).map(Number) ?? [0, 0, 600, 642]
+  const bounds = selectedProvince?.bounds
+  const cx = bounds ? (bounds[0] + bounds[2]) / 2 : box[0] + box[2] / 2
+  const cy = bounds ? (bounds[1] + bounds[3]) / 2 : box[1] + box[3] / 2
+  const viewBox = zoom === 1 ? box.join(' ') : `${cx - box[2] / zoom / 2} ${cy - box[3] / zoom / 2} ${box[2] / zoom} ${box[3] / zoom}`
+  const scopeProvinceId = mapAsset?.features.find(p => p.province_name === scope)?.province_id ?? foody.data?.items.find(p => p.province_name === scope)?.province_id
+  const foodNeedle = searchText(submittedFoodyQuery)
+  const foodResults = foodyMode ? (foody.data?.places ?? [])
+    .filter(p => (!scope || p.province_id === scopeProvinceId) && searchText(`${p.name ?? ''} ${p.address ?? ''}`).includes(foodNeedle))
+    .map(foodyPlace) : []
+  const candidates = savedOnly ? saved : foodyMode ? foodResults : live ? realPlaces([...(search.data?.reviews ?? []), ...(search.data?.aspects ?? [])]) : demoPlaces
+  const places = candidates.filter(p => foodyMode || live || savedOnly || ((!scope || p.province === scope) && (category === 'Tất cả' || p.category === category) && aspects.every(a => p.aspects.includes(a))))
+    .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name, 'vi') : (positive ? Number(b.positive) - Number(a.positive) : 0) || b.score - a.score)
+  const visiblePlaces = foodyMode ? places.slice(0, foodyLimit) : places
+  const loading = foodyMode ? foody.isPending || foody.isFetching : live && (status.isFetching || search.isFetching)
+  const failed = foodyMode ? !loading && foody.isError : live && !loading && (status.isError || (status.data && !available) || search.isError)
+  const changed = scope || category !== 'Tham quan' || aspects.join() !== defaultPreferences.join() || !positive || sort !== 'relevance' || submitted
+  return <div className="national-explorer">
+    <header className="explore-hero"><p>VIETNAM - TRAVEL EXPLORER</p><h1>Khám phá Du Lịch Việt Nam.</h1></header>
+    <section className="explore-filters" aria-label="Tìm theo sở thích">
+      <div className="explore-filter-heading"><ExploreIcon name="spark" /><h2>{foodyMode ? 'Tìm quán ăn' : 'Tìm theo sở thích'}</h2>{changed && <button type="button" className="explore-reset" onClick={reset}>Đặt lại</button>}</div>
+      <form className="explore-search-row" onSubmit={event => { event.preventDefault(); if (foodyMode) { setSubmittedFoodyQuery(foodyQuery.trim()); setFoodyLimit(20); return } if (!query.trim()) return; if (savedOnly) navigate('/explore'); setScope(''); setCategory('Tất cả'); setAspects([]); setSubmitted({ q: query.trim(), mode: 'both', top_k: 20 }) }}>
+        <label className="explore-query"><ExploreIcon name="search" /><input aria-label="Câu tìm kiếm" value={foodyMode ? foodyQuery : query} onChange={e => foodyMode ? setFoodyQuery(e.target.value) : setQuery(e.target.value)} required={!foodyMode} placeholder={foodyMode ? 'Tên quán hoặc địa chỉ…' : 'Bạn muốn trải nghiệm điều gì?'} /></label>
+        <select className="explore-scope" aria-label="Phạm vi tìm kiếm" disabled={live || savedOnly} value={scope} onChange={e => { setScope(e.target.value); setMapSelection(e.target.value); setZoom(1); setFoodyLimit(20) }}><option value="">Toàn quốc</option>{provinceNames.map(name => <option key={name}>{name}</option>)}</select>
+        <button className="explore-search-button" disabled={loading || (!foodyMode && !query.trim())}>Tìm kiếm</button>
+      </form>
+      <div className="explore-service-tabs" role="tablist" aria-label="Nhóm trải nghiệm">{categories.map(label => <button key={label} type="button" role="tab" aria-selected={category === label} disabled={savedOnly || (live && label !== 'Ẩm thực')} onClick={() => chooseCategory(label)}>{label}</button>)}</div>
+      <p className="explore-preference-label">Lọc theo sở thích</p>
+      <div className="explore-preferences" aria-label="Sở thích">{preferences.map(label => <button key={label} type="button" className={aspects.includes(label) ? 'is-selected' : ''} aria-pressed={aspects.includes(label)} disabled={foodyMode || live || savedOnly} onClick={() => setAspects(aspects.includes(label) ? aspects.filter(a => a !== label) : [...aspects, label])}><ExploreIcon name={aspects.includes(label) ? 'check' : 'add'} />{label}</button>)}</div>
+      <div className="explore-sort-row"><label className="explore-positive"><input type="checkbox" checked={positive} disabled={foodyMode} onChange={e => setPositive(e.target.checked)} /><span className={positive ? 'is-checked' : ''}>{positive && <ExploreIcon name="checkbox" />}</span>Ưu tiên cảm xúc tích cực</label><select aria-label="Sắp xếp kết quả" value={sort} onChange={e => { setSort(e.target.value); setFoodyLimit(20) }}><option value="relevance">{foodyMode ? 'Điểm Foody cao nhất' : 'Phù hợp nhất'}</option><option value="name">Tên A → Z</option></select></div>
+    </section>
+    <div className={`explore-workspace ${showMap ? '' : 'is-map-hidden'}`}>
+      {showMap && <section id="explore-vietnam-map" className="explore-map" aria-label="Bản đồ khám phá Việt Nam">
+        <h2>Bản đồ Việt Nam</h2><p>Chạm vào một tỉnh/thành để khám phá.</p>
+        <div className="explore-map-search"><Search size={18} aria-hidden="true" /><input aria-label="Tìm tỉnh thành" placeholder="Bạn muốn khám phá nơi nào?" value={provinceQuery} onChange={e => setProvinceQuery(e.target.value)} />{provinceQuery.trim() && <div className="explore-province-results">{provinceMatches.length ? provinceMatches.map(p => <button type="button" key={p.province_id} onClick={() => chooseProvince(p.province_name)}><MapPin size={15} aria-hidden="true" />{p.province_name}</button>) : <p>Không tìm thấy tỉnh/thành theo tên này.</p>}</div>}</div>
+        {mapError ? <div className="explore-map-message" role="alert">Không tải được bản đồ.<button type="button" onClick={() => { setMapError(false); setMapAttempt(mapAttempt + 1) }}>Thử lại</button></div> : !mapAsset ? <p className="explore-map-message" role="status">Đang mở bản đồ…</p> : <svg className="explore-province-map" viewBox={viewBox} aria-label="Ranh giới tỉnh thành năm 2020">
+          {mapAsset.features.map((p, i) => <path key={p.province_id} d={p.path} fill={p.province_name === mapSelection ? '#087e72' : ['#c5d9ba', '#b4d1af', '#d5dfbd', '#aecbad'][i % 4]} stroke="#f7fbef" strokeWidth={0.65} vectorEffect="non-scaling-stroke" role="button" tabIndex={0} aria-label={`Khám phá ${p.province_name}`} aria-pressed={p.province_name === mapSelection} onClick={() => chooseProvince(p.province_name)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chooseProvince(p.province_name) } }}><title>{p.province_name}</title></path>)}
           {bounds && <g pointerEvents="none"><circle className="location-pulse" cx={cx} cy={cy} r="10" /><circle cx={cx} cy={cy} r="4" fill="#ffca79" stroke="white" strokeWidth="2" /></g>}
         </svg>}
-        <span className="sea-label">BIỂN ĐÔNG</span>
-        <div className="map-controls"><button aria-label="Phóng to" disabled={zoom >= 4} onClick={() => setZoom(Math.min(4, zoom + 0.75))}><Plus size={18} /></button><button aria-label="Thu nhỏ" disabled={zoom <= 1} onClick={() => setZoom(Math.max(1, zoom - 0.75))}><Minus size={18} /></button><button aria-label="Toàn cảnh Việt Nam" onClick={() => setZoom(1)}><RotateCcw size={16} /></button></div>
-        <div className="selected-map-label"><span className="location-dot" /><div><small>VÙNG ĐẤT ĐANG CHỌN</small><strong>{name}</strong></div><Compass size={22} /></div>
-        <p className="map-attribution">Ranh giới 2020 · 63 tỉnh/thành · Không đại diện địa giới hiện hành<br /><a href="https://www.geoboundaries.org/api/current/gbHumanitarian/VNM/ADM1/" target="_blank" rel="noreferrer">Government of Viet Nam / HDX · geoBoundaries · CC BY 3.0 IGO</a></p>
+        <span className="explore-map-sea">BIỂN ĐÔNG</span>
+        <div className="explore-map-controls"><button type="button" aria-label="Phóng to" disabled={!mapAsset || zoom >= 4} onClick={() => setZoom(Math.min(4, zoom + .75))}><ExploreIcon name="plus" /></button><span /><button type="button" aria-label="Thu nhỏ" disabled={!mapAsset || zoom <= 1} onClick={() => setZoom(Math.max(1, zoom - .75))}><ExploreIcon name="minus" /></button><span /><button type="button" aria-label="Toàn cảnh Việt Nam" onClick={() => setZoom(1)}><RotateCcw size={18} aria-hidden="true" /></button></div>
+        <div className="explore-map-selected"><MapPin size={20} aria-hidden="true" /><div><small>VÙNG ĐẤT ĐANG CHỌN</small><strong>{selectedProvince?.province_name ?? 'Toàn quốc'}</strong></div></div>
+        <p className="explore-map-attribution">Ranh giới 2020 · 63 tỉnh/thành · Không đại diện địa giới hiện hành<br /><a href="https://www.geoboundaries.org/api/current/gbHumanitarian/VNM/ADM1/" target="_blank" rel="noreferrer">Government of Viet Nam / HDX · geoBoundaries · CC BY 3.0 IGO</a></p>
+      </section>}
+      <section className="explore-results" aria-label={savedOnly ? 'Địa điểm đã lưu' : 'Kết quả phù hợp'} aria-live="polite">
+        <div className="explore-results-heading"><h2>{savedOnly ? 'Địa điểm đã lưu' : foodyMode ? 'Ẩm thực · Foody' : 'Kết quả phù hợp'}</h2><span>{savedOnly ? 'LƯU TRÊN THIẾT BỊ' : `${live ? 'TOÀN QUỐC' : scope.toLocaleUpperCase('vi') || 'TOÀN QUỐC'} · ${foodyMode ? 'FOODY' : live ? 'ĐÁNH GIÁ' : 'MINH HỌA'}`}</span><button type="button" className="explore-map-toggle" aria-expanded={showMap} aria-controls="explore-vietnam-map" onClick={() => setShowMap(current => !current)}><MapPin size={15} aria-hidden="true" />{showMap ? 'Ẩn bản đồ' : 'Hiện bản đồ'}</button></div>
+        {foodyMode && <p className="explore-results-note">{loading ? 'Đang tải dữ liệu Foody…' : `${places.length.toLocaleString('vi-VN')} kết quả từ Foody.`} Tìm theo tên quán hoặc địa chỉ. Chưa có ảnh; bộ lọc sở thích và cảm xúc chưa hỗ trợ.</p>}
+        {live && <p className="explore-results-note">Tìm kiếm review toàn quốc. Bộ lọc tỉnh, loại và sở thích chỉ áp dụng cho bản minh họa. <button type="button" onClick={reset}>Xem bản minh họa</button></p>}
+        {loading ? <p className="explore-state" role="status">{foodyMode ? 'Đang tải quán ăn…' : 'Đang tìm những trải nghiệm phù hợp…'}</p> : failed ? <div className="explore-state" role="alert"><h3>{foodyMode ? 'Không tải được dữ liệu Foody' : 'Tìm kiếm tạm thời chưa sẵn sàng'}</h3><p>Vui lòng thử lại sau.</p><button type="button" onClick={() => { if (foodyMode) void foody.refetch(); else if (!available) void status.refetch(); else void search.refetch() }}>Thử lại</button></div> : !places.length ? <div className="explore-state"><h3>{savedOnly ? 'Chưa có địa điểm đã lưu' : foodyMode ? 'Chưa tìm thấy quán phù hợp' : 'Chưa tìm thấy kết quả phù hợp'}</h3><p>{savedOnly ? 'Nhấn biểu tượng trái tim ở một địa điểm để lưu lại.' : foodyMode ? 'Thử đổi tên quán, địa chỉ hoặc tỉnh/thành.' : live ? 'Thử diễn đạt khác hoặc tìm một trải nghiệm cụ thể hơn.' : 'Thử thay đổi bộ lọc để xem các kết quả minh họa khác.'}</p></div> : <div className="explore-results-list">{visiblePlaces.map(place => <PlaceCard key={place.id} place={place} selected={aspects} saved={saved.some(p => p.id === place.id)} onSave={() => toggleSave(place)} />)}</div>}
+        {foodyMode && !loading && !failed && <div className="explore-foody-more"><span>Đang hiển thị {visiblePlaces.length.toLocaleString('vi-VN')}/{places.length.toLocaleString('vi-VN')} kết quả</span>{visiblePlaces.length < places.length && <button type="button" onClick={() => setFoodyLimit(foodyLimit + 20)}>Xem thêm</button>}</div>}
+        {live && <Link className="explore-advanced-link" to="/semantic-search">Tìm kiếm đánh giá nâng cao ↗</Link>}
       </section>
-      <aside className="discovery-panel" aria-label="Khám phá địa phương">
-        <div className="discovery-title"><span className="eyebrow"><MapPin size={13} /> GÓC KHÁM PHÁ CỦA BẠN</span><h2>{name}</h2><p>Một điểm bắt đầu cho hành trình khám phá.</p></div>
-        <div className="discovery-tabs" role="tablist" aria-label="Nhóm trải nghiệm">{['Tổng quan', ...domains.map(d => d.label)].map(t => <button key={t} id={`tab-${t}`} role="tab" aria-selected={tab === t} aria-controls="discovery-content" onClick={() => setTab(t)}>{t}</button>)}</div>
-        <div id="discovery-content" role="tabpanel" aria-labelledby={`tab-${tab}`} key={`${selected}-${tab}`} className="discovery-content">
-          <div className="landscape-card"><NatureScene theme={theme} /><div className="landscape-copy"><span>{theme === 'coast' ? 'LẮNG NGHE BIỂN THỞ' : 'MỘT CHÚT BÌNH YÊN'}</span><h3>{theme === 'coast' ? 'Theo những con sóng' : 'Chạm vào thiên nhiên'}</h3><p>Phong cảnh minh họa · {name}</p></div><span className="landscape-icon">{theme === 'coast' ? <Waves size={20} /> : <Trees size={20} />}</span></div>
-          <div className="section-heading"><h3>{tab === 'Tổng quan' ? 'Bạn muốn trải nghiệm điều gì?' : `Khám phá ${tab.toLocaleLowerCase('vi')}`}</h3><span>04 LĨNH VỰC</span></div>
-          {tab === 'Tổng quan' ? <div className="domain-grid">{domains.map(({ label, icon: Icon, description }, i) => <button className={`domain-card domain-${i}`} key={label} onClick={() => setTab(label)}><span className="domain-icon"><Icon size={21} /></span><ArrowRight className="domain-arrow" size={16} /><strong>{label}</strong><p>{description}</p></button>)}</div> : <div className="domain-empty"><Compass size={28} /><h3>Khám phá bắt đầu từ dữ liệu</h3><p>{domains.find(d => d.label === tab)?.description}</p><p>Danh sách {tab.toLocaleLowerCase('vi')} tại {name} chưa được kết nối trong giao diện này.</p><Link to="/semantic-search">Tìm qua nội dung đánh giá <ArrowRight size={15} /></Link></div>}
-          <div className="evidence-teaser"><Wind size={22} /><div><strong>Hiểu trải nghiệm, qua từng đánh giá</strong><p>Khám phá các khía cạnh và bằng chứng nguồn qua tìm kiếm ngữ nghĩa.</p><Link to="/semantic-search">Khám phá đánh giá <ArrowRight size={14} /></Link></div></div>
-          <div className="coverage-note"><span /><div><strong>Bản xem trước giao diện</strong><p>Chưa kết nối địa điểm, ABSA, độ phủ và thời điểm cập nhật. Màu bản đồ mang tính trang trí.</p></div></div>
-        </div>
-      </aside>
     </div>
-    <footer className="explorer-footer"><span>ĐI CHẬM MỘT CHÚT. KHÁM PHÁ NHIỀU HƠN.</span><span><Trees size={14} /> Cảm hứng từ thiên nhiên Việt Nam</span></footer>
   </div>
 }

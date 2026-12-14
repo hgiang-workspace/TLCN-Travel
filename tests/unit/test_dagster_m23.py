@@ -48,6 +48,8 @@ def test_registration_keeps_assets_and_all_jobs(monkeypatch):
         "load_dashboard_silver",
         "load_vexere_silver",
         "build_dashboard_gold",
+        "load_region_province",
+        "load_destination",
     }
     keys = [
         key.to_user_string()
@@ -59,6 +61,9 @@ def test_registration_keeps_assets_and_all_jobs(monkeypatch):
         "iceberg/gold_v2/dim_geography",
         "bronze_ingestion",
         "qdrant_generation",
+        "iceberg/gold_v2/region",
+        "iceberg/gold_v2/province",
+        "iceberg/gold_v2/destination",
     } | {key.to_user_string() for key in ASSET_KEYS.values()} | {
         f"iceberg/gold_v2/{table}" for table in GOLD_SOURCES
     }
