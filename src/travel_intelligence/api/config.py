@@ -62,6 +62,7 @@ class ApiSettings:
     analytics_release_file: str = "configs/serving/business_analytics.json"
     five_fact_charts_enabled: bool = False
     five_fact_charts_manifest: str = "configs/serving/five_fact_charts.json"
+    tripadvisor_media_root: str | None = None
     weather_database_url: str | None = field(default=None, repr=False)
 
     @classmethod
@@ -95,6 +96,8 @@ class ApiSettings:
                 "ANALYTICS_RELEASE_FILE", "configs/serving/business_analytics.json"
             ),
             weather_trends_gold_backend=weather_trends_backend,
+            tripadvisor_media_root=os.getenv("TRIPADVISOR_MEDIA_ROOT", "").strip()
+            or None,
             weather_database_url=os.getenv("WEATHER_DATABASE_URL", "").strip() or None,
             tripadvisor_source_record_snapshot=(
                 _integer("TRIPADVISOR_SOURCE_RECORD_SNAPSHOT", 1)

@@ -6,6 +6,7 @@ services:
       dockerfile: infra/api/Dockerfile
     environment:
       TRINO_HOST: trino
+      TRIPADVISOR_MEDIA_ROOT: /data/tripadvisor
       WEATHER_DATABASE_URL: ${WEATHER_DATABASE_URL:-}
       FOODY_MAP_BUILD_ID: ${FOODY_MAP_BUILD_ID:-}
       FOODY_MAP_SNAPSHOT_ID: ${FOODY_MAP_SNAPSHOT_ID:-}
@@ -53,7 +54,8 @@ services:
     group_add:
       - "185"
     volumes:
-      - qdrant_generation_state:/var/lib/travel-qdrant:ro
+      - qdrant_serving_state:/var/lib/travel-qdrant:ro
+      - ../../data/raw/tripadvisor:/data/tripadvisor:ro
     healthcheck:
       test:
         - CMD
@@ -85,3 +87,8 @@ services:
     ports:
       - "127.0.0.1:${UI_PORT:-5173}:5173"
     restart: unless-stopped
+
+volumes:
+  qdrant_serving_state:
+    external: true
+    name: ${QDRANT_SERVING_STATE_VOLUME:-travel-lakehouse-g01_qdrant_generation_state}

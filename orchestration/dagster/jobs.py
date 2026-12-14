@@ -46,6 +46,27 @@ PIN_CONFIG = dg.Field(
     default_value=[],
 )
 
+load_region_province = dg.define_asset_job(
+    "load_region_province",
+    selection=dg.AssetSelection.assets(
+        dg.AssetKey(["iceberg", "gold_v2", "region"]),
+        dg.AssetKey(["iceberg", "gold_v2", "province"]),
+    ),
+    executor_def=dg.in_process_executor,
+    tags={"dagster/max_retries": "0"},
+)
+
+load_destination = dg.define_asset_job(
+    "load_destination",
+    description=(
+        "Nạp destination.csv theo destination_id; kiểm tra province_id "
+        "trong bảng province đã materialize trước đó."
+    ),
+    selection=dg.AssetSelection.assets(dg.AssetKey(["iceberg", "gold_v2", "destination"])),
+    executor_def=dg.in_process_executor,
+    tags={"dagster/max_retries": "0"},
+)
+
 
 def _pin_from_config(item: dict) -> BronzeObjectPin:
     return BronzeObjectPin(

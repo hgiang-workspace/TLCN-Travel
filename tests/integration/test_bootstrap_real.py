@@ -60,8 +60,13 @@ for qualified in definitions():
  snapshots=db.fetch_all(query)[0]['n']
  assert rows==snapshots==0,(qualified,rows,snapshots)
  counts[qualified]={'rows':rows,'snapshots':snapshots}
-d=defs();assert len(d.assets)==20
-assert len(d.jobs)==9 and not d.schedules and not d.sensors
+d=defs()
+keys=[k.to_user_string() for a in d.assets for k in (a.keys if hasattr(a,'keys') else {a.key})]
+assert len(keys)==len(set(keys))
+assert {
+ 'iceberg/gold_v2/region', 'iceberg/gold_v2/province', 'iceberg/gold_v2/destination'
+} <= set(keys)
+assert len(d.jobs)==14 and not d.schedules and not d.sensors
 with DagsterInstance.get() as i:
  assert i.run_storage.__class__.__name__=='PostgresRunStorage'
 c=psycopg2.connect(host='postgres',dbname=os.environ['DAGSTER_DB_NAME'],user=os.environ['DAGSTER_DB_USER'],password=os.environ['DAGSTER_DB_PASSWORD'])
@@ -84,4 +89,4 @@ print(json.dumps({'tables':counts,'assets':len(d.assets),'jobs':len(d.jobs),'met
         timeout=180,
     )
     value = json.loads(result.stdout)
-    assert len(value["tables"]) == 18
+    assert len(value["tables"]) == 21

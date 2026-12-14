@@ -21,6 +21,8 @@ RUN pip install --no-cache-dir torch==2.12.0 \
       sentence-transformers==3.4.1 transformers==4.41.2 \
       huggingface-hub==0.36.0 safetensors==0.7.0
 
+RUN pip install --no-cache-dir rfc8785==0.1.4
+
 COPY --chown=api:api src/travel_intelligence /app/src/travel_intelligence
 COPY configs/models/embedding.yaml /app/configs/models/embedding.yaml
 COPY configs/serving/qdrant.yaml /app/configs/serving/qdrant.yaml

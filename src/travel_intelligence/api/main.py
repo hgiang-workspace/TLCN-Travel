@@ -28,6 +28,8 @@ from travel_intelligence.api.routes.weather import router as weather_router
 from travel_intelligence.api.routes.weather_streaming import (
     router as weather_streaming_router,
 )
+from travel_intelligence.api.semantic_media import TripAdvisorMedia
+from travel_intelligence.api.semantic_media import router as media_router
 from travel_intelligence.api.weather_trends import initialize_backend
 
 
@@ -43,6 +45,7 @@ def create_app(
         await to_thread(initialize_backend, app)
         await to_thread(initialize_analytics, app)
         await to_thread(initialize_five_fact_charts, app)
+        app.state.tripadvisor_media.load()
         if semantic_service is None and resolved_settings.semantic_enabled:
             from travel_intelligence.qdrant.search import SemanticSearchService
 
@@ -80,6 +83,9 @@ def create_app(
     app.state.business_analytics = None
     app.state.semantic_search = semantic_service
     app.state.weather_pool = None
+    app.state.tripadvisor_media = TripAdvisorMedia(
+        resolved_settings.tripadvisor_media_root
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.cors_origins),
@@ -90,6 +96,7 @@ def create_app(
     app.include_router(health_router)
     app.include_router(places_router)
     app.include_router(search_router)
+    app.include_router(media_router)
     app.include_router(social_router)
     app.include_router(transport_router)
     app.include_router(foody_router)

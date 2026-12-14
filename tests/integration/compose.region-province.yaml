@@ -1,0 +1,22 @@
+# Use only with a disposable tlcn-region-province-test-* project, without reuse-volumes.
+services:
+  postgres:
+    environment:
+      WEATHER_DATABASE_URL: ""
+    volumes: !override
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init/create-iceberg-catalog-tables.sql:/docker-entrypoint-initdb.d/001-catalog.sql:ro
+  minio:
+    ports: !reset []
+  trino:
+    ports: !reset []
+    mem_limit: 1536m
+  dagster-code:
+    environment:
+      SPARK_MASTER_URL: local[2]
+      SPARK_DRIVER_HOST: localhost
+      TLCN_REGION_PROVINCE_TEST_PROJECT: ${TLCN_REGION_PROVINCE_TEST_PROJECT:-}
+    volumes: !override
+      - ../..:/opt/dagster/app:ro
+    tmpfs:
+      - /opt/spark-events:uid=185,gid=185

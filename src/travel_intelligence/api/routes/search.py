@@ -48,11 +48,23 @@ def semantic_search(
         SemanticUnavailable,
     )
 
+    def image_urls_for(source_uri, payload_hash):
+        image_ids = request.app.state.tripadvisor_media.image_ids(
+            source_uri, payload_hash
+        )
+        return [
+            str(request.url_for("tripadvisor_image", image_id=image_id))
+            for image_id in image_ids
+        ]
+
     try:
         result = service.search(params.q, params.mode, params.top_k)
         lookup_started = perf_counter()
         enriched = enrich_entities(
-            request.app.state.database, request.app.state.settings, result
+            request.app.state.database,
+            request.app.state.settings,
+            result,
+            image_urls_for=image_urls_for,
         )
         lookup_ms = (perf_counter() - lookup_started) * 1000
         enriched["latency_ms"]["entity_lookup"] = lookup_ms
