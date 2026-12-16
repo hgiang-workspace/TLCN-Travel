@@ -1,0 +1,14 @@
+{
+  "schema_version": "comment-explorer-release-v1",
+  "table": "travel.gold_v2.tiktok_term_explorer",
+  "gold_build_id": "sha256:005e77adf9bb270692cb982ae13137b9b2488951040d9177f918a461cde11071",
+  "snapshot_id": "8215374953184929635",
+  "row_count": 100611,
+  "topic_version": "comment-term-topics-v1",
+  "source_group_build_id": "sha256:db34bced58e5a3a567db780d232c2f4a36d11a13e2a7cc3aea6609e6e4f2400a",
+  "source_group_snapshot_id": "5378617809735514464",
+  "trino_verified": true,
+  "source_terms_verified": 71386,
+  "source_silver_build_id": "sha256:509fe6fbe81b75235a256176474a2191aa3bfd3d741ba51e7131ca34a836708a",
+  "rules_sha256": "d045daa67d11ad49d6bbf4eea2bb69613e4fa1cfaf0b074b71c5151e2b522b44"
+}

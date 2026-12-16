@@ -57,9 +57,10 @@ beforeEach(() => {
   vi.mocked(semanticSearch).mockResolvedValue(response)
   vi.mocked(getFoodyMap).mockResolvedValue(foodyResponse)
 })
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 it('starts with the Figma national illustration and makes no semantic API request', async () => {
+  vi.stubEnv('VITE_USE_MOCK_DATA', 'true')
   renderPage()
   expect(screen.getByRole('heading', { name: 'Khám phá Du Lịch Việt Nam.' })).toBeTruthy()
   expect(screen.getByText('TOÀN QUỐC · MINH HỌA')).toBeTruthy()
@@ -71,7 +72,19 @@ it('starts with the Figma national illustration and makes no semantic API reques
   expect(getFoodyMap).not.toHaveBeenCalled()
 })
 
+it('searches the planner catalog locally from the original discovery form', async () => {
+  vi.stubEnv('VITE_USE_MOCK_DATA', 'true')
+  renderPage()
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'my khe' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(await screen.findByRole('heading', { name: 'Biển Mỹ Khê' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('tab', { name: 'Ẩm thực' }))
+  expect(getSemanticStatus).not.toHaveBeenCalled()
+  expect(getFoodyMap).not.toHaveBeenCalled()
+})
+
 it('filters the illustration from the map and preferences, zooms and resets', async () => {
+  vi.stubEnv('VITE_USE_MOCK_DATA', 'true')
   renderPage()
   fireEvent.click(await screen.findByRole('button', { name: 'Khám phá Lâm Đồng' }))
   expect(screen.getAllByRole('article')).toHaveLength(2)
@@ -79,6 +92,8 @@ it('filters the illustration from the map and preferences, zooms and resets', as
   fireEvent.click(screen.getByRole('button', { name: 'Phóng to' }))
   expect(screen.getByRole('button', { name: 'Thu nhỏ' }).hasAttribute('disabled')).toBe(false)
   fireEvent.click(screen.getByRole('tab', { name: 'Lưu trú' }))
+  expect(await screen.findByRole('heading', { name: 'Homestay Bên Hồ' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Dễ di chuyển' }))
   expect(screen.getByText('Chưa tìm thấy kết quả phù hợp')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Đặt lại' }))
   fireEvent.click(screen.getByRole('button', { name: 'Dễ di chuyển' }))
@@ -89,13 +104,97 @@ it('filters the illustration from the map and preferences, zooms and resets', as
   await waitFor(() => expect(fetch).toHaveBeenCalled())
 })
 
+it('keeps separate fares per departure and paginates without grouping operators', async () => {
+  vi.stubEnv('VITE_USE_MOCK_DATA', 'true')
+  const route = 'https://vexere.com/vi-VN/ve-xe-khach-da-lat.html'
+  const bus = { requested_origin: 'Hồ Chí Minh', requested_destination: 'Đà Lạt',
+    transport_type: 'bus', operator_name: 'Nhà xe A', source_url: route + '?date=28-11-2026' }
+  const offers = { items: [
+    { ...bus, price_vnd: 100000, collected_at_utc: '2026-11-26T01:00:00Z' },
+    { ...bus, price_vnd: '250000.0', collected_at_utc: '2026-11-27T01:00:00Z' },
+    { ...bus, price_vnd: '220000', collected_at_utc: '2026-11-27T02:00:00Z' },
+    { ...bus, operator_name: 'Nhà xe B', price_vnd: null },
+    { ...bus, requested_destination: 'Đà Nẵng', source_url: 'https://vexere.com/other' }] }
+  const media = { provinces: { 'Đà Lạt': 'Lâm Đồng' }, items: [
+    { route, operator_name: 'Nhà xe A', image_url: 'https://static.vexere.com/a.jpg', rating: 4.8, review_count: 263 },
+  ] }
+  vi.stubGlobal('fetch', vi.fn(async (input: string) => ({ ok: true,
+    json: async () => input.includes('transport/dashboard') ? offers : input.includes('vexere_media') ? media
+      : input.includes('vexere_fares') ? { fares: [], fallback: [] }
+      : input.includes('vexere_') ? { items: [] } : mapAsset,
+  })))
+  renderPage()
+  fireEvent.click(screen.getByRole('tab', { name: 'Di chuyển' }))
+  const results = screen.getByRole('region', { name: 'Tuyến di chuyển' })
+  expect(await within(results).findAllByRole('article')).toHaveLength(4)
+  fireEvent.click(within(results).getByRole('button', { name: 'Sau →' }))
+  expect(within(results).getAllByRole('article')).toHaveLength(1)
+  expect(within(results).getByText(/Đà Nẵng/)).toBeTruthy()
+  fireEvent.click(await screen.findByRole('button', { name: 'Khám phá Lâm Đồng' }))
+  const [first, second, third, fourth] = within(results).getAllByRole('article')
+  expect(within(results).getAllByRole('article')).toHaveLength(4)
+  expect(within(results).getAllByRole('img')).toHaveLength(3)
+  expect(within(results).getAllByText(/4,8.*263/)).toHaveLength(3)
+  expect(within(results).queryByRole('combobox')).toBeNull()
+  expect(within(first).getByRole('link').getAttribute('href')).toBe(route)
+  expect(within(first).getByText('Nhà xe A')).toBeTruthy()
+  expect(within(first).getByText('100.000 ₫')).toBeTruthy()
+  expect(within(second).getByText('220.000 ₫')).toBeTruthy()
+  expect(within(second).getByText(/27\/11\/2026/)).toBeTruthy()
+  expect(within(third).getByText('250.000 ₫')).toBeTruthy()
+  expect(within(fourth).getByText('Nhà xe B')).toBeTruthy()
+  expect(within(fourth).getByText('Chưa có giá tham khảo')).toBeTruthy()
+  fireEvent.error(within(first).getByRole('img'))
+  expect(within(first).queryByRole('img')).toBeNull()
+  expect(within(fourth).queryByText(/263/)).toBeNull()
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'Nha Trang' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(within(results).getByText('Chưa tìm thấy tuyến phù hợp.')).toBeTruthy()
+  expect(semanticSearch).not.toHaveBeenCalled()
+})
+
+it('filters stations and airports by province, keeps destination parameters and deduplicates train codes', async () => {
+  const origin = 'Hồ Chí Minh'
+  const flight = { requested_origin: origin, requested_destination: 'Côn Đảo', dropoff_raw: 'Sân bay Côn Đảo',
+    operator_name: 'Vietnam Airlines', transport_type: 'flight',
+    source_url: 'https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?to=80_area&to_airport=135544&date%5Bdepart%5D=2026-11-28' }
+  const train = { origin, destination: 'Đà Nẵng', mode: 'train', stop: 'Ga Đà Nẵng', operator: 'Tàu SE2',
+    province: 'Đà Nẵng', url: 'https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi' }
+  const listings = { items: [train, train, { origin, mode: 'flight', destination: 'Đà Lạt', operator: 'Vietnam Airlines',
+    province: 'Lâm Đồng', stop: 'Sân bay Liên Khương', url: 'https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-da-lat-lam-dong.29.457.vi' }] }
+  vi.stubGlobal('fetch', vi.fn(async (input: string) => ({ ok: true, json: async () =>
+    input.includes('transport/dashboard') ? { items: [flight] }
+      : input.includes('vexere_media') ? { provinces: { 'Côn Đảo': 'Bà Rịa - Vũng Tàu' }, items: [] }
+      : input.includes('vexere_fares') ? { fallback: [], checked_at: '2026-12-15T01:00:00Z', fares: [
+        { mode: 'train', destination: 'Đà Nẵng', operator: 'Tàu SE2', url: train.url, price_vnd: 780000 },
+      ] } : input.includes('vexere_rail_air') ? listings : input.includes('vexere_bus') ? { items: [] } : mapAsset,
+  })))
+  renderPage('/explore?category=transport')
+  const results = within(screen.getByRole('region', { name: 'Tuyến di chuyển' }))
+  const rail = await results.findByRole('button', { name: 'Tàu hỏa 1' })
+  fireEvent.click(rail)
+  expect(results.getByText('Ga Đà Nẵng')).toBeTruthy()
+  expect(results.getByText('Từ 780.000 ₫')).toBeTruthy()
+  expect(results.getAllByRole('article')).toHaveLength(1)
+  fireEvent.click(results.getByRole('button', { name: 'Máy bay 2' }))
+  const link = results.getByText('Sân bay Côn Đảo').closest('article')!.querySelector('a')!
+  expect(link.search).toBe('?to=80_area&to_airport=135544')
+  fireEvent.click(screen.getByRole('button', { name: 'Khám phá Lâm Đồng' }))
+  expect(results.getAllByRole('article')).toHaveLength(1)
+  expect(results.getByText('Sân bay Liên Khương')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'lam dong' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(results.getByText('Sân bay Liên Khương')).toBeTruthy()
+})
+
 it('persists saved places, navigates to them and removes them', async () => {
+  vi.stubEnv('VITE_USE_MOCK_DATA', 'true')
   const view = renderPage()
   fireEvent.click(screen.getByRole('button', { name: 'Lưu Hồ Xuân Hương' }))
   view.unmount()
-  renderPage()
+  renderPage('/explore?saved=1')
   const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
-  fireEvent.click(within(nav).getByRole('link', { name: 'Địa điểm đã lưu' }))
+  expect(within(nav).getByRole('link', { name: 'Địa điểm đã lưu' }).getAttribute('href')).toBe('/saved')
   expect(screen.getAllByRole('article')).toHaveLength(1)
   expect(screen.getByRole('heading', { name: 'Địa điểm đã lưu' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Bỏ lưu Hồ Xuân Hương' }))
@@ -158,10 +257,13 @@ it('reports a map loading error and allows retry without losing results', async 
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
   renderPage()
   expect(await screen.findByRole('alert')).toBeTruthy()
-  expect(screen.getAllByRole('article')).toHaveLength(3)
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(await screen.findByRole('heading', { name: hit.place_name! })).toBeTruthy()
+  expect(screen.getAllByRole('article')).toHaveLength(1)
   vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => mapAsset } as Response)
   fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
   expect(await screen.findByRole('button', { name: 'Khám phá Đà Nẵng' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: hit.place_name! })).toBeTruthy()
 })
 
 it('uses Foody for the food tab with prices, ratings, pagination and province/name filters', async () => {
@@ -203,5 +305,6 @@ it('allows switching from semantic results to Foody, handles errors and retries'
   expect(await screen.findByRole('heading', { name: 'Phở Đà Lạt' })).toBeTruthy()
   expect(screen.queryByRole('heading', { name: hit.place_name! })).toBeNull()
   fireEvent.click(screen.getByRole('tab', { name: 'Tham quan' }))
-  expect(screen.getByRole('heading', { name: 'Hồ Xuân Hương' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Chưa tìm thấy kết quả phù hợp' })).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: 'Hồ Xuân Hương' })).toBeNull()
 })

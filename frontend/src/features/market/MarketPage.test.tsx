@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { MarketPage } from './MarketPage'
 
 vi.mock('./TikTokVideoCharts', () => ({ TikTokVideoCharts: () => <div>Video charts</div> }))
+vi.mock('./TikTokDashboard', () => ({ TikTokDashboard: () => <div>TikTok dashboard</div> }))
 vi.mock('./FoodyProvinceMap', () => ({ FoodyProvinceMap: () => <div>Foody map</div> }))
 vi.mock('./TransportComparison', () => ({ TransportComparison: () => <div>Transport charts</div> }))
 vi.mock('./GoogleTrendChart', () => ({ GoogleTrendsChart: () => <div>Google Trends</div> }))
@@ -42,8 +43,10 @@ it('keeps weather events and the collected social charts in their tab', () => {
   show()
   fireEvent.click(screen.getByRole('tab', { name: 'Sự kiện & mạng xã hội' }))
   expect(screen.getByText('Weather event comparison')).toBeTruthy()
-  expect(screen.getByText('Video charts')).toBeTruthy()
-  expect(screen.getByText('Grouped word cloud')).toBeTruthy()
+  expect(screen.getByText('TikTok dashboard')).toBeTruthy()
+  expect(screen.queryByText('Video charts')).toBeNull()
+  expect(screen.queryByText('Grouped word cloud')).toBeNull()
+  expect(screen.getByText('Google Trends')).toBeTruthy()
   expect(screen.queryByText('Weather Trends comparison')).toBeNull()
   expect(screen.queryByText('Aspect count chart')).toBeNull()
 })

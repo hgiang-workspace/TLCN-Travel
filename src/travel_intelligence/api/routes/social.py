@@ -6,8 +6,10 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from travel_intelligence.api.database import GoldReadinessError
+from travel_intelligence.api.tiktok_dashboard import router as dashboard_router
 
 router = APIRouter(prefix="/api/v1/social", tags=["social"])
+router.include_router(dashboard_router)
 COMMENT_TERMS_BUILD = "sha256:85c20ee94b0c317000c29f01005c96177e98dbea990d51c1d8883b0f55ca569b"
 COMMENT_TERMS_SNAPSHOT = 1608821104759608068
 GROUP_TERMS_BUILD = "sha256:db34bced58e5a3a567db780d232c2f4a36d11a13e2a7cc3aea6609e6e4f2400a"

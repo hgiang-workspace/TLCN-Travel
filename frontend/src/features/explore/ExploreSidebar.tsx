@@ -1,4 +1,7 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { prefetchMarket } from '../market/marketQueries'
+import { BarChart3, Bookmark, Compass, Route } from 'lucide-react'
 import './explore-search.css'
 
 const icons = {
@@ -15,12 +18,15 @@ export function ExploreIcon({ name }: { name: keyof typeof icons }) {
 }
 
 export function ExploreSidebar() {
-  const [params] = useSearchParams()
-  const saved = params.get('saved') === '1'
+  const client = useQueryClient()
+  const warmMarket = () => { void prefetchMarket(client) }
+  const { pathname: route } = useLocation()
+  const pathname = route.startsWith('/semantic-search') ? '/explore' : route
   const links = [
-    { to: '/explore', label: 'Khám phá Du Lịch', icon: 'pin' as const, active: !saved },
-    { to: '/market', label: 'Phân tích du lịch', icon: 'chart' as const, active: false },
-    { to: '/explore?saved=1', label: 'Địa điểm đã lưu', icon: 'heart' as const, active: saved },
+    { to: '/explore', label: 'Khám phá Du Lịch', icon: Compass },
+    { to: '/saved', label: 'Địa điểm đã lưu', icon: Bookmark },
+    { to: '/trips', label: 'Lịch trình của tôi', icon: Route },
+    { to: '/market', label: 'Phân tích du lịch', icon: BarChart3, preload: warmMarket },
   ]
   return <>
     <aside className="explore-sidebar">
@@ -30,15 +36,15 @@ export function ExploreSidebar() {
       </Link>
       <p className="explore-sidebar-caption">KHÁM PHÁ VIỆT NAM</p>
       <nav aria-label="Điều hướng chính" className="explore-navigation">
-        {links.map(link => <Link key={link.label} to={link.to} className={link.active ? 'is-current' : ''} aria-current={link.active ? 'page' : undefined}>
-          <ExploreIcon name={link.icon} />{link.label}
+        {links.map(({ icon: Icon, ...link }) => <Link key={link.label} to={link.to} onMouseEnter={link.preload} onFocus={link.preload} onPointerDown={link.preload} className={pathname === link.to || pathname.startsWith(link.to + '/') ? 'is-current' : ''} aria-current={pathname === link.to || pathname.startsWith(link.to + '/') ? 'page' : undefined}>
+          <Icon size={18} />{link.label}
         </Link>)}
       </nav>
       <img className="explore-sidebar-art" src="/figma/explore/7745b59854610748.png" alt="Phong cảnh Việt Nam" />
     </aside>
     <nav className="explore-mobile-nav" aria-label="Điều hướng di động">
-      {links.map(link => <Link key={link.label} to={link.to} className={link.active ? 'is-current' : ''} aria-current={link.active ? 'page' : undefined}>
-        <ExploreIcon name={link.icon} />{link.label}
+      {links.map(({ icon: Icon, ...link }) => <Link key={link.label} to={link.to} onMouseEnter={link.preload} onFocus={link.preload} onPointerDown={link.preload} className={pathname === link.to || pathname.startsWith(link.to + '/') ? 'is-current' : ''} aria-current={pathname === link.to || pathname.startsWith(link.to + '/') ? 'page' : undefined}>
+        <Icon size={18} />{link.label}
       </Link>)}
     </nav>
   </>

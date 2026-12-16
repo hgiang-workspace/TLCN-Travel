@@ -1,0 +1,859 @@
+{
+  "checked_at": "2026-12-14T17:44:54.640485+00:00",
+  "items": [
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Hà Nội",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Hà Nội",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Hà Nội",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Hà Nội",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Hà Nội",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Nẵng",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Đà Nẵng",
+      "province": "Đà Nẵng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Nẵng",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Đà Nẵng",
+      "province": "Đà Nẵng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Nẵng",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "operator": "Tàu SE22",
+      "mode": "train",
+      "stop": "Ga Đà Nẵng",
+      "province": "Đà Nẵng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Nẵng",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Đà Nẵng",
+      "province": "Đà Nẵng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Nẵng",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Đà Nẵng",
+      "province": "Đà Nẵng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Nẵng",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Đà Nẵng",
+      "province": "Đà Nẵng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Nha Trang",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Nha Trang",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Tàu SE22",
+      "mode": "train",
+      "stop": "Ga Nha Trang",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Nha Trang",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Nha Trang",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Nha Trang",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Tàu SNT2",
+      "mode": "train",
+      "stop": "Ga Nha Trang",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Huế",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Huế",
+      "province": "Thừa Thiên Huế",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Huế",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Huế",
+      "province": "Thừa Thiên Huế",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Huế",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Huế",
+      "province": "Thừa Thiên Huế",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Huế",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Huế",
+      "province": "Thừa Thiên Huế",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Huế",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Huế",
+      "province": "Thừa Thiên Huế",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Vinh",
+      "province": "Nghệ An",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Vinh",
+      "province": "Nghệ An",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Vinh",
+      "province": "Nghệ An",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Vinh",
+      "province": "Nghệ An",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Vinh",
+      "province": "Nghệ An",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Thanh Hóa",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Thanh Hóa",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Thanh Hóa",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Thanh Hóa",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Thanh Hóa",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đồng Hới",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Đồng Hới",
+      "province": "Quảng Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đồng Hới",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Đồng Hới",
+      "province": "Quảng Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đồng Hới",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Đồng Hới",
+      "province": "Quảng Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đồng Hới",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Đồng Hới",
+      "province": "Quảng Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đồng Hới",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Đồng Hới",
+      "province": "Quảng Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Ninh Bình",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Ninh Bình",
+      "province": "Ninh Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Ninh Bình",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Ninh Bình",
+      "province": "Ninh Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Ninh Bình",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Ninh Bình",
+      "province": "Ninh Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Ninh Bình",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Ninh Bình",
+      "province": "Ninh Bình",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nam Định",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Nam Định",
+      "province": "Nam Định",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nam Định",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Nam Định",
+      "province": "Nam Định",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nam Định",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Nam Định",
+      "province": "Nam Định",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nam Định",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Nam Định",
+      "province": "Nam Định",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nam Định",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Nam Định",
+      "province": "Nam Định",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SE10",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SE2",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SE22",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SE4",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SE6",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SE8",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SNT2",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Biên Hòa",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "operator": "Tàu SPT2",
+      "mode": "train",
+      "stop": "Ga Biên Hòa",
+      "province": "Đồng Nai",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Sun PhuQuoc Airways",
+      "mode": "flight",
+      "stop": "Sân bay Nội Bài",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": "Sân bay Nội Bài",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Nội Bài",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hà Nội",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "operator": "Vietravel Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Nội Bài",
+      "province": "Hà Nội",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": "Sân bay Cam Ranh",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Nha Trang",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Cam Ranh",
+      "province": "Khánh Hòa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Lạt",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-da-lat-lam-dong.29.457.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": "Sân bay Liên Khương",
+      "province": "Lâm Đồng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Đà Lạt",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-da-lat-lam-dong.29.457.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Liên Khương",
+      "province": "Lâm Đồng",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Huế",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": "Sân bay Phú Bài",
+      "province": "Thừa Thiên Huế",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Huế",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Phú Bài",
+      "province": "Thừa Thiên Huế",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-thanh-hoa.29.56.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": "Sân bay Thọ Xuân",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-thanh-hoa.29.56.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Thọ Xuân",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Thanh Hóa",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-thanh-hoa.29.56.vi",
+      "operator": "Vietravel Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Thọ Xuân",
+      "province": "Thanh Hóa",
+      "checked_at": "2026-12-14T17:37:06.487297+00:00",
+      "origin": "Hồ Chí Minh"
+    },
+    {
+      "destination": "Hải Phòng",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hai-phong.29.27.vi",
+      "operator": "Sun PhuQuoc Airways",
+      "mode": "flight",
+      "stop": "Sân bay Cát Bi",
+      "province": "Hải Phòng",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Hải Phòng",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hai-phong.29.27.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": "Sân bay Cát Bi",
+      "province": "Hải Phòng",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Hải Phòng",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hai-phong.29.27.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Cát Bi",
+      "province": "Hải Phòng",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Hải Phòng",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hai-phong.29.27.vi",
+      "operator": "Vietravel Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Cát Bi",
+      "province": "Hải Phòng",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Pleiku",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-pleiku-gia-lai.29.274.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": null,
+      "province": "Gia Lai",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Pleiku",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-pleiku-gia-lai.29.274.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": null,
+      "province": "Gia Lai",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": null,
+      "province": "Nghệ An",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": null,
+      "province": "Nghệ An",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Vinh",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "operator": "Vietravel Airlines",
+      "mode": "flight",
+      "stop": null,
+      "province": "Nghệ An",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00"
+    },
+    {
+      "destination": "Quy Nhơn",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-quy-nhon-binh-dinh.29.131.vi",
+      "stop": "Sân bay Phù Cát",
+      "archived": true,
+      "observed_at": "2026-11-27T14:44:21.246938+00:00",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00",
+      "province": "Bình Định"
+    },
+    {
+      "destination": "Quy Nhơn",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-quy-nhon-binh-dinh.29.131.vi",
+      "stop": "Sân bay Phù Cát",
+      "archived": true,
+      "observed_at": "2026-11-27T14:44:21.829699+00:00",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:40:03.583785+00:00",
+      "province": "Bình Định"
+    },
+    {
+      "destination": "Rạch Giá",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "operator": "Sun PhuQuoc Airways",
+      "mode": "flight",
+      "stop": null,
+      "province": "Kiên Giang",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:43:26.722876+00:00"
+    },
+    {
+      "destination": "Rạch Giá",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "operator": "VietJet Air",
+      "mode": "flight",
+      "stop": null,
+      "province": "Kiên Giang",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:43:26.722876+00:00"
+    },
+    {
+      "destination": "Rạch Giá",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": null,
+      "province": "Kiên Giang",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:43:26.722876+00:00"
+    },
+    {
+      "destination": "Rạch Giá",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "operator": "Vietravel Airlines",
+      "mode": "flight",
+      "stop": null,
+      "province": "Kiên Giang",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:43:26.722876+00:00"
+    },
+    {
+      "destination": "Cà Mau",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ca-mau.29.163.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Cà Mau",
+      "province": "Cà Mau",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:43:26.722876+00:00"
+    },
+    {
+      "destination": "Tuy Hòa",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-tuy-hoa-phu-yen.29.566.vi",
+      "operator": "Vietnam Airlines",
+      "mode": "flight",
+      "stop": "Sân bay Tuy Hòa",
+      "province": "Phú Yên",
+      "origin": "Hồ Chí Minh",
+      "checked_at": "2026-12-14T17:43:26.722876+00:00"
+    }
+  ]
+}

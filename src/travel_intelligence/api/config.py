@@ -63,6 +63,7 @@ class ApiSettings:
     five_fact_charts_enabled: bool = False
     five_fact_charts_manifest: str = "configs/serving/five_fact_charts.json"
     tripadvisor_media_root: str | None = None
+    comment_explorer_manifest: str = "configs/serving/comment_explorer.json"
     weather_database_url: str | None = field(default=None, repr=False)
 
     @classmethod
@@ -81,6 +82,9 @@ class ApiSettings:
                 "WEATHER_TRENDS_GOLD_BACKEND must be legacy or conformed_v2"
             )
         return cls(
+            comment_explorer_manifest=os.getenv(
+                "COMMENT_EXPLORER_MANIFEST", "configs/serving/comment_explorer.json"
+            ),
             five_fact_charts_enabled=os.getenv(
                 "FIVE_FACT_CHARTS_ENABLED", "false"
             ).lower()

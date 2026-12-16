@@ -1,0 +1,2679 @@
+{
+  "checked_at": "2026-12-15T08:09:38.615130+00:00",
+  "fares": [
+    {
+      "mode": "bus",
+      "destination": "Bình Dương",
+      "operator": "Thành Công",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-duong-129t191.html",
+      "price_vnd": 240000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bình Dương",
+      "operator": "Tân Long Sương",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-duong-129t191.html",
+      "price_vnd": 350000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bình Dương",
+      "operator": "Đức Tâm 77",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-duong-129t191.html",
+      "price_vnd": 400000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bình Phước",
+      "operator": "Anh Hà",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-phuoc-129t1101.html",
+      "price_vnd": 100000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bình Phước",
+      "operator": "Anh Thành",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-phuoc-129t1101.html",
+      "price_vnd": 250000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bình Phước",
+      "operator": "Nguyên Phương",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-phuoc-129t1101.html",
+      "price_vnd": 350000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bình Phước",
+      "operator": "Phương Ngọc",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-phuoc-129t1101.html",
+      "price_vnd": 150000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bình Phước",
+      "operator": "Trang Hòa",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-phuoc-129t1101.html",
+      "price_vnd": 450000
+    },
+    {
+      "mode": "bus",
+      "destination": "Long An",
+      "operator": "Bảo Hân (Cà Mau)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-an-129t1391.html",
+      "price_vnd": 250000
+    },
+    {
+      "mode": "bus",
+      "destination": "Long An",
+      "operator": "Hòa Thuận",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-an-129t1391.html",
+      "price_vnd": 270000
+    },
+    {
+      "mode": "bus",
+      "destination": "Tiền Giang",
+      "operator": "Bảo Nguyên",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tien-giang-129t1581.html",
+      "price_vnd": 230000
+    },
+    {
+      "mode": "bus",
+      "destination": "Tiền Giang",
+      "operator": "Danh Lợi Lộc",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tien-giang-129t1581.html",
+      "price_vnd": 100000
+    },
+    {
+      "mode": "bus",
+      "destination": "Tiền Giang",
+      "operator": "Hòa Thuận",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tien-giang-129t1581.html",
+      "price_vnd": 270000
+    },
+    {
+      "mode": "bus",
+      "destination": "Tiền Giang",
+      "operator": "Khánh Dũng (Mỹ Tho)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tien-giang-129t1581.html",
+      "price_vnd": 70000
+    },
+    {
+      "mode": "bus",
+      "destination": "Tiền Giang",
+      "operator": "Thắng",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tien-giang-129t1581.html",
+      "price_vnd": 260000
+    },
+    {
+      "mode": "bus",
+      "destination": "Mỹ Tho",
+      "operator": "Danh Lợi Lộc",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-my-tho-tien-giang-129t26631.html",
+      "price_vnd": 100000
+    },
+    {
+      "mode": "bus",
+      "destination": "Mỹ Tho",
+      "operator": "Hòa Thuận",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-my-tho-tien-giang-129t26631.html",
+      "price_vnd": 270000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đồng Tháp",
+      "operator": "Hoàng Nga",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t1201.html",
+      "price_vnd": 110000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đồng Tháp",
+      "operator": "Hồng Hoàng",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t1201.html",
+      "price_vnd": 140000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đồng Tháp",
+      "operator": "Minh Trọng",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t1201.html",
+      "price_vnd": 300000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đồng Tháp",
+      "operator": "Năm Lãnh",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t1201.html",
+      "price_vnd": 140000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đồng Tháp",
+      "operator": "Quang Huy",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t1201.html",
+      "price_vnd": 200000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đồng Tháp",
+      "operator": "Quốc Hoàng",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-thap-129t1201.html",
+      "price_vnd": 170000
+    },
+    {
+      "mode": "bus",
+      "destination": "An Giang",
+      "operator": "Hùng Cường - An Giang",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-an-giang-129t111.html",
+      "price_vnd": 220000
+    },
+    {
+      "mode": "bus",
+      "destination": "An Giang",
+      "operator": "Minh Trọng",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-an-giang-129t111.html",
+      "price_vnd": 300000
+    },
+    {
+      "mode": "bus",
+      "destination": "An Giang",
+      "operator": "Quang Huy",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-an-giang-129t111.html",
+      "price_vnd": 200000
+    },
+    {
+      "mode": "bus",
+      "destination": "An Giang",
+      "operator": "Yến Thông",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-an-giang-129t111.html",
+      "price_vnd": 350000
+    },
+    {
+      "mode": "bus",
+      "destination": "Hậu Giang",
+      "operator": "Bảo Hân (Cà Mau)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hau-giang-129t1281.html",
+      "price_vnd": 250000
+    },
+    {
+      "mode": "bus",
+      "destination": "Hậu Giang",
+      "operator": "Bảo Nguyên",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hau-giang-129t1281.html",
+      "price_vnd": 230000
+    },
+    {
+      "mode": "bus",
+      "destination": "Hậu Giang",
+      "operator": "Vạn Lợi",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hau-giang-129t1281.html",
+      "price_vnd": 150000
+    },
+    {
+      "mode": "bus",
+      "destination": "Khánh Hòa",
+      "operator": "An Anh",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-khanh-hoa-129t1321.html",
+      "price_vnd": 370000
+    },
+    {
+      "mode": "bus",
+      "destination": "Khánh Hòa",
+      "operator": "Hoàng Huy",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-khanh-hoa-129t1321.html",
+      "price_vnd": 550000
+    },
+    {
+      "mode": "bus",
+      "destination": "Khánh Hòa",
+      "operator": "Năm Rùm",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-khanh-hoa-129t1321.html",
+      "price_vnd": 250000
+    },
+    {
+      "mode": "bus",
+      "destination": "Khánh Hòa",
+      "operator": "Thành Lê",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-khanh-hoa-129t1321.html",
+      "price_vnd": 500000
+    },
+    {
+      "mode": "bus",
+      "destination": "Khánh Hòa",
+      "operator": "Tân Phước Thành",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-khanh-hoa-129t1321.html",
+      "price_vnd": 500000
+    },
+    {
+      "mode": "bus",
+      "destination": "Lâm Đồng",
+      "operator": "Duy Thanh",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t1361.html",
+      "price_vnd": 180000
+    },
+    {
+      "mode": "bus",
+      "destination": "Lâm Đồng",
+      "operator": "Giáp Diệp (Bảo Lộc)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t1361.html",
+      "price_vnd": 300000
+    },
+    {
+      "mode": "bus",
+      "destination": "Lâm Đồng",
+      "operator": "Hoa Bình (Nam Ban)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t1361.html",
+      "price_vnd": 500000
+    },
+    {
+      "mode": "bus",
+      "destination": "Lâm Đồng",
+      "operator": "Hoàng Hiếu Limousine",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t1361.html",
+      "price_vnd": 300000
+    },
+    {
+      "mode": "bus",
+      "destination": "Lâm Đồng",
+      "operator": "Quốc Thống",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t1361.html",
+      "price_vnd": 200000
+    },
+    {
+      "mode": "bus",
+      "destination": "Lâm Đồng",
+      "operator": "Tuấn Thùy",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-lam-dong-129t1361.html",
+      "price_vnd": 220000
+    },
+    {
+      "mode": "bus",
+      "destination": "Huế",
+      "operator": "Phi Long",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hue-thua-thien-hue-129t26471.html",
+      "price_vnd": 650000
+    },
+    {
+      "mode": "bus",
+      "destination": "Thừa Thiên Huế",
+      "operator": "Phi Long",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thua-thien-hue-129t1571.html",
+      "price_vnd": 650000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đồng Hới",
+      "operator": "Tiến Tiến",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-hoi-quang-binh-129t25101.html",
+      "price_vnd": 800000
+    },
+    {
+      "mode": "bus",
+      "destination": "Cần Thơ",
+      "operator": "Hòa Thuận",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-can-tho-129t1131.html",
+      "price_vnd": 270000
+    },
+    {
+      "mode": "bus",
+      "destination": "Cần Thơ",
+      "operator": "Hùng Cường - An Giang",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-can-tho-129t1131.html",
+      "price_vnd": 220000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bến Tre",
+      "operator": "Bửu Châu",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ben-tre-129t171.html",
+      "price_vnd": 220000
+    },
+    {
+      "mode": "bus",
+      "destination": "Bến Tre",
+      "operator": "Trần Đoàn",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ben-tre-129t171.html",
+      "price_vnd": 80000
+    },
+    {
+      "mode": "bus",
+      "destination": "Châu Đốc",
+      "operator": "Hùng Cường - An Giang",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-chau-doc-an-giang-129t221.html",
+      "price_vnd": 230000
+    },
+    {
+      "mode": "bus",
+      "destination": "Châu Đốc",
+      "operator": "Quang Huy",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-chau-doc-an-giang-129t221.html",
+      "price_vnd": 250000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "2 Hùng Điệp",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 300000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Gia Phúc (Đắk Lắk)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 600000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Hoàng Giang (Đắk Lắk)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 350000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Hùng Kim Châu",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 200000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Hưng Phát Đỏ",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 300000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Nguyên Phương",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 350000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Thu Trang (Gia Lai)",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 320000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Thuận Phát",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 600000
+    },
+    {
+      "mode": "bus",
+      "destination": "Đắk Lắk",
+      "operator": "Tú Uyên",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-lak-129t1161.html",
+      "price_vnd": 350000
+    },
+    {
+      "mode": "bus",
+      "destination": "Sa Đéc",
+      "operator": "Hoàng Nga",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-sa-dec-dong-thap-129t21921.html",
+      "price_vnd": 110000
+    },
+    {
+      "mode": "bus",
+      "destination": "Sa Đéc",
+      "operator": "Liên Hưng",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-sa-dec-dong-thap-129t21921.html",
+      "price_vnd": 530000
+    },
+    {
+      "mode": "bus",
+      "destination": "Sa Đéc",
+      "operator": "Quang Huy",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-sa-dec-dong-thap-129t21921.html",
+      "price_vnd": 200000
+    },
+    {
+      "mode": "bus",
+      "destination": "Cam Ranh",
+      "operator": "An Anh",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cam-ranh-khanh-hoa-129t23551.html",
+      "price_vnd": 339000
+    },
+    {
+      "mode": "bus",
+      "destination": "Cam Ranh",
+      "operator": "Thành Lê",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cam-ranh-khanh-hoa-129t23551.html",
+      "price_vnd": 500000
+    },
+    {
+      "mode": "bus",
+      "destination": "Cam Ranh",
+      "operator": "Tân Phước Thành",
+      "url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-cam-ranh-khanh-hoa-129t23551.html",
+      "price_vnd": 500000
+    },
+    {
+      "mode": "train",
+      "destination": "Hà Nội",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1044000
+    },
+    {
+      "mode": "train",
+      "destination": "Hà Nội",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1210000
+    },
+    {
+      "mode": "train",
+      "destination": "Hà Nội",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1497000
+    },
+    {
+      "mode": "train",
+      "destination": "Hà Nội",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1188000
+    },
+    {
+      "mode": "train",
+      "destination": "Hà Nội",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1188000
+    },
+    {
+      "mode": "train",
+      "destination": "Đà Nẵng",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "price_vnd": 691000
+    },
+    {
+      "mode": "train",
+      "destination": "Đà Nẵng",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "price_vnd": 819000
+    },
+    {
+      "mode": "train",
+      "destination": "Đà Nẵng",
+      "operator": "Tàu SE22",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "price_vnd": 655000
+    },
+    {
+      "mode": "train",
+      "destination": "Đà Nẵng",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "price_vnd": 819000
+    },
+    {
+      "mode": "train",
+      "destination": "Đà Nẵng",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "price_vnd": 682000
+    },
+    {
+      "mode": "train",
+      "destination": "Đà Nẵng",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-da-nang.29.15.vi",
+      "price_vnd": 618000
+    },
+    {
+      "mode": "train",
+      "destination": "Nha Trang",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 342000
+    },
+    {
+      "mode": "train",
+      "destination": "Nha Trang",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 441000
+    },
+    {
+      "mode": "train",
+      "destination": "Nha Trang",
+      "operator": "Tàu SE22",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 370000
+    },
+    {
+      "mode": "train",
+      "destination": "Nha Trang",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 441000
+    },
+    {
+      "mode": "train",
+      "destination": "Nha Trang",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 320000
+    },
+    {
+      "mode": "train",
+      "destination": "Nha Trang",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 290000
+    },
+    {
+      "mode": "train",
+      "destination": "Nha Trang",
+      "operator": "Tàu SNT2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 409000
+    },
+    {
+      "mode": "train",
+      "destination": "Huế",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "price_vnd": 698000
+    },
+    {
+      "mode": "train",
+      "destination": "Huế",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "price_vnd": 800000
+    },
+    {
+      "mode": "train",
+      "destination": "Huế",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "price_vnd": 800000
+    },
+    {
+      "mode": "train",
+      "destination": "Huế",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "price_vnd": 765000
+    },
+    {
+      "mode": "train",
+      "destination": "Huế",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "price_vnd": 694000
+    },
+    {
+      "mode": "train",
+      "destination": "Vinh",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 912000
+    },
+    {
+      "mode": "train",
+      "destination": "Vinh",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 1058000
+    },
+    {
+      "mode": "train",
+      "destination": "Vinh",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 1058000
+    },
+    {
+      "mode": "train",
+      "destination": "Vinh",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 978000
+    },
+    {
+      "mode": "train",
+      "destination": "Vinh",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 886000
+    },
+    {
+      "mode": "train",
+      "destination": "Thanh Hóa",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "price_vnd": 946000
+    },
+    {
+      "mode": "train",
+      "destination": "Thanh Hóa",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "price_vnd": 1088000
+    },
+    {
+      "mode": "train",
+      "destination": "Thanh Hóa",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "price_vnd": 1346000
+    },
+    {
+      "mode": "train",
+      "destination": "Thanh Hóa",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "price_vnd": 1067000
+    },
+    {
+      "mode": "train",
+      "destination": "Thanh Hóa",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-thanh-hoa-thanh-hoa.29.697.vi",
+      "price_vnd": 969000
+    },
+    {
+      "mode": "train",
+      "destination": "Đồng Hới",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "price_vnd": 805000
+    },
+    {
+      "mode": "train",
+      "destination": "Đồng Hới",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "price_vnd": 936000
+    },
+    {
+      "mode": "train",
+      "destination": "Đồng Hới",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "price_vnd": 936000
+    },
+    {
+      "mode": "train",
+      "destination": "Đồng Hới",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "price_vnd": 903000
+    },
+    {
+      "mode": "train",
+      "destination": "Đồng Hới",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-dong-hoi-quang-binh.29.568.vi",
+      "price_vnd": 817000
+    },
+    {
+      "mode": "train",
+      "destination": "Ninh Bình",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "price_vnd": 1130000
+    },
+    {
+      "mode": "train",
+      "destination": "Ninh Bình",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "price_vnd": 1397000
+    },
+    {
+      "mode": "train",
+      "destination": "Ninh Bình",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "price_vnd": 1108000
+    },
+    {
+      "mode": "train",
+      "destination": "Ninh Bình",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ninh-binh-ninh-binh.29.534.vi",
+      "price_vnd": 1006000
+    },
+    {
+      "mode": "train",
+      "destination": "Nam Định",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "price_vnd": 999000
+    },
+    {
+      "mode": "train",
+      "destination": "Nam Định",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "price_vnd": 1150000
+    },
+    {
+      "mode": "train",
+      "destination": "Nam Định",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "price_vnd": 1150000
+    },
+    {
+      "mode": "train",
+      "destination": "Nam Định",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "price_vnd": 1127000
+    },
+    {
+      "mode": "train",
+      "destination": "Nam Định",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-nam-dinh-nam-dinh.29.503.vi",
+      "price_vnd": 1022000
+    },
+    {
+      "mode": "train",
+      "destination": "Biên Hòa",
+      "operator": "Tàu SE10",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "price_vnd": 31000
+    },
+    {
+      "mode": "train",
+      "destination": "Biên Hòa",
+      "operator": "Tàu SE2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "price_vnd": 31000
+    },
+    {
+      "mode": "train",
+      "destination": "Biên Hòa",
+      "operator": "Tàu SE22",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "price_vnd": 33000
+    },
+    {
+      "mode": "train",
+      "destination": "Biên Hòa",
+      "operator": "Tàu SE4",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "price_vnd": 31000
+    },
+    {
+      "mode": "train",
+      "destination": "Biên Hòa",
+      "operator": "Tàu SE6",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "price_vnd": 31000
+    },
+    {
+      "mode": "train",
+      "destination": "Biên Hòa",
+      "operator": "Tàu SE8",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "price_vnd": 31000
+    },
+    {
+      "mode": "train",
+      "destination": "Biên Hòa",
+      "operator": "Tàu SNT2",
+      "url": "https://vexere.com/vn/ve-tau-hoa/tu-ho-chi-minh-di-ga-bien-hoa-bien-hoa-dong-nai.29.171607.vi",
+      "price_vnd": 31000
+    },
+    {
+      "mode": "flight",
+      "destination": "Hà Nội",
+      "operator": "Sun PhuQuoc Airways",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1605181
+    },
+    {
+      "mode": "flight",
+      "destination": "Hà Nội",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1856981
+    },
+    {
+      "mode": "flight",
+      "destination": "Hà Nội",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 1979181
+    },
+    {
+      "mode": "flight",
+      "destination": "Hà Nội",
+      "operator": "Vietravel Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ha-noi.29.24.vi",
+      "price_vnd": 2152221
+    },
+    {
+      "mode": "flight",
+      "destination": "Nha Trang",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 703781
+    },
+    {
+      "mode": "flight",
+      "destination": "Nha Trang",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-nha-trang-khanh-hoa.29.417.vi",
+      "price_vnd": 900181
+    },
+    {
+      "mode": "flight",
+      "destination": "Đà Lạt",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-da-lat-lam-dong.29.457.vi",
+      "price_vnd": 1135781
+    },
+    {
+      "mode": "flight",
+      "destination": "Đà Lạt",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-da-lat-lam-dong.29.457.vi",
+      "price_vnd": 1579181
+    },
+    {
+      "mode": "flight",
+      "destination": "Huế",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "price_vnd": 1265381
+    },
+    {
+      "mode": "flight",
+      "destination": "Huế",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hue-thua-thien-hue.29.705.vi",
+      "price_vnd": 1849181
+    },
+    {
+      "mode": "flight",
+      "destination": "Thanh Hóa",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-thanh-hoa.29.56.vi",
+      "price_vnd": 1597781
+    },
+    {
+      "mode": "flight",
+      "destination": "Thanh Hóa",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-thanh-hoa.29.56.vi",
+      "price_vnd": 2000181
+    },
+    {
+      "mode": "flight",
+      "destination": "Thanh Hóa",
+      "operator": "Vietravel Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-thanh-hoa.29.56.vi",
+      "price_vnd": 1673021
+    },
+    {
+      "mode": "flight",
+      "destination": "Hải Phòng",
+      "operator": "Vietravel Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-hai-phong.29.27.vi",
+      "price_vnd": 1513421
+    },
+    {
+      "mode": "flight",
+      "destination": "Pleiku",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-pleiku-gia-lai.29.274.vi",
+      "price_vnd": 1165781
+    },
+    {
+      "mode": "flight",
+      "destination": "Pleiku",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-pleiku-gia-lai.29.274.vi",
+      "price_vnd": 1933181
+    },
+    {
+      "mode": "flight",
+      "destination": "Vinh",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 1597781
+    },
+    {
+      "mode": "flight",
+      "destination": "Vinh",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 2216181
+    },
+    {
+      "mode": "flight",
+      "destination": "Vinh",
+      "operator": "Vietravel Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-vinh-nghe-an.29.528.vi",
+      "price_vnd": 1623021
+    },
+    {
+      "mode": "flight",
+      "destination": "Quy Nhơn",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-quy-nhon-binh-dinh.29.131.vi",
+      "price_vnd": 1846181
+    },
+    {
+      "mode": "flight",
+      "destination": "Quy Nhơn",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-quy-nhon-binh-dinh.29.131.vi",
+      "price_vnd": 1450181
+    },
+    {
+      "mode": "flight",
+      "destination": "Rạch Giá",
+      "operator": "Sun PhuQuoc Airways",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "price_vnd": 1011181
+    },
+    {
+      "mode": "flight",
+      "destination": "Rạch Giá",
+      "operator": "VietJet Air",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "price_vnd": 829901
+    },
+    {
+      "mode": "flight",
+      "destination": "Rạch Giá",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "price_vnd": 1255181
+    },
+    {
+      "mode": "flight",
+      "destination": "Rạch Giá",
+      "operator": "Vietravel Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-rach-gia.29.432.vi",
+      "price_vnd": 910221
+    },
+    {
+      "mode": "flight",
+      "destination": "Cà Mau",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-ca-mau.29.163.vi",
+      "price_vnd": 1506181
+    },
+    {
+      "mode": "flight",
+      "destination": "Tuy Hòa",
+      "operator": "Vietnam Airlines",
+      "url": "https://vexere.com/vn/ve-may-bay/tu-ho-chi-minh-di-tuy-hoa-phu-yen.29.566.vi",
+      "price_vnd": 1236181
+    }
+  ],
+  "fallback": [
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Biên Hòa",
+      "operator_name": "Trường Thịnh Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bien-hoa-dong-nai-129t21741.html?date=28-11-2026&lt=1",
+      "price_vnd": 120000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:22:47.266621+00:00",
+      "dropoff_raw": "Bến xe Biên Hòa"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Buôn Ma Thuột",
+      "operator_name": "Lục Mão",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html?date=28-11-2026&lt=1",
+      "price_vnd": 328000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:13:12.834101+00:00",
+      "dropoff_raw": "Văn phòng Buôn Ma Thuột"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Buôn Ma Thuột",
+      "operator_name": "Nhất Anh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html?date=28-11-2026&lt=1",
+      "price_vnd": 329000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:12:13.259957+00:00",
+      "dropoff_raw": "Văn phòng Buôn Ma Thuột"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Buôn Ma Thuột",
+      "operator_name": "Điều Hòa",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html?date=28-11-2026&lt=1",
+      "price_vnd": 339000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:13:10.635229+00:00",
+      "dropoff_raw": "Văn phòng Buôn Ma Thuột"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Buôn Ma Thuột",
+      "operator_name": "Kumho Samco",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html?date=28-11-2026&lt=1",
+      "price_vnd": 420000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:13:08.364776+00:00",
+      "dropoff_raw": "Văn phòng Buôn Ma Thuột"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Buôn Ma Thuột",
+      "operator_name": "Quý Thảo (Đắk Lắk)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html?date=28-11-2026&lt=1",
+      "price_vnd": 550000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:14:48.691937+00:00",
+      "dropoff_raw": "Văn Phòng Buôn Ma Thuột"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Buôn Ma Thuột",
+      "operator_name": "VietJet Air",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=204_area&from_airport=28284&to_airport=133906&from_station=SGO&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1708181.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:45:43.619234+00:00",
+      "dropoff_raw": "Sân bay Buôn Ma Thuột"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Buôn Ma Thuột",
+      "operator_name": "Vietnam Airlines",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=204_area&from_airport=28284&to_airport=133906&from_station=SGO&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1914149.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:45:43.976366+00:00",
+      "dropoff_raw": "Sân bay Buôn Ma Thuột"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bà Rịa",
+      "operator_name": "Hiếu Limo Travel",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html?date=28-11-2026&lt=1",
+      "price_vnd": 160000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:19:29.209408+00:00",
+      "dropoff_raw": "Bến xe Bà Rịa"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bà Rịa",
+      "operator_name": "Thành Vinh (Vũng Tàu)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html?date=28-11-2026&lt=1",
+      "price_vnd": 210000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:21:02.355060+00:00",
+      "dropoff_raw": "Bến xe Bà Rịa"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bà Rịa",
+      "operator_name": "Toàn Thắng - Vũng Tàu",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html?date=28-11-2026&lt=1",
+      "price_vnd": 220000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:19:29.698399+00:00",
+      "dropoff_raw": "Bà Rịa"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bình Định",
+      "operator_name": "Tài Phát Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-dinh-129t181.html?date=28-11-2026&lt=1",
+      "price_vnd": 420000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:40:17.289862+00:00",
+      "dropoff_raw": "Văn phòng Bình Định"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bình Định",
+      "operator_name": "Ngàn Hà (Bình Định)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-dinh-129t181.html?date=28-11-2026&lt=1",
+      "price_vnd": 500000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:38:35.965927+00:00",
+      "dropoff_raw": "Văn phòng Bình Định"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Tuấn Hưng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 120000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:34:19.951002+00:00",
+      "dropoff_raw": "Trạm Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Anh Tuấn (Bạc Liêu)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 210000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:35:39.013165+00:00",
+      "dropoff_raw": "Bến xe Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Trí Nhân",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 210000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:33:21.531136+00:00",
+      "dropoff_raw": "VP Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Hảo",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 220000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:33:19.184568+00:00",
+      "dropoff_raw": "Bến xe Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 275000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:33:17.973938+00:00",
+      "dropoff_raw": "Bến xe Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Trí Nhân Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 330000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:35:43.812317+00:00",
+      "dropoff_raw": "VP Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Ngọc Ánh (Sài Gòn)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 330000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:34:18.220240+00:00",
+      "dropoff_raw": "Bến xe Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bạc Liêu",
+      "operator_name": "Cúc Tùng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html?date=28-11-2026&lt=1",
+      "price_vnd": 500000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:33:22.683643+00:00",
+      "dropoff_raw": "Bạc Liêu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bảo Lộc",
+      "operator_name": "Bảo Lộc Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html?date=28-11-2026&lt=1",
+      "price_vnd": 300000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:11:04.885847+00:00",
+      "dropoff_raw": "Văn phòng Bảo Lộc"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bảo Lộc",
+      "operator_name": "Nhật Đoan Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html?date=28-11-2026&lt=1",
+      "price_vnd": 300000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:11:03.739433+00:00",
+      "dropoff_raw": "Văn phòng Bảo Lộc"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bảo Lộc",
+      "operator_name": "Trọng Minh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html?date=28-11-2026&lt=1",
+      "price_vnd": 450000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:09:35.568624+00:00",
+      "dropoff_raw": "Bảo Lộc"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Bảo Lộc",
+      "operator_name": "Trung Đức Phát Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html?date=28-11-2026&lt=1",
+      "price_vnd": 500000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:09:32.564008+00:00",
+      "dropoff_raw": "Bảo Lộc"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Cà Mau",
+      "operator_name": "Tuấn Hưng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html?date=28-11-2026&lt=1",
+      "price_vnd": 120000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:37:35.899754+00:00",
+      "dropoff_raw": "Trạm Cà Mau"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Cà Mau",
+      "operator_name": "Hảo",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html?date=28-11-2026&lt=1",
+      "price_vnd": 210000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:37:33.433237+00:00",
+      "dropoff_raw": "Bến xe Cà Mau"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Cà Mau",
+      "operator_name": "Ngọc Ánh (Sài Gòn)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html?date=28-11-2026&lt=1",
+      "price_vnd": 230000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:36:44.204558+00:00",
+      "dropoff_raw": "Bến xe Cà Mau"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Cà Mau",
+      "operator_name": "Giáp Diệp",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html?date=28-11-2026&lt=1",
+      "price_vnd": 240000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:36:46.453941+00:00",
+      "dropoff_raw": "Văn phòng Cà Mau"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Cà Mau",
+      "operator_name": "Thảo Vy",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html?date=28-11-2026&lt=1",
+      "price_vnd": 250000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:38:57.668942+00:00",
+      "dropoff_raw": "Bến xe Cà Mau"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Cà Mau",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html?date=28-11-2026&lt=1",
+      "price_vnd": 310000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:36:41.052311+00:00",
+      "dropoff_raw": "Bến xe Cà Mau"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Côn Đảo",
+      "operator_name": "Vietnam Airlines",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_region&to=80_area&from_airport=28284&to_airport=135544&from_station=SGO&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1619819.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:11:41.406135+00:00",
+      "dropoff_raw": "Sân bay Côn Đảo"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Gia Lai",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-gia-lai-129t1211.html?date=28-11-2026&lt=1",
+      "price_vnd": 390000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:20:52.263481+00:00",
+      "dropoff_raw": "Bến xe Gia Lai"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Gia Lai",
+      "operator_name": "Kính Diên Hồng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-gia-lai-129t1211.html?date=28-11-2026&lt=1",
+      "price_vnd": 400000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:22:28.403173+00:00",
+      "dropoff_raw": "Văn phòng Gia Lai"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Hà Nội",
+      "operator_name": "Tân Aba (An Sương)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-noi-129t1241.html?date=28-11-2026&lt=1",
+      "price_vnd": 1400000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:13:48.473248+00:00",
+      "dropoff_raw": "Văn phòng Hà Nội"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Hà Tĩnh",
+      "operator_name": "Hoàng Long 36",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-tinh-129t1251.html?date=28-11-2026&lt=1",
+      "price_vnd": 1120000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T13:51:53.028427+00:00",
+      "dropoff_raw": "Bến xe Hà Tĩnh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Hội An",
+      "operator_name": "Bảo Ngọc",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html?date=28-11-2026&lt=1",
+      "price_vnd": 500000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:52:17.902811+00:00",
+      "dropoff_raw": "Văn phòng Hội An"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Hội An",
+      "operator_name": "Tân Quang Dũng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html?date=28-11-2026&lt=1",
+      "price_vnd": 540000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:52:21.066120+00:00",
+      "dropoff_raw": "Văn Phòng Hội An"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Hội An",
+      "operator_name": "Tân Kim Chi",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html?date=28-11-2026&lt=1",
+      "price_vnd": 650000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:52:14.764474+00:00",
+      "dropoff_raw": "Văn phòng Hội An"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Thiện Thành Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 250000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:19:05.231025+00:00",
+      "dropoff_raw": "Bến xe Vĩnh Thuận"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 260000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:19:10.683977+00:00",
+      "dropoff_raw": "Bến xe Rạch Sỏi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Tuấn Nga (Kiên Giang)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 270000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:19:08.031425+00:00",
+      "dropoff_raw": "Bến xe Rạch Sỏi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Tân Niên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 292000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:18:12.421097+00:00",
+      "dropoff_raw": "Bến tàu Cao tốc Rạch Giá"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Gia Huệ",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 315000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:18:06.619680+00:00",
+      "dropoff_raw": "Bến xe An Minh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Chuônl Ẩn",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 320000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:18:12.128952+00:00",
+      "dropoff_raw": "Bến xe Kiên Lương"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Bốn Luyện Express",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 320000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:20:41.628158+00:00",
+      "dropoff_raw": "Văn phòng Rạch Sỏi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kiên Giang",
+      "operator_name": "Liên Hưng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html?date=28-11-2026&lt=1",
+      "price_vnd": 450000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:19:03.739065+00:00",
+      "dropoff_raw": "Bến Xe Kiên Giang"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kon Tum",
+      "operator_name": "Việt Tân Phát",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html?date=28-11-2026&lt=1",
+      "price_vnd": 440000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:27:44.340620+00:00",
+      "dropoff_raw": "Bến xe Kon Tum"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kon Tum",
+      "operator_name": "Nhật Tân",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html?date=28-11-2026&lt=1",
+      "price_vnd": 450000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:26:53.441029+00:00",
+      "dropoff_raw": "Văn phòng Kon Tum"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kon Tum",
+      "operator_name": "Tân Anh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html?date=28-11-2026&lt=1",
+      "price_vnd": 450000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:26:50.374414+00:00",
+      "dropoff_raw": "Bến xe Kon Tum"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kon Tum",
+      "operator_name": "Tây Nguyên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html?date=28-11-2026&lt=1",
+      "price_vnd": 450000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:26:49.678592+00:00",
+      "dropoff_raw": "Bến xe Kon Tum"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kon Tum",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html?date=28-11-2026&lt=1",
+      "price_vnd": 465000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:26:54.310052+00:00",
+      "dropoff_raw": "Bến xe Kon Tum"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Kon Tum",
+      "operator_name": "Phương Hồng Linh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html?date=28-11-2026&lt=1",
+      "price_vnd": 600000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:27:48.747135+00:00",
+      "dropoff_raw": "Bến xe Kon Tum"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Long Khánh",
+      "operator_name": "Tân Niên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-khanh-dong-nai-129t21771.html?date=28-11-2026&lt=1",
+      "price_vnd": 450000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:29:21.074616+00:00",
+      "dropoff_raw": "Bến xe Long Khánh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Long Xuyên",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html?date=28-11-2026&lt=1",
+      "price_vnd": 240000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:13:58.786696+00:00",
+      "dropoff_raw": "Bến xe Long Xuyên"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Long Xuyên",
+      "operator_name": "Bốn Luyện Express",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html?date=28-11-2026&lt=1",
+      "price_vnd": 285000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:13:58.307783+00:00",
+      "dropoff_raw": "Bến xe Long Xuyên"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Long Xuyên",
+      "operator_name": "Tân Niên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html?date=28-11-2026&lt=1",
+      "price_vnd": 300000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:13:57.719833+00:00",
+      "dropoff_raw": "Bến xe Long Xuyên"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Long Xuyên",
+      "operator_name": "Mai Quyên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html?date=28-11-2026&lt=1",
+      "price_vnd": 550000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:14:00.772522+00:00",
+      "dropoff_raw": "Long Xuyên"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Mũi Né",
+      "operator_name": "Tâm Hạnh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html?date=28-11-2026&lt=1",
+      "price_vnd": 160000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:43:55.053502+00:00",
+      "dropoff_raw": "Văn phòng Mũi Né"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Mũi Né",
+      "operator_name": "Cao Lâm Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html?date=28-11-2026&lt=1",
+      "price_vnd": 160000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:45:04.482174+00:00",
+      "dropoff_raw": "Văn phòng Mũi Né"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Mũi Né",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html?date=28-11-2026&lt=1",
+      "price_vnd": 245000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:43:59.678871+00:00",
+      "dropoff_raw": "Bến xe Mũi Né"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Mũi Né",
+      "operator_name": "Toàn Khải",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html?date=28-11-2026&lt=1",
+      "price_vnd": 270000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:44:00.281570+00:00",
+      "dropoff_raw": "Văn phòng Mũi Né"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Mũi Né",
+      "operator_name": "MexBus",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html?date=28-11-2026&lt=1",
+      "price_vnd": 300000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:43:54.683971+00:00",
+      "dropoff_raw": "Bến xe Mũi Né"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Nha Trang",
+      "operator_name": "Tâm Hạnh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html?date=28-11-2026&lt=1",
+      "price_vnd": 260000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:53:49.243141+00:00",
+      "dropoff_raw": "Văn phòng Nha Trang"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Nha Trang",
+      "operator_name": "Sao Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html?date=28-11-2026&lt=1",
+      "price_vnd": 379000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:53:48.512485+00:00",
+      "dropoff_raw": "VP Nha Trang"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Nha Trang",
+      "operator_name": "Hoàng Kim (Nha Trang)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html?date=28-11-2026&lt=1",
+      "price_vnd": 400000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:53:44.373169+00:00",
+      "dropoff_raw": "Văn phòng Nha Trang"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Ninh Thuận",
+      "operator_name": "Đại Nhật Thiên Triều",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ninh-thuan-129t1431.html?date=28-11-2026&lt=1",
+      "price_vnd": 420000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:49:54.017801+00:00",
+      "dropoff_raw": "Bến xe Ninh Thuận"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phan Thiết",
+      "operator_name": "Cao Lâm Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html?date=28-11-2026&lt=1",
+      "price_vnd": 140000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:43:00.874446+00:00",
+      "dropoff_raw": "Văn phòng Phan Thiết"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phan Thiết",
+      "operator_name": "Tâm Hạnh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html?date=28-11-2026&lt=1",
+      "price_vnd": 160000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:43:07.973938+00:00",
+      "dropoff_raw": "Văn phòng Phan Thiết"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phan Thiết",
+      "operator_name": "Lâm Cường",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html?date=28-11-2026&lt=1",
+      "price_vnd": 193600.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:43:04.462094+00:00",
+      "dropoff_raw": "Văn phòng Phan Thiết"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phan Thiết",
+      "operator_name": "Tàu SPT2",
+      "transport_type": "train",
+      "source_url": "https://vexere.com/vn/ve-tau-hoa/dat-ve-tau.vi?from=29_area&to=159_area&from_airport=28284&to_airport=135561&from_station=SGO&to_station=PTH&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Beld%5D=0&passenger%5Bstu%5D=0&passenger%5Buni%5D=0&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 231000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:17:16.894622+00:00",
+      "dropoff_raw": "Ga Phan Thiết"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phan Thiết",
+      "operator_name": "Sơn Lâm (Phan Thiết)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html?date=28-11-2026&lt=1",
+      "price_vnd": 300000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:41:15.296946+00:00",
+      "dropoff_raw": "Văn phòng Phan Thiết"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phan Thiết",
+      "operator_name": "Toàn Khải",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html?date=28-11-2026&lt=1",
+      "price_vnd": 320000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:41:16.341110+00:00",
+      "dropoff_raw": "Văn phòng Phan Thiết"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phú Quốc",
+      "operator_name": "VietJet Air",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=189322_area&from_airport=28284&to_airport=135554&from_station=SGO&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 701621.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:49:39.497385+00:00",
+      "dropoff_raw": "Sân bay Phú Quốc"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phú Quốc",
+      "operator_name": "Vietnam Airlines",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=189322_area&from_airport=28284&to_airport=135554&from_station=SGO&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 975629.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:07:16.615420+00:00",
+      "dropoff_raw": "Sân bay Phú Quốc"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phú Yên",
+      "operator_name": "Nam Tiên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-yen-129t1451.html?date=28-11-2026&lt=1",
+      "price_vnd": 330000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:30:25.091275+00:00",
+      "dropoff_raw": "Văn Phòng Phú Yên"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Phú Yên",
+      "operator_name": "Hoàng Long 36",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-yen-129t1451.html?date=28-11-2026&lt=1",
+      "price_vnd": 820000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:31:21.492476+00:00",
+      "dropoff_raw": "Bến xe Phú Yên"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Pleiku",
+      "operator_name": "Vương Tấn Dũng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-pleiku-gia-lai-129t22131.html?date=28-11-2026&lt=1",
+      "price_vnd": 390000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:24:16.720712+00:00",
+      "dropoff_raw": "Văn phòng Pleiku"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Mạnh Hùng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 380000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:41:16.861949+00:00",
+      "dropoff_raw": "Bến xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Thảo Mạnh Hùng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 430000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:44:13.918021+00:00",
+      "dropoff_raw": "Bến xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 430000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:44:10.894502+00:00",
+      "dropoff_raw": "Bến xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Bình Minh Tải",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 441000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:41:16.337106+00:00",
+      "dropoff_raw": "Văn phòng Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Trọng Thủy Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 460000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:41:15.481583+00:00",
+      "dropoff_raw": "Bến xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Quốc Phong Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 495000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:41:23.517731+00:00",
+      "dropoff_raw": "Bến Xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Khang Thịnh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 500000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:44:08.317316+00:00",
+      "dropoff_raw": "Bến Xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Ngàn Hà (Bình Định)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 500000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:42:22.331561+00:00",
+      "dropoff_raw": "Bến xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quy Nhơn",
+      "operator_name": "Nguyên Khang Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html?date=28-11-2026&lt=1",
+      "price_vnd": 550000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:41:19.060645+00:00",
+      "dropoff_raw": "Bến xe Quy Nhơn"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Bình",
+      "operator_name": "Tân Quang Dũng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-binh-129t1461.html?date=28-11-2026&lt=1",
+      "price_vnd": 720000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T13:45:06.901180+00:00",
+      "dropoff_raw": "Văn Phòng Quảng Bình"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Nam",
+      "operator_name": "Thanh Tỉnh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-nam-129t1471.html?date=28-11-2026&lt=1",
+      "price_vnd": 600000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:48:42.343490+00:00",
+      "dropoff_raw": "Văn phòng Quảng Nam"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Xuân Hải Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 390000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:44:56.410002+00:00",
+      "dropoff_raw": "Văn Phòng Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Khang Vy Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 400000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:45:53.318190+00:00",
+      "dropoff_raw": "Bến xe Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 480000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:44:59.865222+00:00",
+      "dropoff_raw": "Bến xe Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Mai Quyên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 550000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:45:59.263177+00:00",
+      "dropoff_raw": "Bến xe Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Khang Thịnh",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 550000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:44:56.992762+00:00",
+      "dropoff_raw": "Bến xe Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Rạng Đông Buslines",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 550000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:45:00.596783+00:00",
+      "dropoff_raw": "Bến xe Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Bình Tâm",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 554600.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:47:31.570007+00:00",
+      "dropoff_raw": "Bến xe Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Bến Dầu",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 650000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:45:54.249745+00:00",
+      "dropoff_raw": "Bến Xe Quãng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Ngãi",
+      "operator_name": "Quang Dũng VIP Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html?date=28-11-2026&lt=1",
+      "price_vnd": 900000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:45:55.076444+00:00",
+      "dropoff_raw": "Bến xe Quảng Ngãi"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Quảng Trị",
+      "operator_name": "Tân Quang Dũng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-tri-129t1501.html?date=28-11-2026&lt=1",
+      "price_vnd": 630000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T13:37:35.088415+00:00",
+      "dropoff_raw": "Văn phòng Quảng Trị"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Rạch Giá",
+      "operator_name": "Thiện Thành Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html?date=28-11-2026&lt=1",
+      "price_vnd": 250000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:21:44.618598+00:00",
+      "dropoff_raw": "Văn phòng Rạch Giá"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Rạch Giá",
+      "operator_name": "Tuấn Nga (Kiên Giang)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html?date=28-11-2026&lt=1",
+      "price_vnd": 270000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:21:45.439076+00:00",
+      "dropoff_raw": "Rạch Giá"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Rạch Giá",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html?date=28-11-2026&lt=1",
+      "price_vnd": 280000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:22:54.457783+00:00",
+      "dropoff_raw": "Rạch Giá"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Rạch Giá",
+      "operator_name": "Tân Niên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html?date=28-11-2026&lt=1",
+      "price_vnd": 292000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:21:47.607500+00:00",
+      "dropoff_raw": "Bến tàu Cao tốc Rạch Giá"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Sóc Trăng",
+      "operator_name": "Mỹ Duyên",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-soc-trang-129t1511.html?date=28-11-2026&lt=1",
+      "price_vnd": 210000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:30:42.532185+00:00",
+      "dropoff_raw": "Văn phòng Sóc Trăng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Sóc Trăng",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-soc-trang-129t1511.html?date=28-11-2026&lt=1",
+      "price_vnd": 230000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:29:46.668198+00:00",
+      "dropoff_raw": "Bến xe Sóc Trăng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tam Kỳ",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html?date=28-11-2026&lt=1",
+      "price_vnd": 585000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:55:56.175242+00:00",
+      "dropoff_raw": "Tam Kỳ"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tam Kỳ",
+      "operator_name": "Tân Kim Chi",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html?date=28-11-2026&lt=1",
+      "price_vnd": 650000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:55:50.287401+00:00",
+      "dropoff_raw": "Bến xe Tam Kỳ"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tam Kỳ",
+      "operator_name": "Bốn Luyện Express",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html?date=28-11-2026&lt=1",
+      "price_vnd": 665000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:56:51.961544+00:00",
+      "dropoff_raw": "Tam Kỳ"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tam Kỳ",
+      "operator_name": "Hoàng Long 36",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html?date=28-11-2026&lt=1",
+      "price_vnd": 920000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:56:45.244344+00:00",
+      "dropoff_raw": "Bến xe Tam Kỳ"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Thái Bình",
+      "operator_name": "Hoàng Long (Đỏ)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-binh-129t1541.html?date=28-11-2026&lt=1",
+      "price_vnd": 1350000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:09:04.835990+00:00",
+      "dropoff_raw": "Bến xe Thái Bình"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Thái Bình",
+      "operator_name": "Tân Aba",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-binh-129t1541.html?date=28-11-2026&lt=1",
+      "price_vnd": 1400000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:09:05.274604+00:00",
+      "dropoff_raw": "Bến xe Thái Bình"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Trà Vinh",
+      "operator_name": "Tân Thanh Thuỷ",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t1591.html?date=28-11-2026&lt=1",
+      "price_vnd": 190000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:59:33.811358+00:00",
+      "dropoff_raw": "Trạm Trà Vinh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Trà Vinh",
+      "operator_name": "Kim Hoàng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t1591.html?date=28-11-2026&lt=1",
+      "price_vnd": 200000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:59:29.384105+00:00",
+      "dropoff_raw": "VP Trà Vinh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Trà Vinh",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t1591.html?date=28-11-2026&lt=1",
+      "price_vnd": 220000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:59:28.961503+00:00",
+      "dropoff_raw": "Bến xe Trà Vinh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tuy Hòa",
+      "operator_name": "Bình Phương",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t25081.html?date=28-11-2026&lt=1",
+      "price_vnd": 320000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:34:04.825176+00:00",
+      "dropoff_raw": "Văn phòng Tuy Hòa"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tuy Hòa",
+      "operator_name": "Mộc Thảo",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t25081.html?date=28-11-2026&lt=1",
+      "price_vnd": 350000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:36:21.059413+00:00",
+      "dropoff_raw": "Văn phòng Tuy Hoà"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tuy Hòa",
+      "operator_name": "Sao Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t25081.html?date=28-11-2026&lt=1",
+      "price_vnd": 500000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:33:58.318535+00:00",
+      "dropoff_raw": "VP Tuy Hòa"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tây Ninh",
+      "operator_name": "Huệ Nghĩa Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html?date=28-11-2026&lt=1",
+      "price_vnd": 130000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:40:59.420612+00:00",
+      "dropoff_raw": "Bến xe Tây Ninh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tây Ninh",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html?date=28-11-2026&lt=1",
+      "price_vnd": 140000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:40:11.045580+00:00",
+      "dropoff_raw": "Bến xe Tây Ninh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Tây Ninh",
+      "operator_name": "Phương Anh (Phan Thiết)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html?date=28-11-2026&lt=1",
+      "price_vnd": 230000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:40:08.590323+00:00",
+      "dropoff_raw": "Bến xe Tây Ninh"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vĩnh Long",
+      "operator_name": "Ngọc Phát Limousine 68",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-long-129t1611.html?date=28-11-2026&lt=1",
+      "price_vnd": 170000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T08:04:01.402635+00:00",
+      "dropoff_raw": "Văn Phòng Vĩnh Long"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Hiếu Limo Travel",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 160000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:15:22.249134+00:00",
+      "dropoff_raw": "Bến xe Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 170000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:14:22.133873+00:00",
+      "dropoff_raw": "Bến xe Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Ba Đời",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 170000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:15:25.213010+00:00",
+      "dropoff_raw": "Bến xe Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Xe Nhà Mình 72",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 180000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:17:47.572929+00:00",
+      "dropoff_raw": "Trung tâm Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Anh Quốc Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 180000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:15:29.744047+00:00",
+      "dropoff_raw": "Văn phòng Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Bến Thành Travel",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 190000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:15:33.124088+00:00",
+      "dropoff_raw": "Văn phòng Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Thành Vinh (Vũng Tàu)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 210000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:14:21.794322+00:00",
+      "dropoff_raw": "Văn phòng Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Toàn Thắng - Vũng Tàu",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 220000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:14:26.572467+00:00",
+      "dropoff_raw": "Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Vũng Tàu",
+      "operator_name": "Tuấn Hiệp",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html?date=28-11-2026&lt=1",
+      "price_vnd": 400000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:15:23.127952+00:00",
+      "dropoff_raw": "Bến xe Vũng Tàu"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Lạt",
+      "operator_name": "Trung Đức Phát Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html?date=28-11-2026&lt=1",
+      "price_vnd": 250000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:03:58.408111+00:00",
+      "dropoff_raw": "Văn phòng Đà Lạt"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Lạt",
+      "operator_name": "Phương Trang",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html?date=28-11-2026&lt=1",
+      "price_vnd": 320000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:02:01.575039+00:00",
+      "dropoff_raw": "Bến xe Đà Lạt"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Lạt",
+      "operator_name": "Thiện Thành Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html?date=28-11-2026&lt=1",
+      "price_vnd": 350000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:00:57.600360+00:00",
+      "dropoff_raw": "Văn phòng Đà Lạt"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Lạt",
+      "operator_name": "An Hoà Hiệp",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html?date=28-11-2026&lt=1",
+      "price_vnd": 550000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:02:02.744550+00:00",
+      "dropoff_raw": "Bến xe Đà Lạt"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tân Hiệp",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html?date=28-11-2026&lt=1",
+      "price_vnd": 450000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T13:26:49.540725+00:00",
+      "dropoff_raw": "Văn phòng Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tân Quang Dũng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html?date=28-11-2026&lt=1",
+      "price_vnd": 540000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T13:26:48.098545+00:00",
+      "dropoff_raw": "Văn Phòng Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tàu SE10",
+      "transport_type": "train",
+      "source_url": "https://vexere.com/vn/ve-tau-hoa/dat-ve-tau.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DNA&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Beld%5D=0&passenger%5Bstu%5D=0&passenger%5Buni%5D=0&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 761000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:15:15.448426+00:00",
+      "dropoff_raw": "Ga Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Bốn Luyện Express",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html?date=28-11-2026&lt=1",
+      "price_vnd": 807500.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T13:26:44.339651+00:00",
+      "dropoff_raw": "Văn phòng Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tàu SE2",
+      "transport_type": "train",
+      "source_url": "https://vexere.com/vn/ve-tau-hoa/dat-ve-tau.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DNA&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Beld%5D=0&passenger%5Bstu%5D=0&passenger%5Buni%5D=0&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 903000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:15:15.748976+00:00",
+      "dropoff_raw": "Ga Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "VietJet Air",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DAD&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 919781.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:32:49.696933+00:00",
+      "dropoff_raw": "Sân bay Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Vietravel Airlines",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DAD&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 964221.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:32:50.993111+00:00",
+      "dropoff_raw": "Sân bay Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Vietnam Airlines",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DAD&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1157181.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T14:32:53.154848+00:00",
+      "dropoff_raw": "Sân bay Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tàu SE8",
+      "transport_type": "train",
+      "source_url": "https://vexere.com/vn/ve-tau-hoa/dat-ve-tau.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DNA&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Beld%5D=0&passenger%5Bstu%5D=0&passenger%5Buni%5D=0&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1165000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:15:15.993254+00:00",
+      "dropoff_raw": "Ga Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tàu SE6",
+      "transport_type": "train",
+      "source_url": "https://vexere.com/vn/ve-tau-hoa/dat-ve-tau.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DNA&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Beld%5D=0&passenger%5Bstu%5D=0&passenger%5Buni%5D=0&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1165000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:15:16.244111+00:00",
+      "dropoff_raw": "Ga Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tàu SE4",
+      "transport_type": "train",
+      "source_url": "https://vexere.com/vn/ve-tau-hoa/dat-ve-tau.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DNA&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Beld%5D=0&passenger%5Bstu%5D=0&passenger%5Buni%5D=0&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1312000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:15:16.513680+00:00",
+      "dropoff_raw": "Ga Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đà Nẵng",
+      "operator_name": "Tàu SE22",
+      "transport_type": "train",
+      "source_url": "https://vexere.com/vn/ve-tau-hoa/dat-ve-tau.vi?from=29_area&to=15_area&from_airport=28284&to_airport=135548&from_station=SGO&to_station=DNA&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Beld%5D=0&passenger%5Bstu%5D=0&passenger%5Buni%5D=0&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 1385000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:15:16.703303+00:00",
+      "dropoff_raw": "Ga Đà Nẵng"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đông Hà",
+      "operator_name": "Quang Dũng VIP Limousine",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-ha-quang-tri-129t25651.html?date=28-11-2026&lt=1",
+      "price_vnd": 1000000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T13:42:10.781919+00:00",
+      "dropoff_raw": "VP Đông Hà"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đắk Nông",
+      "operator_name": "Anh Phụng",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-nong-129t1171.html?date=28-11-2026&lt=1",
+      "price_vnd": 270000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T09:17:15.678907+00:00",
+      "dropoff_raw": "Đắk Nông"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đồng Hới",
+      "operator_name": "Vietnam Airlines",
+      "transport_type": "flight",
+      "source_url": "https://vexere.com/vn/ve-may-bay/dat-ve-may-bay.vi?from=29_area&to=568_area&from_airport=28284&to_airport=135557&from_station=SGO&to_station=DHO&passenger%5Badt%5D=1&passenger%5Bchd%5D=0&passenger%5Binf%5D=0&fare_class=PT&date%5Bdepart%5D=2026-11-28",
+      "price_vnd": 5714459.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T15:10:36.979484+00:00",
+      "dropoff_raw": "Sân bay Đồng Hới"
+    },
+    {
+      "requested_origin": "Hồ Chí Minh",
+      "requested_destination": "Đồng Nai",
+      "operator_name": "Phương Anh (Phan Thiết)",
+      "transport_type": "bus",
+      "source_url": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-nai-129t1191.html?date=28-11-2026&lt=1",
+      "price_vnd": 140000.0,
+      "departure_date": "2026-11-28",
+      "collected_at_utc": "2026-11-27T07:25:39.789535+00:00",
+      "dropoff_raw": "Bến xe Đồng Nai"
+    }
+  ]
+}

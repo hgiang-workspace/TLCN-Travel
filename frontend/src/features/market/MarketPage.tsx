@@ -6,8 +6,7 @@ import { GoogleTrendsChart } from './GoogleTrendChart'
 import {
   DataNotes,
 } from '../../shared/components/UI'
-import { TikTokVideoCharts } from './TikTokVideoCharts'
-import { CommentWordCloud } from './CommentWordCloud'
+import { TikTokDashboard } from './TikTokDashboard'
 import { TripAdvisorAspectBars } from './TripAdvisorAspectBars'
 import { TrendsSeasonalityHeatmap } from './TrendsSeasonalityHeatmap'
 import { WeatherChart } from './WeatherChart'
@@ -31,12 +30,10 @@ function TourismDashboard() {
 }
 
 function MarketingDashboard() {
-  const [collectionKeyword, setCollectionKeyword] = useState('')
   return <div className="mt-5 space-y-5">
     <GoogleTrendsChart withEvents />
     <WeatherEventsChart />
-    <TikTokVideoCharts keyword={collectionKeyword} onKeywordChange={setCollectionKeyword} />
-    <CommentWordCloud />
+    <TikTokDashboard />
   </div>
 }
 function QualityDashboard() {

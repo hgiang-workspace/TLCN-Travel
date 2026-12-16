@@ -1,0 +1,1030 @@
+{
+  "collected_at": "2026-12-14T13:30:26.317365+00:00",
+  "provinces": {
+    "Biên Hòa": "Đồng Nai",
+    "Buôn Ma Thuột": "Đắk Lắk",
+    "Bà Rịa": "Bà Rịa - Vũng Tàu",
+    "Bình Định": "Bình Định",
+    "Bạc Liêu": "Bạc Liêu",
+    "Bảo Lộc": "Lâm Đồng",
+    "Cà Mau": "Cà Mau",
+    "Gia Lai": "Gia Lai",
+    "Hà Nội": "Hà Nội",
+    "Hà Tĩnh": "Hà Tĩnh",
+    "Hội An": "Quảng Nam",
+    "Kiên Giang": "Kiên Giang",
+    "Kon Tum": "Kon Tum",
+    "Long Khánh": "Đồng Nai",
+    "Long Xuyên": "An Giang",
+    "Mũi Né": "Bình Thuận",
+    "Nha Trang": "Khánh Hòa",
+    "Ninh Thuận": "Ninh Thuận",
+    "Phan Thiết": "Bình Thuận",
+    "Phú Quốc": "Kiên Giang",
+    "Phú Yên": "Phú Yên",
+    "Pleiku": "Gia Lai",
+    "Quy Nhơn": "Bình Định",
+    "Quảng Bình": "Quảng Bình",
+    "Quảng Nam": "Quảng Nam",
+    "Quảng Ngãi": "Quảng Ngãi",
+    "Quảng Trị": "Quảng Trị",
+    "Rạch Giá": "Kiên Giang",
+    "Sóc Trăng": "Sóc Trăng",
+    "Tam Kỳ": "Quảng Nam",
+    "Thái Bình": "Thái Bình",
+    "Trà Vinh": "Trà Vinh",
+    "Tuy Hòa": "Phú Yên",
+    "Tây Ninh": "Tây Ninh",
+    "Vĩnh Long": "Vĩnh Long",
+    "Vũng Tàu": "Bà Rịa - Vũng Tàu",
+    "Đà Lạt": "Lâm Đồng",
+    "Đà Nẵng": "Đà Nẵng",
+    "Đông Hà": "Quảng Trị",
+    "Đắk Nông": "Đắk Nông",
+    "Đồng Hới": "Quảng Bình",
+    "Đồng Nai": "Đồng Nai",
+    "An Giang": "An Giang",
+    "Bắc Giang": "Bắc Giang",
+    "Bắc Kạn": "Bắc Kạn",
+    "Bắc Ninh": "Bắc Ninh",
+    "Bến Tre": "Bến Tre",
+    "Bình Dương": "Bình Dương",
+    "Bình Phước": "Bình Phước",
+    "Bình Thuận": "Bình Thuận",
+    "Cần Thơ": "Cần Thơ",
+    "Cao Bằng": "Cao Bằng",
+    "Đắk Lắk": "Đắk Lắk",
+    "Điện Biên": "Điện Biên",
+    "Đồng Tháp": "Đồng Tháp",
+    "Hà Giang": "Hà Giang",
+    "Hà Nam": "Hà Nam",
+    "Hải Dương": "Hải Dương",
+    "Hải Phòng": "Hải Phòng",
+    "Hậu Giang": "Hậu Giang",
+    "Hòa Bình": "Hòa Bình",
+    "Hồ Chí Minh": "Hồ Chí Minh",
+    "Hưng Yên": "Hưng Yên",
+    "Khánh Hòa": "Khánh Hòa",
+    "Lai Châu": "Lai Châu",
+    "Lạng Sơn": "Lạng Sơn",
+    "Lào Cai": "Lào Cai",
+    "Lâm Đồng": "Lâm Đồng",
+    "Long An": "Long An",
+    "Nam Định": "Nam Định",
+    "Nghệ An": "Nghệ An",
+    "Ninh Bình": "Ninh Bình",
+    "Phú Thọ": "Phú Thọ",
+    "Quảng Ninh": "Quảng Ninh",
+    "Sơn La": "Sơn La",
+    "Thái Nguyên": "Thái Nguyên",
+    "Thanh Hóa": "Thanh Hóa",
+    "Thừa Thiên Huế": "Thừa Thiên Huế",
+    "Tiền Giang": "Tiền Giang",
+    "Tuyên Quang": "Tuyên Quang",
+    "Vĩnh Phúc": "Vĩnh Phúc",
+    "Yên Bái": "Yên Bái",
+    "Bà Rịa - Vũng Tàu": "Bà Rịa - Vũng Tàu",
+    "Sa Pa": "Lào Cai",
+    "Hạ Long": "Quảng Ninh",
+    "Móng Cái": "Quảng Ninh",
+    "Sầm Sơn": "Thanh Hóa",
+    "Cam Ranh": "Khánh Hòa",
+    "Phan Rang - Tháp Chàm": "Ninh Thuận",
+    "Hà Tiên": "Kiên Giang",
+    "Châu Đốc": "An Giang",
+    "Sa Đéc": "Đồng Tháp",
+    "Mỹ Tho": "Tiền Giang",
+    "Gò Công": "Tiền Giang",
+    "Côn Đảo": "Bà Rịa - Vũng Tàu",
+    "Thủ Dầu Một": "Bình Dương",
+    "Tân An": "Long An",
+    "Cao Lãnh": "Đồng Tháp",
+    "Phan Rang": "Ninh Thuận",
+    "Huế": "Thừa Thiên Huế",
+    "Vinh": "Nghệ An",
+    "Cát Bà": "Hải Phòng"
+  },
+  "items": [
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html",
+      "operator_name": "Toàn Thắng - Vũng Tàu",
+      "image_url": "https://static.vexere.com/production/images/1730874273552.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 908
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html",
+      "operator_name": "Thành Vinh (Vũng Tàu)",
+      "image_url": "https://static.vexere.com/c/i/24098/xe-thanh-vinh-(vung-tau)-VeXeRe-JuQaPRs-1000x600.jpeg?w=250&h=250",
+      "rating": 4.6,
+      "review_count": 343
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ba-ria-ba-ria-vung-tau-129t2151.html",
+      "operator_name": "Hiếu Limo Travel",
+      "image_url": "https://static.vexere.com/production/images/1795592680757.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 11
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Hảo",
+      "image_url": "https://static.vexere.com/production/images/1656491430948.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 1700
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Ngọc Ánh (Sài Gòn)",
+      "image_url": "https://static.vexere.com/production/images/1598414716577.jpeg?w=250&h=250",
+      "rating": 4.6,
+      "review_count": 1713
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Tuấn Hưng",
+      "image_url": "https://static.vexere.com/production/images/1684209011691.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 2408
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Anh Tuấn (Bạc Liêu)",
+      "image_url": "https://static.vexere.com/c/i/12895/xe-anh-tuan-(bac-lieu)-VeXeRe-RK6ELK2-1000x600.jpeg?w=250&h=250",
+      "rating": 4.6,
+      "review_count": 251
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Trí Nhân Limousine",
+      "image_url": "https://static.vexere.com/c/i/12911/xe-tri-nhan-VeXeRe-C11haJ8-1000x600.jpeg?w=250&h=250",
+      "rating": 4.0,
+      "review_count": 343
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Trí Nhân",
+      "image_url": "https://static.vexere.com/c/i/12911/xe-tri-nhan-VeXeRe-6RQfBM1-1000x600.jpeg?w=250&h=250",
+      "rating": 4.0,
+      "review_count": 343
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bac-lieu-129t151.html",
+      "operator_name": "Cúc Tùng",
+      "image_url": "https://static.vexere.com/production/images/1713163614730.jpeg?w=250&h=250",
+      "rating": 3.8,
+      "review_count": 4051
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html",
+      "operator_name": "Trọng Minh",
+      "image_url": "https://static.vexere.com/production/images/1764150991845.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 2892
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html",
+      "operator_name": "Bảo Lộc Limousine",
+      "image_url": "https://static.vexere.com/production/images/1776762764864.jpeg?w=250&h=250",
+      "rating": 4.4,
+      "review_count": 21
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html",
+      "operator_name": "Nhật Đoan Limousine",
+      "image_url": "https://static.vexere.com/production/images/1754903065402.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 679
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bao-loc-lam-dong-129t23961.html",
+      "operator_name": "Trung Đức Phát Limousine",
+      "image_url": "https://static.vexere.com/production/images/1793617170928.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 57
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-dinh-129t181.html",
+      "operator_name": "Tài Phát Limousine",
+      "image_url": "https://static.vexere.com/production/images/1715302154038.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 2046
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-binh-dinh-129t181.html",
+      "operator_name": "Ngàn Hà (Bình Định)",
+      "image_url": "https://static.vexere.com/production/images/1679988543215.jpeg?w=250&h=250",
+      "rating": 4.3,
+      "review_count": 86
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html",
+      "operator_name": "Quý Thảo (Đắk Lắk)",
+      "image_url": "https://static.vexere.com/production/images/1705329091751.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 1951
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html",
+      "operator_name": "Kumho Samco",
+      "image_url": "https://static.vexere.com/production/images/1705569393236.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 2963
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html",
+      "operator_name": "Điều Hòa",
+      "image_url": "https://static.vexere.com/production/images/1733805364457.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 948
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html",
+      "operator_name": "Nhất Anh",
+      "image_url": "https://static.vexere.com/production/images/1759906168083.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 165
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-buon-ma-thuot-dak-lak-129t21431.html",
+      "operator_name": "Lục Mão",
+      "image_url": "https://static.vexere.com/production/images/1793351678715.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 40
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html",
+      "operator_name": "Hảo",
+      "image_url": "https://static.vexere.com/production/images/1656491430948.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 1699
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html",
+      "operator_name": "Tuấn Hưng",
+      "image_url": "https://static.vexere.com/production/images/1700628072163.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 2407
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html",
+      "operator_name": "Thảo Vy",
+      "image_url": "https://static.vexere.com/c/i/29662/xe-thao-vy--VeXeRe-eM9XmPE-1000x600.jpeg?w=250&h=250",
+      "rating": 3.9,
+      "review_count": 20
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5919
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ca-mau-129t1121.html",
+      "operator_name": "Ngọc Ánh (Sài Gòn)",
+      "image_url": "https://static.vexere.com/production/images/1598414716577.jpeg?w=250&h=250",
+      "rating": 4.5,
+      "review_count": 1713
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5919
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html",
+      "operator_name": "Trung Đức Phát Limousine",
+      "image_url": "https://static.vexere.com/production/images/1793617170928.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 57
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html",
+      "operator_name": "Thiện Thành Limousine",
+      "image_url": "https://static.vexere.com/production/images/1780070931206.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 1511
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-lat-lam-dong-129t23991.html",
+      "operator_name": "An Hoà Hiệp",
+      "image_url": "https://static.vexere.com/production/images/1749444433075.jpeg?w=250&h=250",
+      "rating": 3.1,
+      "review_count": 200
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html",
+      "operator_name": "Bốn Luyện Express",
+      "image_url": "https://static.vexere.com/production/images/1775224931338.jpeg?w=250&h=250",
+      "rating": 4.2,
+      "review_count": 661
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html",
+      "operator_name": "Tân Quang Dũng",
+      "image_url": "https://static.vexere.com/production/images/1724226683466.jpeg?w=250&h=250",
+      "rating": 3.9,
+      "review_count": 3171
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-da-nang-129t1151.html",
+      "operator_name": "Tân Hiệp",
+      "image_url": "https://static.vexere.com/production/images/1710409168188.jpeg?w=250&h=250",
+      "rating": 4.1,
+      "review_count": 210
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dak-nong-129t1171.html",
+      "operator_name": "Anh Phụng",
+      "image_url": "https://static.vexere.com/production/images/1753212018624.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 65
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-ha-quang-tri-129t25651.html",
+      "operator_name": "Quang Dũng VIP Limousine",
+      "image_url": "https://static.vexere.com/production/images/1721035156689.jpeg?w=250&h=250",
+      "rating": 3.5,
+      "review_count": 1274
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-dong-nai-129t1191.html",
+      "operator_name": "Phương Anh (Phan Thiết)",
+      "image_url": "https://static.vexere.com/production/images/1699262332382.jpeg?w=250&h=250",
+      "rating": 3.9,
+      "review_count": 361
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-gia-lai-129t1211.html",
+      "operator_name": "Kính Diên Hồng",
+      "image_url": "https://static.vexere.com/production/images/1740387666943.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 1294
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-gia-lai-129t1211.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5919
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-noi-129t1241.html",
+      "operator_name": "Tân Aba (An Sương)",
+      "image_url": "https://static.vexere.com/production/images/1791272344628.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 8
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ha-tinh-129t1251.html",
+      "operator_name": "Hoàng Long 36",
+      "image_url": "https://static.vexere.com/production/images/1784081296139.jpeg?w=250&h=250",
+      "rating": 1.0,
+      "review_count": 1
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html",
+      "operator_name": "Bảo Ngọc",
+      "image_url": "https://static.vexere.com/production/images/1762339090412.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 494
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html",
+      "operator_name": "Tân Quang Dũng",
+      "image_url": "https://static.vexere.com/production/images/1724226683466.jpeg?w=250&h=250",
+      "rating": 3.9,
+      "review_count": 3171
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-hoi-an-quang-nam-129t25221.html",
+      "operator_name": "Tân Kim Chi",
+      "image_url": "https://static.vexere.com/production/images/1787801883098.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 4648
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Tuấn Nga (Kiên Giang)",
+      "image_url": "https://static.vexere.com/production/images/1678349106821.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 1369
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Thiện Thành Limousine",
+      "image_url": "https://static.vexere.com/production/images/1780070931206.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 1512
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Bốn Luyện Express",
+      "image_url": "https://static.vexere.com/production/images/1775224931338.jpeg?w=250&h=250",
+      "rating": 4.3,
+      "review_count": 663
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Tân Niên",
+      "image_url": "https://static.vexere.com/production/images/1776049397681.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 2441
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Liên Hưng",
+      "image_url": "https://static.vexere.com/production/images/1718870091404.jpeg?w=250&h=250",
+      "rating": 4.4,
+      "review_count": 15167
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Chuônl Ẩn",
+      "image_url": "https://static.vexere.com/production/images/1773213462976.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 4
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kien-giang-129t1331.html",
+      "operator_name": "Gia Huệ",
+      "image_url": "https://static.vexere.com/production/images/1722309276365.jpeg?w=250&h=250",
+      "rating": 4.4,
+      "review_count": 38
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html",
+      "operator_name": "Việt Tân Phát",
+      "image_url": "https://static.vexere.com/production/images/1773830810400.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 703
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html",
+      "operator_name": "Phương Hồng Linh",
+      "image_url": "https://static.vexere.com/production/images/1773391000928.jpeg?w=250&h=250",
+      "rating": 4.4,
+      "review_count": 812
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html",
+      "operator_name": "Nhật Tân",
+      "image_url": "https://static.vexere.com/production/images/1741757515370.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 248
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html",
+      "operator_name": "Tân Anh",
+      "image_url": "https://static.vexere.com/production/images/1793874027700.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 10
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html",
+      "operator_name": "Tây Nguyên",
+      "image_url": "https://static.vexere.com/production/images/1695984650268.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 138
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-kon-tum-129t1341.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html",
+      "operator_name": "Tân Niên",
+      "image_url": "https://static.vexere.com/production/images/1776049397681.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 2441
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html",
+      "operator_name": "Bốn Luyện Express",
+      "image_url": "https://static.vexere.com/production/images/1775225255901.jpeg?w=250&h=250",
+      "rating": 4.3,
+      "review_count": 663
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-long-xuyen-an-giang-129t261.html",
+      "operator_name": "Mai Quyên",
+      "image_url": "https://static.vexere.com/production/images/1742887730014.jpeg?w=250&h=250",
+      "rating": 3.4,
+      "review_count": 152
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html",
+      "operator_name": "Cao Lâm Limousine",
+      "image_url": "https://static.vexere.com/production/images/1686711181434.jpeg?w=250&h=250",
+      "rating": 4.6,
+      "review_count": 5859
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1759202841306.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5919
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html",
+      "operator_name": "Toàn Khải",
+      "image_url": "https://static.vexere.com/production/images/1708048789787.jpeg?w=250&h=250",
+      "rating": 4.1,
+      "review_count": 761
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html",
+      "operator_name": "Tâm Hạnh",
+      "image_url": "https://static.vexere.com/production/images/1781537094402.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 128
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-mui-ne-binh-thuan-129t27071.html",
+      "operator_name": "MexBus",
+      "image_url": "https://static.vexere.com/production/images/1731297177906.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 454
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html",
+      "operator_name": "Sao Limousine",
+      "image_url": "https://static.vexere.com/production/images/1792579918836.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 436
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html",
+      "operator_name": "Hoàng Kim (Nha Trang)",
+      "image_url": "https://static.vexere.com/production/images/1783651039413.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 140
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-nha-trang-khanh-hoa-129t23591.html",
+      "operator_name": "Tâm Hạnh",
+      "image_url": "https://static.vexere.com/production/images/1781537094402.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 128
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-ninh-thuan-129t1431.html",
+      "operator_name": "Đại Nhật Thiên Triều",
+      "image_url": "https://static.vexere.com/production/images/1772677910378.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 19
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html",
+      "operator_name": "Cao Lâm Limousine",
+      "image_url": "https://static.vexere.com/production/images/1746587946709.jpeg?w=250&h=250",
+      "rating": 4.6,
+      "review_count": 5860
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html",
+      "operator_name": "Toàn Khải",
+      "image_url": "https://static.vexere.com/production/images/1708048789787.jpeg?w=250&h=250",
+      "rating": 4.1,
+      "review_count": 761
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html",
+      "operator_name": "Lâm Cường",
+      "image_url": "https://static.vexere.com/production/images/1780124277656.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 183
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html",
+      "operator_name": "Sơn Lâm (Phan Thiết)",
+      "image_url": "https://static.vexere.com/production/images/1779433836562.jpeg?w=250&h=250",
+      "rating": 4.4,
+      "review_count": 15
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phan-thiet-binh-thuan-129t2961.html",
+      "operator_name": "Tâm Hạnh",
+      "image_url": "https://static.vexere.com/production/images/1781537094402.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 129
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-yen-129t1451.html",
+      "operator_name": "Nam Tiên",
+      "image_url": "https://static.vexere.com/production/images/1784543678073.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 40
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-phu-yen-129t1451.html",
+      "operator_name": "Hoàng Long 36",
+      "image_url": "https://static.vexere.com/production/images/1784081296139.jpeg?w=250&h=250",
+      "rating": 1.0,
+      "review_count": 1
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-pleiku-gia-lai-129t22131.html",
+      "operator_name": "Vương Tấn Dũng",
+      "image_url": "https://static.vexere.com/production/images/1719022512039.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 479
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-binh-129t1461.html",
+      "operator_name": "Tân Quang Dũng",
+      "image_url": "https://static.vexere.com/production/images/1724226683466.jpeg?w=250&h=250",
+      "rating": 3.9,
+      "review_count": 3173
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-nam-129t1471.html",
+      "operator_name": "Thanh Tỉnh",
+      "image_url": "https://static.vexere.com/production/images/1773904033735.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 4
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Rạng Đông Buslines",
+      "image_url": "https://static.vexere.com/production/images/1720512541494.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 1902
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Bình Tâm",
+      "image_url": "https://static.vexere.com/production/images/1747384776662.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 387
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Khang Thịnh",
+      "image_url": "https://static.vexere.com/production/images/1679198437186.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 2466
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Khang Vy Limousine",
+      "image_url": "https://static.vexere.com/production/images/1740377843626.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 144
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Bến Dầu",
+      "image_url": "https://static.vexere.com/production/images/1794813156213.jpeg?w=250&h=250"
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Xuân Hải Limousine",
+      "image_url": "https://static.vexere.com/production/images/1791259568258.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 68
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Mai Quyên",
+      "image_url": "https://static.vexere.com/production/images/1742887791735.jpeg?w=250&h=250",
+      "rating": 3.4,
+      "review_count": 152
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-ngai-129t1481.html",
+      "operator_name": "Quang Dũng VIP Limousine",
+      "image_url": "https://static.vexere.com/production/images/1747988473418.jpeg?w=250&h=250",
+      "rating": 3.6,
+      "review_count": 1275
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quang-tri-129t1501.html",
+      "operator_name": "Tân Quang Dũng",
+      "image_url": "https://static.vexere.com/production/images/1724226683466.jpeg?w=250&h=250",
+      "rating": 3.9,
+      "review_count": 3173
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Mạnh Hùng",
+      "image_url": "https://static.vexere.com/production/images/1691053074437.jpeg?w=250&h=250",
+      "rating": 4.1,
+      "review_count": 423
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Trọng Thủy Limousine",
+      "image_url": "https://static.vexere.com/production/images/1745829027961.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 1902
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Thảo Mạnh Hùng",
+      "image_url": "https://static.vexere.com/production/images/1728295645102.jpeg?w=250&h=250",
+      "rating": 3.2,
+      "review_count": 387
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Khang Thịnh",
+      "image_url": "https://static.vexere.com/production/images/1679198437186.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 2466
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Bình Minh Tải",
+      "image_url": "https://static.vexere.com/production/images/1781577962434.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 7373
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Nguyên Khang Limousine",
+      "image_url": "https://static.vexere.com/production/images/1757693885747.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 27
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Ngàn Hà (Bình Định)",
+      "image_url": "https://static.vexere.com/production/images/1679988543215.jpeg?w=250&h=250",
+      "rating": 4.3,
+      "review_count": 86
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-quy-nhon-binh-dinh-129t2681.html",
+      "operator_name": "Quốc Phong Limousine",
+      "image_url": "https://static.vexere.com/production/images/1757683694070.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 48
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html",
+      "operator_name": "Tuấn Nga (Kiên Giang)",
+      "image_url": "https://static.vexere.com/production/images/1678349106821.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 1369
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html",
+      "operator_name": "Thiện Thành Limousine",
+      "image_url": "https://static.vexere.com/production/images/1780070931206.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 1512
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-rach-gia-kien-giang-129t24321.html",
+      "operator_name": "Tân Niên",
+      "image_url": "https://static.vexere.com/production/images/1776049397681.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 2441
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-soc-trang-129t1511.html",
+      "operator_name": "Mỹ Duyên",
+      "image_url": "https://static.vexere.com/production/images/1732464250194.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 520
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-soc-trang-129t1511.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html",
+      "operator_name": "Bốn Luyện Express",
+      "image_url": "https://static.vexere.com/production/images/1775225255901.jpeg?w=250&h=250",
+      "rating": 4.3,
+      "review_count": 663
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html",
+      "operator_name": "Hoàng Long 36",
+      "image_url": "https://static.vexere.com/production/images/1784081296139.jpeg?w=250&h=250",
+      "rating": 1.0,
+      "review_count": 1
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tam-ky-quang-nam-129t25301.html",
+      "operator_name": "Tân Kim Chi",
+      "image_url": "https://static.vexere.com/production/images/1787801883098.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 4650
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html",
+      "operator_name": "Huệ Nghĩa Limousine",
+      "image_url": "https://static.vexere.com/production/images/1653902773691.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 395
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1759202841306.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tay-ninh-129t1531.html",
+      "operator_name": "Phương Anh (Phan Thiết)",
+      "image_url": "https://static.vexere.com/production/images/1786092497669.jpeg?w=250&h=250",
+      "rating": 3.9,
+      "review_count": 361
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-binh-129t1541.html",
+      "operator_name": "Hoàng Long (Đỏ)",
+      "image_url": "https://static.vexere.com/production/images/1777953174376.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 448
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-thai-binh-129t1541.html",
+      "operator_name": "Tân Aba",
+      "image_url": "https://static.vexere.com/production/images/1712919572233.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 237
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t1591.html",
+      "operator_name": "Kim Hoàng",
+      "image_url": "https://static.vexere.com/production/images/1580980688346.jpeg?w=250&h=250",
+      "rating": 4.3,
+      "review_count": 651
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t1591.html",
+      "operator_name": "Tân Thanh Thuỷ",
+      "image_url": "https://static.vexere.com/production/images/1577334313668.jpeg?w=250&h=250",
+      "rating": 4.2,
+      "review_count": 1175
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tra-vinh-129t1591.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1758698347125.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5919
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t25081.html",
+      "operator_name": "Sao Limousine",
+      "image_url": "https://static.vexere.com/production/images/1792579918836.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 441
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t25081.html",
+      "operator_name": "Mộc Thảo",
+      "image_url": "https://static.vexere.com/production/images/1617955048965.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 2122
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-tuy-hoa-phu-yen-129t25081.html",
+      "operator_name": "Bình Phương",
+      "image_url": "https://static.vexere.com/production/images/1645522409020.jpeg?w=250&h=250",
+      "rating": 4.6,
+      "review_count": 338
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vinh-long-129t1611.html",
+      "operator_name": "Ngọc Phát Limousine 68",
+      "image_url": "https://static.vexere.com/production/images/1790516527126.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 19
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Toàn Thắng - Vũng Tàu",
+      "image_url": "https://static.vexere.com/production/images/1730874273552.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 908
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Anh Quốc Limousine",
+      "image_url": "https://static.vexere.com/production/images/1586857957209.jpeg?w=250&h=250",
+      "rating": 4.9,
+      "review_count": 4909
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Bến Thành Travel",
+      "image_url": "https://static.vexere.com/production/images/1716640979876.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 986
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Thành Vinh (Vũng Tàu)",
+      "image_url": "https://static.vexere.com/c/i/24098/xe-thanh-vinh-(vung-tau)-VeXeRe-JuQaPRs-1000x600.jpeg?w=250&h=250",
+      "rating": 4.6,
+      "review_count": 343
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Xe Nhà Mình 72",
+      "image_url": "https://static.vexere.com/production/images/1756282379618.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 338
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Phương Trang",
+      "image_url": "https://static.vexere.com/production/images/1759202841306.jpeg?w=250&h=250",
+      "rating": 4.8,
+      "review_count": 5938
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Ba Đời",
+      "image_url": "https://static.vexere.com/production/images/1733131592258.jpeg?w=250&h=250",
+      "rating": 4.7,
+      "review_count": 39
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Hiếu Limo Travel",
+      "image_url": "https://static.vexere.com/production/images/1795592680757.jpeg?w=250&h=250",
+      "rating": 5.0,
+      "review_count": 11
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-vung-tau-ba-ria-vung-tau-129t2131.html",
+      "operator_name": "Tuấn Hiệp",
+      "image_url": "https://static.vexere.com/production/images/1666766478433.jpeg?w=250&h=250",
+      "rating": 4.2,
+      "review_count": 1787
+    },
+    {
+      "route": "https://vexere.com/vi-VN/ve-xe-khach-tu-sai-gon-di-bien-hoa-dong-nai-129t21741.html",
+      "operator_name": "Trường Thịnh Limousine",
+      "image_url": "https://static.vexere.com/c/i/21155/xe-truong-thinh-limousine-VeXeRe-cx6LyKl-1000x600.jpeg?w=250&h=250",
+      "archived": true
+    }
+  ]
+}

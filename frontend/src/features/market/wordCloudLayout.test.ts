@@ -38,3 +38,15 @@ it('wraps a long phrase without changing its label, count or relative size mappi
   expect(result.comment_count).toBe(200)
   expect(result.fontSize).toBeGreaterThan(placed.find(word => word.term_sk === '1')!.fontSize)
 })
+
+it('uses an identical font scale for equal selected weights in unequal groups', () => {
+  const a = { term_sk: 'a', term: 'giá vé', comment_count: 100, video_count: 20, weight: 0.1 }
+  const b = { ...a, term_sk: 'b', comment_count: 10, video_count: 3 }
+  const options = { maximum: 0.2, fixedScale: 0.85 }
+  const left = layoutWordCloud([a], 360, 340, measure, options)
+  const right = layoutWordCloud([b], 360, 340, measure, options)
+  expect(left[0].fontSize).toBe(right[0].fontSize)
+  expect(left[0].comment_count).toBe(100)
+  expect(right[0].comment_count).toBe(10)
+  expect(layoutWordCloud([{ ...a, weight: 0 }], 360, 340, measure, options)).toEqual([])
+})

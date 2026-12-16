@@ -27,6 +27,7 @@ services:
       ANALYTICS_RELEASE_FILE: /app/configs/serving/business_analytics.json
       FIVE_FACT_CHARTS_ENABLED: ${FIVE_FACT_CHARTS_ENABLED:-true}
       FIVE_FACT_CHARTS_MANIFEST: /app/configs/serving/five_fact_charts.json
+      COMMENT_EXPLORER_MANIFEST: /app/configs/serving/comment_explorer.json
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       SEMANTIC_SEARCH_ENABLED: ${SEMANTIC_SEARCH_ENABLED:-true}
       QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}

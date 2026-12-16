@@ -4,8 +4,16 @@ import { getSemanticStatus, semanticSearch } from '../../api/semantic'
 import { PageIntro, PanelTitle, StateView } from '../../shared/components/UI'
 import type { SearchMode, SemanticHit, SemanticQuery } from '../../types/semantic'
 import { WeatherWidget } from './WeatherWidget'
+import { Bookmark } from 'lucide-react'
+import { isMockMode, semanticPlace } from '../../services/travelService'
+import { toggleSaved, useTravelState } from '../../state/travelStore'
+import { MockSemanticSearchPage } from '../travel/MockSemanticSearchPage'
 
 export function SemanticSearchPage() {
+  return isMockMode() ? <MockSemanticSearchPage /> : <LiveSemanticSearchPage />
+}
+
+function LiveSemanticSearchPage() {
   const [query, setQuery] = useState('')
   const [mode, setMode] = useState<SearchMode>('reviews')
   const [topK, setTopK] = useState(10)
@@ -53,6 +61,7 @@ export function SemanticSearchPage() {
 }
 
 function ResultGroup({ title, items }: { title: string; items: SemanticHit[] }) {
+  const { saved } = useTravelState('production')
   const entities = new Map<string, { place: SemanticHit; reviews: Map<string, SemanticHit[]> }>()
   for (const hit of items) {
     if (!entities.has(hit.place_id)) entities.set(hit.place_id, { place: hit, reviews: new Map() })
@@ -71,6 +80,7 @@ function ResultGroup({ title, items }: { title: string; items: SemanticHit[] }) 
       {[...entities.values()].map(({ place, reviews }) => <article className="panel space-y-4 p-5 text-sm" key={place.place_id}>
         <div>
           <h3 className="text-lg font-semibold">{place.place_name ?? 'Địa điểm chưa có tên'}</h3>
+          <button className="mt-2 inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs text-brand" aria-label={`${saved.some(p => p.id === place.place_id) ? 'Bỏ lưu' : 'Lưu'} ${place.place_name ?? 'địa điểm'}`} aria-pressed={saved.some(p => p.id === place.place_id)} onClick={() => toggleSaved(semanticPlace(place))}><Bookmark size={15} fill={saved.some(p => p.id === place.place_id) ? 'currentColor' : 'none'} />{saved.some(p => p.id === place.place_id) ? 'Đã lưu' : 'Lưu địa điểm'}</button>
           {place.source_url && <a className="mt-2 inline-block text-xs text-brand underline" href={place.source_url} target="_blank" rel="noopener noreferrer">Xem trên TripAdvisor ↗</a>}
         </div>
         {[...reviews.entries()].map(([reviewId, predictions]) => <div className="space-y-3 border-t border-line pt-4" key={reviewId}>

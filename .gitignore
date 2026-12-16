@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+/artifacts/pytest-*/
 .ruff_cache/
 .coverage
 htmlcov/
@@ -18,3 +19,9 @@ data/
 .*
 !.env.example
 ingestion/google_trend/raw/*
+
+# OSM local experiments
+.venv-osm/
+data/raw/osm/
+data/processed/osm/
+*.osm.pbf

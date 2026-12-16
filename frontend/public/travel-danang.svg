@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440">
+  <title>Đà Nẵng · Cầu Rồng bên sông Hàn</title>
+  <path fill="#c4e4ed" d="M0 0h800v440H0z"/>
+  <circle cx="568" cy="143" r="69" fill="#fff0bc"/>
+  <path fill="#93bec4" d="m0 190 111-72 46 25 78-46 128 102 70-31 79 46 174-85 114 58v136H0z"/>
+  <path fill="#548e95" d="M0 265v-87h48v50h23V124h43v123h20v-53h32v38h69v-71h43v96h50v-61h21v-28h20v80h65v-33h33v25h78v-40h38v47h42V138h40v66h25v-53h30v91h16V109h34v96h30v91H0z"/>
+  <path fill="#71bbbf" d="M0 280h800v160H0z"/>
+  <path stroke="#f4e8bc" stroke-width="6" d="M528 316h85m-107 21h55m-8 21h89m-135 28h81m-62 32h43"/>
+  <path stroke="#386670" stroke-width="23" d="M111 272v52m251-52v52m246-52v52"/>
+  <path fill="none" stroke="#ebb043" stroke-width="18" d="M-22 276Q85 140 216 257T464 251T687 224L735 176"/>
+  <path fill="#f7c456" d="m696 202-20-52 39 18-13-40 47 33 42 14-12 24-38-4-25 24z"/>
+  <path stroke="#fff1cd" stroke-width="7" d="M0 268h800"/>
+  <path stroke="#325566" stroke-width="12" d="M0 277h800"/>
+</svg>

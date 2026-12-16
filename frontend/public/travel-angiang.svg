@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440">
+  <title>An Giang · Đồng lúa và thốt nốt</title>
+  <path fill="#f6e4bf" d="M0 0h800v440H0z"/>
+  <circle fill="#f6b577" cx="291" cy="168" r="79"/>
+  <path fill="#9cb29b" d="M0 197Q97 53 206 160T451 173T800 149V330H0z"/>
+  <path fill="#5e907b" d="M0 227Q107 120 244 213T501 199T800 185V306H0z"/>
+  <path fill="#d9ce78" d="M0 250h800v190H0z"/>
+  <path fill="#a4b866" d="M0 270q290 44 800-3v29Q339 353 0 310zm0 80q528 56 800-27v117H0z"/>
+  <path fill="#72935a" d="M0 393q510 36 800-42v89H0z"/>
+  <defs><g id="palm" fill="#24584c">
+    <path d="M-12 239Q10 122-4 0H5Q21 117 7 239z"/>
+    <path d="M0 0Q-75-62-102 9Q-52-10 0 5Q-68 0-57 64L0 11Q44 84 57 63Q59 20 10 5Q73-17 99 10Q87-64 11-8Q60-67 30-82Q5-62 0-20Q-13-75-56-66z"/>
+  </g></defs>
+  <use href="#palm" transform="translate(604 108)"/>
+  <use href="#palm" transform="translate(483 161) scale(.72)"/>
+  <use href="#palm" transform="translate(136 199) scale(.43)"/>
+</svg>
