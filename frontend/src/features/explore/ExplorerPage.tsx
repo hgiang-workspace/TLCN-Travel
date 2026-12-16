@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { MapPin, RotateCcw, Search } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -13,6 +13,9 @@ import './osm-preview.css'
 import './explorer.css'
 import './explorer-refinement.css'
 import './explore-search.css'
+import './street-map.css'
+
+const StreetMap = lazy(() => import('./StreetMap'))
 
 type Place = {
   id: string; name: string; subtitle: string; province: string | null
@@ -170,6 +173,7 @@ function ExploreResults() {
   const [provinceQuery, setProvinceQuery] = useState('')
   const [zoom, setZoom] = useState(1)
   const [showMap, setShowMap] = useState(true)
+  const [street, setStreet] = useState(false)
   const foodyMode = !catalogMode && category === 'Ẩm thực' && !savedOnly
   const live = !catalogMode && submitted !== null && !savedOnly && !foodyMode
   const provinces = useQuery({ queryKey: ['explore', 'provinces'], queryFn: ({ signal }) => explore.provinces(signal), enabled: catalogMode, retry: false })
@@ -284,6 +288,11 @@ function ExploreResults() {
     </section>
     <div className={`explore-workspace ${showMap ? '' : 'is-map-hidden'}`}>
       {showMap && <section id="explore-vietnam-map" className="explore-map" aria-label="Bản đồ khám phá Việt Nam">
+        <div className="map-switch" aria-label="Chế độ bản đồ">
+          <button type="button" aria-pressed={street} onClick={() => setStreet(true)}>Đường phố</button>
+          <button type="button" aria-pressed={!street} onClick={() => setStreet(false)}>Tỉnh thành</button>
+        </div>
+        {street ? <Suspense fallback={<p role="status">Đang mở bản đồ đường phố…</p>}><StreetMap province={mapSelection} /></Suspense> : <>
         <h2>Bản đồ Việt Nam</h2><p>Chạm vào một tỉnh/thành để khám phá.</p>
         <div className="explore-map-search"><Search size={18} aria-hidden="true" /><input aria-label="Tìm tỉnh thành" placeholder="Bạn muốn khám phá nơi nào?" value={provinceQuery} onChange={e => setProvinceQuery(e.target.value)} />{provinceQuery.trim() && <div className="explore-province-results">{provinceMatches.length ? provinceMatches.map(p => <button type="button" key={p.province_id} onClick={() => chooseProvince(p.province_name)}><MapPin size={15} aria-hidden="true" />{p.province_name}</button>) : <p>Không tìm thấy tỉnh/thành theo tên này.</p>}</div>}</div>
         {mapError ? <div className="explore-map-message" role="alert">Không tải được bản đồ.<button type="button" onClick={() => { setMapError(false); setMapAttempt(mapAttempt + 1) }}>Thử lại</button></div> : !mapAsset ? <p className="explore-map-message" role="status">Đang mở bản đồ…</p> : <svg className="explore-province-map" viewBox={viewBox} aria-label="Ranh giới tỉnh thành năm 2020">
@@ -294,10 +303,11 @@ function ExploreResults() {
         <div className="explore-map-controls"><button type="button" aria-label="Phóng to" disabled={!mapAsset || zoom >= 4} onClick={() => setZoom(Math.min(4, zoom + .75))}><ExploreIcon name="plus" /></button><span /><button type="button" aria-label="Thu nhỏ" disabled={!mapAsset || zoom <= 1} onClick={() => setZoom(Math.max(1, zoom - .75))}><ExploreIcon name="minus" /></button><span /><button type="button" aria-label="Toàn cảnh Việt Nam" onClick={() => setZoom(1)}><RotateCcw size={18} aria-hidden="true" /></button></div>
         <div className="explore-map-selected"><MapPin size={20} aria-hidden="true" /><div><small>VÙNG ĐẤT ĐANG CHỌN</small><strong>{selectedProvince?.province_name ?? 'Toàn quốc'}</strong></div></div>
         <p className="explore-map-attribution">Ranh giới 2020 · 63 tỉnh/thành · Không đại diện địa giới hiện hành<br /><a href="https://www.geoboundaries.org/api/current/gbHumanitarian/VNM/ADM1/" target="_blank" rel="noreferrer">Government of Viet Nam / HDX · geoBoundaries · CC BY 3.0 IGO</a></p>
+        </>}
       </section>}
       <section className="explore-results" aria-label={savedOnly ? 'Địa điểm đã lưu' : 'Kết quả phù hợp'} aria-live="polite">
         <div className="explore-results-heading"><h2>{savedOnly ? 'Địa điểm đã lưu' : foodyMode ? 'Ẩm thực · Foody' : 'Kết quả phù hợp'}</h2><span>{savedOnly ? 'LƯU TRÊN THIẾT BỊ' : `${live ? 'TOÀN QUỐC' : scope.toLocaleUpperCase('vi') || 'TOÀN QUỐC'} · ${catalogMode ? 'ĐỊA ĐIỂM' : foodyMode ? 'FOODY' : live ? 'ĐÁNH GIÁ' : 'MINH HỌA'}`}</span><button type="button" className="explore-map-toggle" aria-expanded={showMap} aria-controls="explore-vietnam-map" onClick={() => setShowMap(current => !current)}><MapPin size={15} aria-hidden="true" />{showMap ? 'Ẩn bản đồ' : 'Hiện bản đồ'}</button></div>
-        {catalogMode && <p className="explore-results-note">{!loading && !failed && `${(catalog.data?.total ?? 0).toLocaleString('vi-VN')} kết quả. `}Ưu tiên có ảnh, tiếp đến có bình luận, sau đó theo tên. Bản đồ dùng để chọn tỉnh/thành.</p>}
+        {catalogMode && <p className="explore-results-note">{!loading && !failed && `${(catalog.data?.total ?? 0).toLocaleString('vi-VN')} kết quả. `}Ưu tiên có ảnh, tiếp đến có bình luận, sau đó theo tên. Chọn phạm vi ở bản đồ Tỉnh thành.</p>}
         {foodyMode && <p className="explore-results-note">{loading ? 'Đang tải dữ liệu Foody…' : `${places.length.toLocaleString('vi-VN')} kết quả từ Foody.`} Tìm theo tên quán hoặc địa chỉ. Chưa có ảnh; bộ lọc sở thích và cảm xúc chưa hỗ trợ.</p>}
         {live && <p className="explore-results-note">Tìm kiếm review toàn quốc. Bộ lọc tỉnh, loại và sở thích chỉ áp dụng cho bản minh họa. <button type="button" onClick={reset}>Xem bản minh họa</button></p>}
         {loading ? <p className="explore-state" role="status">{catalogMode ? 'Đang tải địa điểm…' : foodyMode ? 'Đang tải quán ăn…' : 'Đang tìm những trải nghiệm phù hợp…'}</p> : failed ? <div className="explore-state" role="alert"><h3>{foodyMode ? 'Không tải được dữ liệu Foody' : 'Tìm kiếm tạm thời chưa sẵn sàng'}</h3><p>Vui lòng thử lại sau.</p><button type="button" onClick={() => { if (catalogMode) void catalog.refetch(); else if (foodyMode) void foody.refetch(); else if (!available) void status.refetch(); else void search.refetch() }}>Thử lại</button></div> : !places.length ? <div className="explore-state"><h3>{savedOnly ? 'Chưa có địa điểm đã lưu' : foodyMode ? 'Chưa tìm thấy quán phù hợp' : 'Chưa tìm thấy kết quả phù hợp'}</h3><p>{savedOnly ? 'Nhấn biểu tượng trái tim ở một địa điểm để lưu lại.' : catalogMode ? 'Thử đổi tên địa điểm, loại hoặc tỉnh/thành.' : foodyMode ? 'Thử đổi tên quán, địa chỉ hoặc tỉnh/thành.' : live ? 'Thử diễn đạt khác hoặc tìm một trải nghiệm cụ thể hơn.' : 'Thử thay đổi bộ lọc để xem các kết quả minh họa khác.'}</p></div> : <div className="explore-results-list">{visiblePlaces.map(place => <PlaceCard key={place.id} place={place} compactWithoutPhotos={catalogMode} selected={aspects} saved={saved.some(p => p.id === place.id)} onSave={() => toggleSave(place)} onInspect={catalogMode ? () => setDetailId(detailId === place.id ? '' : place.id) : undefined}>

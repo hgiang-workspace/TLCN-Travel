@@ -9,6 +9,7 @@ import type { SemanticHit, SemanticResponse } from '../../types/semantic'
 import { ExploreSidebar } from './ExploreSidebar'
 import { ExplorerPage } from './ExplorerPage'
 
+vi.mock('./StreetMap', () => ({ default: ({ province }: { province: string }) => <div aria-label="Đường phố OpenStreetMap">{province || 'Toàn quốc'}</div> }))
 vi.mock('../../api/semantic', () => ({ getSemanticStatus: vi.fn(), semanticSearch: vi.fn() }))
 vi.mock('../../api/foody', () => ({ getFoodyMap: vi.fn() }))
 vi.mock('../../api/explore', async () => {
@@ -358,4 +359,20 @@ it('allows switching from semantic results to Foody, handles errors and retries'
   expect(screen.queryByRole('heading', { name: hit.place_name! })).toBeNull()
   fireEvent.click(screen.getByRole('tab', { name: 'Tham quan' }))
   expect(screen.getByRole('heading', { name: 'Hồ Xuân Hương' })).toBeTruthy()
+})
+
+
+it('switches to the teammate street map while keeping canonical filters, photos and results', async () => {
+  renderPage('/explore')
+  await screen.findByRole('heading', { name: 'Địa điểm 01' })
+  fireEvent.change(screen.getByLabelText('Phạm vi tìm kiếm'), { target: { value: 'Lâm Đồng' } })
+  await waitFor(() => expect(explore.places).toHaveBeenLastCalledWith(expect.objectContaining({ province_id: 'lam-dong' }), expect.anything()))
+  fireEvent.click(screen.getByRole('button', { name: 'Đường phố' }))
+  expect((await screen.findByLabelText('Đường phố OpenStreetMap')).textContent).toBe('Lâm Đồng')
+  expect(screen.getByRole('heading', { name: 'Địa điểm 01' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Tỉnh thành' }))
+  expect(await screen.findByRole('button', { name: 'Khám phá Lâm Đồng' })).toBeTruthy()
+  expect((screen.getByLabelText('Phạm vi tìm kiếm') as HTMLSelectElement).value).toBe('Lâm Đồng')
+  expect(getFoodyMap).not.toHaveBeenCalled()
+  expect(semanticSearch).not.toHaveBeenCalled()
 })
