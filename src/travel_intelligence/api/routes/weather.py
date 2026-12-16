@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from travel_intelligence.api.config import dashboard_gold_pin
+from travel_intelligence.api.config import current_release, dashboard_gold_pin, rewrite_dashboard_sql
 from travel_intelligence.api.database import GoldReadinessError
 
 router = APIRouter(prefix="/api/v1/weather", tags=["weather"])
@@ -26,7 +26,7 @@ def metadata(snapshot, build) -> dict:
 
 def fetch(request: Request, sql: str, parameters: list) -> list[dict]:
     try:
-        return request.app.state.database.fetch_all(sql, parameters)
+        return request.app.state.database.fetch_all(rewrite_dashboard_sql(request, "weather", sql), parameters)
     except GoldReadinessError as exc:
         raise HTTPException(
             status_code=503, detail="Weather Gold is temporarily unavailable",
@@ -35,7 +35,7 @@ def fetch(request: Request, sql: str, parameters: list) -> list[dict]:
 
 @router.get("/points")
 def points(request: Request):
-    snapshot, build = dashboard_gold_pin("WEATHER")
+    snapshot, build = dashboard_gold_pin("WEATHER", request)
     items = fetch(request, """
         SELECT source_point_sk, location_label_raw, latitude, longitude,
                min(period_start) AS first_month,
@@ -47,7 +47,7 @@ def points(request: Request):
         GROUP BY source_point_sk, location_label_raw, latitude, longitude
         ORDER BY location_label_raw, source_point_sk
     """, [snapshot, build])
-    if not items:
+    if not items and current_release(request, "weather") is None:
         raise HTTPException(
             status_code=503, detail="Pinned weather Gold build is empty",
         )
@@ -61,7 +61,7 @@ def monthly(
     source_point_sk: Annotated[str, Query(pattern=r"^sha256:[0-9a-f]{64}$")],
     year: Annotated[int | None, Query(ge=1900, le=2100)] = None,
 ):
-    snapshot, build = dashboard_gold_pin("WEATHER")
+    snapshot, build = dashboard_gold_pin("WEATHER", request)
     sql = """
         SELECT weather_month_sk, source_point_sk, location_label_raw,
                period_start, temperature_mean_c, rain_sum_mm,

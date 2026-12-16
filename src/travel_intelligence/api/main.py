@@ -12,10 +12,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from travel_intelligence.api.config import ApiSettings
 from travel_intelligence.api.database import ReadOnlyDatabase, TrinoDatabase
+from travel_intelligence.api.place_media import PlaceMedia, router as place_media_router
 from travel_intelligence.api.semantic_media import TripAdvisorMedia, router as media_router
 from travel_intelligence.api.events import router as events_router
 from travel_intelligence.api.routes.foody import router as foody_router
+from travel_intelligence.api.routes.business_analytics import router as business_analytics_router
 from travel_intelligence.api.routes.health import router as health_router
+from travel_intelligence.api.routes.osm import router as osm_router
+from travel_intelligence.api.routes.explore import router as explore_router
 from travel_intelligence.api.routes.places import router as places_router
 from travel_intelligence.api.routes.search import router as search_router
 from travel_intelligence.api.routes.social import router as social_router
@@ -35,6 +39,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app):
         app.state.tripadvisor_media.load()
+        app.state.place_media.load()
         if semantic_service is None and resolved_settings.semantic_enabled:
             from travel_intelligence.qdrant.search import SemanticSearchService
 
@@ -70,6 +75,11 @@ def create_app(
     app.state.semantic_search = semantic_service
     app.state.weather_pool = None
     app.state.tripadvisor_media = TripAdvisorMedia(resolved_settings.tripadvisor_media_root)
+    app.state.place_media = PlaceMedia(
+        app.state.tripadvisor_media,
+        resolved_settings.booking_media_root,
+        resolved_settings.osm_media_root,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved_settings.cors_origins),
@@ -78,14 +88,18 @@ def create_app(
         allow_headers=["Accept", "Content-Type"],
     )
     app.include_router(health_router)
+    app.include_router(osm_router)
+    app.include_router(explore_router)
     app.include_router(places_router)
     app.include_router(search_router)
     app.include_router(media_router)
+    app.include_router(place_media_router)
     app.include_router(social_router)
     app.include_router(transport_router)
     app.include_router(foody_router)
     app.include_router(trends_router)
     app.include_router(events_router)
+    app.include_router(business_analytics_router)
     app.include_router(weather_router)
     app.include_router(weather_streaming_router)
 

@@ -2,12 +2,37 @@
 
 import dagster as dg
 
+from orchestration.dagster.dashboard_current_assets import (
+    CURRENT_ASSETS,
+    KEYS as CURRENT_KEYS,
+    build_dashboard_current,
+    dashboard_current_pipeline,
+)
+
+from orchestration.dagster.event_assets import (
+    EVENT_ASSETS,
+    events_raw_to_silver,
+    import_events_bronze,
+    load_tourism_events,
+)
+from orchestration.dagster.event_assets import (
+    SILVER_KEY as EVENTS_SILVER_KEY,
+)
 from orchestration.dagster.gold_assets import (
     DASHBOARD_GOLD_ASSETS,
     DESTINATION_ASSET,
     GOLD_SOURCES,
     REGION_PROVINCE_ASSETS,
     build_dashboard_gold,
+)
+from orchestration.dagster.google_trends_assets import (
+    GOOGLE_TRENDS_ASSETS,
+    collect_google_trends_daily,
+    google_trends_daily_pipeline,
+    load_google_trends_daily,
+)
+from orchestration.dagster.google_trends_assets import (
+    SILVER_KEY as TRENDS_DAILY_KEY,
 )
 from orchestration.dagster.jobs import (
     bronze_ingestion,
@@ -22,12 +47,58 @@ from orchestration.dagster.jobs import (
     plan_gold,
     plan_tripadvisor_gold,
 )
+from orchestration.dagster.osm_assets import (
+    OSM_ASSETS,
+    ingest_osm_bronze,
+    load_osm_silver,
+    osm_pipeline,
+)
+from orchestration.dagster.osm_geography_assets import (
+    GEO_TABLES,
+    GEOGRAPHY_ASSETS,
+    load_osm_geographic_assignment,
+    osm_geography_pipeline,
+)
+from orchestration.dagster.place_assets import (
+    BOOKING_ASSETS,
+    PLACE_ASSETS,
+    PLACE_KEYS,
+    TIKTOK_ASSETS,
+    load_booking_places,
+    load_foody_places,
+    load_places,
+    load_tiktok_silver,
+    load_tripadvisor_places,
+)
+from orchestration.dagster.place_resolution_assets import (
+    MATCH_KEYS,
+    RESOLUTION_ASSETS,
+    build_resolved_places,
+    find_place_matches,
+    place_resolution_pipeline,
+)
 from orchestration.dagster.resources import ObservationResource
 from orchestration.dagster.silver_assets import (
     ASSET_KEYS,
     DASHBOARD_SILVER_ASSETS,
     load_dashboard_silver,
     load_vexere_silver,
+)
+from orchestration.dagster.vexere_assets import (
+    SILVER_KEY as VEXERE_SILVER_KEY,
+)
+from orchestration.dagster.vexere_assets import (
+    VEXERE_ASSETS,
+    import_vexere_bronze,
+    load_vexere_transport,
+    vexere_raw_to_silver,
+)
+from orchestration.dagster.weather_history_assets import (
+    SILVER_KEY as WEATHER_HISTORY_KEY,
+)
+from orchestration.dagster.weather_history_assets import (
+    WEATHER_HISTORY_ASSETS,
+    weather_history_pipeline,
 )
 
 
@@ -64,10 +135,18 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
         raise ValueError("duplicate physical tables")
     assets = []
     for schema, table in sorted(available):
+        if dg.AssetKey(["iceberg", schema, table]) in set(CURRENT_KEYS.values()):
+            continue
+        if dg.AssetKey(["iceberg", schema, table]) in {VEXERE_SILVER_KEY, EVENTS_SILVER_KEY, TRENDS_DAILY_KEY, WEATHER_HISTORY_KEY}:
+            continue
+        if schema == "silver_v2" and (table in PLACE_KEYS or table in MATCH_KEYS):
+            continue
+        if schema == "silver_v2" and table == "osm_place":
+            continue
         if schema == "silver_v2" and table in ASSET_KEYS:
             continue
         if schema == "gold_v2" and table in {
-            *GOLD_SOURCES, "region", "province", "destination",
+            *GOLD_SOURCES, *GEO_TABLES, "region", "province", "destination",
         }:
             continue
         deps = (
@@ -188,6 +267,17 @@ def defs():
     # are load errors, not an invented empty inventory or stale snapshot fallback.
     return dg.Definitions(
         assets=[
+            *CURRENT_ASSETS,
+            *WEATHER_HISTORY_ASSETS,
+            *GOOGLE_TRENDS_ASSETS,
+            *EVENT_ASSETS,
+            *VEXERE_ASSETS,
+            *RESOLUTION_ASSETS,
+            *PLACE_ASSETS,
+            *TIKTOK_ASSETS,
+            *BOOKING_ASSETS,
+            *OSM_ASSETS,
+            *GEOGRAPHY_ASSETS,
             bronze_ingestion, *DASHBOARD_SILVER_ASSETS,
             *DASHBOARD_GOLD_ASSETS,
             *REGION_PROVINCE_ASSETS,
@@ -195,6 +285,31 @@ def defs():
             *table_assets(ObservationResource().discover_tables()),
         ],
         jobs=[
+            build_dashboard_current,
+            dashboard_current_pipeline,
+            weather_history_pipeline,
+            collect_google_trends_daily,
+            load_google_trends_daily,
+            google_trends_daily_pipeline,
+            import_events_bronze,
+            load_tourism_events,
+            events_raw_to_silver,
+            import_vexere_bronze,
+            load_vexere_transport,
+            vexere_raw_to_silver,
+            find_place_matches,
+            build_resolved_places,
+            place_resolution_pipeline,
+            load_places,
+            load_tripadvisor_places,
+            load_foody_places,
+            load_tiktok_silver,
+            load_booking_places,
+            osm_pipeline,
+            osm_geography_pipeline,
+            load_osm_geographic_assignment,
+            ingest_osm_bronze,
+            load_osm_silver,
             observe_current_v2,
             plan_gold,
             plan_tripadvisor_gold,

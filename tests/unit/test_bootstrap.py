@@ -15,9 +15,9 @@ from scripts.setup import iceberg_tables as tables  # noqa: E402
 
 def test_repository_ddl_has_exact_table_inventory():
     ddl = tables.definitions()
-    assert len(ddl) == 21
+    assert len(ddl) == 23
     assert len([t for t in ddl if ".silver_v2." in t]) == 14
-    assert len([t for t in ddl if ".gold_v2." in t]) == 7
+    assert len([t for t in ddl if ".gold_v2." in t]) == 9
     assert "valid_from DATE NOT NULL" in ddl["travel.gold_v2.province"][0]
     assert set(ddl) >= {"travel.gold_v2.region", "travel.gold_v2.province"}
     assert ddl["travel.gold_v2.destination"][0].splitlines() == [

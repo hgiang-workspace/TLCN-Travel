@@ -1,0 +1,1790 @@
+{
+  "snapshots": {
+    "destination_boundary": [
+      {
+        "snapshot": "591242100120095614",
+        "version": "25a1738cc844998efaa9b3104c8b263fb983de0b4653662f0693c46340666c81",
+        "records": "87",
+        "inputs": {
+          "contract": "osm-geography-v1",
+          "crosswalk": "3525041009950610599b2bfc8dd0801a873fb497f2faef4438bbd86cea41a32b",
+          "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+          "hdx": "86e99fa21f20e74d951c4ba2448faf0b3ae55a616ccdf6e8594cba37dabc77cf",
+          "hdx_metadata": "393dde39b3129ac385f9c8d950b35276ff3a8ed9746ead127751775895fb3074",
+          "logic": "195081daafcd5a2ea028a751579174bb2b453a2e92df9223d6daac7c74bc1249",
+          "mapping": "9b12fbdea3cb396e091698d11a0909c9236febb78fcca9ad8ae37bccce6eb6bd",
+          "pbf": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+          "receipt": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/snapshot.json",
+          "snapshot_at": "2026-12-13T21:20:59+00:00",
+          "snapshots": {
+            "travel.gold_v2.destination": "2822026262882649123",
+            "travel.gold_v2.province": "4737323470553989188"
+          },
+          "stage": "boundary",
+          "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f"
+        },
+        "committed_at": "2026-12-14 12:49:08.824000+00:00"
+      }
+    ],
+    "osm_place_destination": [
+      {
+        "snapshot": "5825513177866101560",
+        "version": "9cce411bc683a7356a23658709759c7e2085b870fd66cace3e3ddf8d038bab2d",
+        "records": "70431",
+        "inputs": {
+          "contract": "osm-geography-v1",
+          "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+          "logic": "45453b7370d8e0ce016b9fc3b68f23f692d2a575cbba976e167f4731e5aa423d",
+          "snapshots": {
+            "travel.gold_v2.destination": "2822026262882649123",
+            "travel.gold_v2.destination_boundary": "591242100120095614",
+            "travel.gold_v2.province": "4737323470553989188",
+            "travel.silver_v2.osm_place": "1550204582005318348"
+          },
+          "stage": "assignment",
+          "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f"
+        },
+        "committed_at": "2026-12-14 12:55:34.540000+00:00"
+      }
+    ]
+  },
+  "schema": [
+    {
+      "table_name": "destination_boundary",
+      "column_name": "destination_id",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "latitude",
+      "data_type": "double",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "longitude",
+      "data_type": "double",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "geometry",
+      "data_type": "varbinary",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "radius_km",
+      "data_type": "double",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "boundary_source",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "boundary_source_id",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "boundary_method",
+      "data_type": "varchar",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "boundary_version",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "destination_boundary",
+      "column_name": "boundary_status",
+      "data_type": "varchar",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "osm_id",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "osm_type",
+      "data_type": "varchar",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "name",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "name_vi",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "name_en",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "category",
+      "data_type": "varchar",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "subcategory",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "latitude",
+      "data_type": "double",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "longitude",
+      "data_type": "double",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "geometry",
+      "data_type": "varbinary",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "address",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "tags",
+      "data_type": "map(varchar, varchar)",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "osm_updated_at",
+      "data_type": "timestamp(6) with time zone",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place",
+      "column_name": "collected_at",
+      "data_type": "timestamp(6) with time zone",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place_destination",
+      "column_name": "osm_type",
+      "data_type": "varchar",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place_destination",
+      "column_name": "osm_id",
+      "data_type": "bigint",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place_destination",
+      "column_name": "destination_id",
+      "data_type": "bigint",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place_destination",
+      "column_name": "province_id",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place_destination",
+      "column_name": "assignment_method",
+      "data_type": "varchar",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "osm_place_destination",
+      "column_name": "assignment_status",
+      "data_type": "varchar",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "osm_place_destination",
+      "column_name": "assigned_at",
+      "data_type": "timestamp(6) with time zone",
+      "is_nullable": "NO"
+    }
+  ],
+  "boundary": [
+    {
+      "boundary_status": "approved",
+      "boundary_method": "island_polygon",
+      "n": 1,
+      "valid": 1,
+      "rep_ok": 1
+    },
+    {
+      "boundary_status": "pending_review",
+      "boundary_method": "historic_admin",
+      "n": 2,
+      "valid": 2,
+      "rep_ok": 2
+    },
+    {
+      "boundary_status": "approved",
+      "boundary_method": "historic_admin",
+      "n": 21,
+      "valid": 21,
+      "rep_ok": 21
+    },
+    {
+      "boundary_status": "approved",
+      "boundary_method": "province_polygon",
+      "n": 63,
+      "valid": 63,
+      "rep_ok": 63
+    }
+  ],
+  "per_destination": [
+    {
+      "destination_id": 1,
+      "name": "An Giang",
+      "province_id": "an-giang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B61647312176937",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 639
+    },
+    {
+      "destination_id": 2,
+      "name": "Bắc Giang",
+      "province_id": "bac-giang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B62111271042496",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 114
+    },
+    {
+      "destination_id": 3,
+      "name": "Bắc Kạn",
+      "province_id": "bac-kan",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B4759892125349",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 140
+    },
+    {
+      "destination_id": 4,
+      "name": "Bắc Ninh",
+      "province_id": "bac-ninh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B68919720940076",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1391
+    },
+    {
+      "destination_id": 5,
+      "name": "Bạc Liêu",
+      "province_id": "bac-lieu",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B25525264729444",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 51
+    },
+    {
+      "destination_id": 6,
+      "name": "Bến Tre",
+      "province_id": "ben-tre",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B38836907429723",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 367
+    },
+    {
+      "destination_id": 7,
+      "name": "Bình Dương",
+      "province_id": "binh-duong",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B72472272151030",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 851
+    },
+    {
+      "destination_id": 8,
+      "name": "Bình Định",
+      "province_id": "binh-dinh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B74203908632215",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 751
+    },
+    {
+      "destination_id": 9,
+      "name": "Bình Phước",
+      "province_id": "binh-phuoc",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B91533185921664",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 392
+    },
+    {
+      "destination_id": 10,
+      "name": "Bình Thuận",
+      "province_id": "binh-thuan",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B66755059201060",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1642
+    },
+    {
+      "destination_id": 11,
+      "name": "Cà Mau",
+      "province_id": "ca-mau",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B69653549619538",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 141
+    },
+    {
+      "destination_id": 12,
+      "name": "Cần Thơ",
+      "province_id": "can-tho",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B92937877455266",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1393
+    },
+    {
+      "destination_id": 13,
+      "name": "Cao Bằng",
+      "province_id": "cao-bang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B1361738734679",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 565
+    },
+    {
+      "destination_id": 14,
+      "name": "Đà Nẵng",
+      "province_id": "da-nang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B50429603760085",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 3203
+    },
+    {
+      "destination_id": 15,
+      "name": "Đắk Lắk",
+      "province_id": "dak-lak",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B27925407123619",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 656
+    },
+    {
+      "destination_id": 16,
+      "name": "Đắk Nông",
+      "province_id": "dak-nong",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B97204404646484",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 153
+    },
+    {
+      "destination_id": 17,
+      "name": "Điện Biên",
+      "province_id": "dien-bien",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B43959947796344",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 229
+    },
+    {
+      "destination_id": 18,
+      "name": "Đồng Nai",
+      "province_id": "dong-nai",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B18994607263782",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 895
+    },
+    {
+      "destination_id": 19,
+      "name": "Đồng Tháp",
+      "province_id": "dong-thap",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B9719971169594",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 366
+    },
+    {
+      "destination_id": 20,
+      "name": "Gia Lai",
+      "province_id": "gia-lai",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B65944102779481",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 385
+    },
+    {
+      "destination_id": 21,
+      "name": "Hà Giang",
+      "province_id": "ha-giang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B2460165200518",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1208
+    },
+    {
+      "destination_id": 22,
+      "name": "Hà Nam",
+      "province_id": "ha-nam",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B12107111916395",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 85
+    },
+    {
+      "destination_id": 23,
+      "name": "Hà Nội",
+      "province_id": "ha-noi",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B88524163723846",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 7392
+    },
+    {
+      "destination_id": 24,
+      "name": "Hà Tĩnh",
+      "province_id": "ha-tinh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B87087531133117",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 559
+    },
+    {
+      "destination_id": 25,
+      "name": "Hải Dương",
+      "province_id": "hai-duong",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B67516045218271",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 176
+    },
+    {
+      "destination_id": 26,
+      "name": "Hải Phòng",
+      "province_id": "hai-phong",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B83521686955161",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1445
+    },
+    {
+      "destination_id": 27,
+      "name": "Hậu Giang",
+      "province_id": "hau-giang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B83870711995154",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 49
+    },
+    {
+      "destination_id": 28,
+      "name": "Hòa Bình",
+      "province_id": "hoa-binh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B6309440870014",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 287
+    },
+    {
+      "destination_id": 29,
+      "name": "Hồ Chí Minh",
+      "province_id": "ho-chi-minh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B30341580753291",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 8094
+    },
+    {
+      "destination_id": 30,
+      "name": "Hưng Yên",
+      "province_id": "hung-yen",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B44494243017525",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 505
+    },
+    {
+      "destination_id": 31,
+      "name": "Khánh Hòa",
+      "province_id": "khanh-hoa",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B10360554271582",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 2205
+    },
+    {
+      "destination_id": 32,
+      "name": "Kiên Giang",
+      "province_id": "kien-giang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B27465896611770",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1763
+    },
+    {
+      "destination_id": 33,
+      "name": "Kon Tum",
+      "province_id": "kon-tum",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B99097564233841",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 391
+    },
+    {
+      "destination_id": 34,
+      "name": "Lai Châu",
+      "province_id": "lai-chau",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B53499237908836",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 337
+    },
+    {
+      "destination_id": 35,
+      "name": "Lạng Sơn",
+      "province_id": "lang-son",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B88361205501198",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 306
+    },
+    {
+      "destination_id": 36,
+      "name": "Lào Cai",
+      "province_id": "lao-cai",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B42676652118328",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1196
+    },
+    {
+      "destination_id": 37,
+      "name": "Lâm Đồng",
+      "province_id": "lam-dong",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B27972968793997",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 2603
+    },
+    {
+      "destination_id": 38,
+      "name": "Long An",
+      "province_id": "long-an",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B70412767084504",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 411
+    },
+    {
+      "destination_id": 39,
+      "name": "Nam Định",
+      "province_id": "nam-dinh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B20746110231329",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 291
+    },
+    {
+      "destination_id": 40,
+      "name": "Nghệ An",
+      "province_id": "nghe-an",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B97833110077401",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 512
+    },
+    {
+      "destination_id": 41,
+      "name": "Ninh Bình",
+      "province_id": "ninh-binh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B41574483521441",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1042
+    },
+    {
+      "destination_id": 42,
+      "name": "Ninh Thuận",
+      "province_id": "ninh-thuan",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B10372127640352",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 413
+    },
+    {
+      "destination_id": 43,
+      "name": "Phú Quốc",
+      "province_id": "kien-giang",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/12033833",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "island_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1133
+    },
+    {
+      "destination_id": 44,
+      "name": "Phú Thọ",
+      "province_id": "phu-tho",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B28646400052348",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 123
+    },
+    {
+      "destination_id": 45,
+      "name": "Phú Yên",
+      "province_id": "phu-yen",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B98489387811888",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 334
+    },
+    {
+      "destination_id": 46,
+      "name": "Quảng Bình",
+      "province_id": "quang-binh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B65693439337447",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1336
+    },
+    {
+      "destination_id": 47,
+      "name": "Quảng Nam",
+      "province_id": "quang-nam",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B81090783675893",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 2180
+    },
+    {
+      "destination_id": 48,
+      "name": "Quảng Ngãi",
+      "province_id": "quang-ngai",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B75668302912706",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 433
+    },
+    {
+      "destination_id": 49,
+      "name": "Quảng Ninh",
+      "province_id": "quang-ninh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B81921848301353",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 610
+    },
+    {
+      "destination_id": 50,
+      "name": "Quảng Trị",
+      "province_id": "quang-tri",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B44896738513023",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 307
+    },
+    {
+      "destination_id": 51,
+      "name": "Sóc Trăng",
+      "province_id": "soc-trang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B18522696029042",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 193
+    },
+    {
+      "destination_id": 52,
+      "name": "Sơn La",
+      "province_id": "son-la",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B468177984494",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 284
+    },
+    {
+      "destination_id": 53,
+      "name": "Tây Ninh",
+      "province_id": "tay-ninh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B68831130498504",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 407
+    },
+    {
+      "destination_id": 54,
+      "name": "Thái Bình",
+      "province_id": "thai-binh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B20616531840607",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 116
+    },
+    {
+      "destination_id": 55,
+      "name": "Thái Nguyên",
+      "province_id": "thai-nguyen",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B17233922132357",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 424
+    },
+    {
+      "destination_id": 56,
+      "name": "Thanh Hóa",
+      "province_id": "thanh-hoa",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B14601182429662",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 518
+    },
+    {
+      "destination_id": 57,
+      "name": "Thừa Thiên Huế",
+      "province_id": "thua-thien-hue",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B45787052577523",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1842
+    },
+    {
+      "destination_id": 58,
+      "name": "Tiền Giang",
+      "province_id": "tien-giang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B92903016018094",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 310
+    },
+    {
+      "destination_id": 59,
+      "name": "Trà Vinh",
+      "province_id": "tra-vinh",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B54636768110772",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 130
+    },
+    {
+      "destination_id": 60,
+      "name": "Tuyên Quang",
+      "province_id": "tuyen-quang",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B73616464654527",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 131
+    },
+    {
+      "destination_id": 61,
+      "name": "Vĩnh Long",
+      "province_id": "vinh-long",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B40962937393015",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 202
+    },
+    {
+      "destination_id": 62,
+      "name": "Vĩnh Phúc",
+      "province_id": "vinh-phuc",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B96308820470444",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 258
+    },
+    {
+      "destination_id": 63,
+      "name": "Vũng Tàu",
+      "province_id": "ba-ria-vung-tau",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/19392153",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 874
+    },
+    {
+      "destination_id": 64,
+      "name": "Yên Bái",
+      "province_id": "yen-bai",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B36384395722912",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 236
+    },
+    {
+      "destination_id": 65,
+      "name": "Bà Rịa - Vũng Tàu",
+      "province_id": "ba-ria-vung-tau",
+      "boundary_source": "hdx",
+      "boundary_source_id": "80891907B65814596254146",
+      "boundary_version": "vn63-hdx-2020",
+      "boundary_method": "province_polygon",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 2254
+    },
+    {
+      "destination_id": 66,
+      "name": "Sa Pa",
+      "province_id": "lao-cai",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7097141",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 801
+    },
+    {
+      "destination_id": 67,
+      "name": "Hạ Long",
+      "province_id": "quang-ninh",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7133707",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "pending_review",
+      "has_geometry": true,
+      "places": 0
+    },
+    {
+      "destination_id": 68,
+      "name": "Móng Cái",
+      "province_id": "quang-ninh",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/6911714",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "pending_review",
+      "has_geometry": true,
+      "places": 0
+    },
+    {
+      "destination_id": 69,
+      "name": "Sầm Sơn",
+      "province_id": "thanh-hoa",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7026071",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 30
+    },
+    {
+      "destination_id": 70,
+      "name": "Đồng Hới",
+      "province_id": "quang-binh",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7040812",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 221
+    },
+    {
+      "destination_id": 71,
+      "name": "Hội An",
+      "province_id": "quang-nam",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7062047",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1617
+    },
+    {
+      "destination_id": 72,
+      "name": "Quy Nhơn",
+      "province_id": "binh-dinh",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7068592",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 403
+    },
+    {
+      "destination_id": 73,
+      "name": "Tuy Hòa",
+      "province_id": "phu-yen",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7078287",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 137
+    },
+    {
+      "destination_id": 74,
+      "name": "Nha Trang",
+      "province_id": "khanh-hoa",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7081538",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1584
+    },
+    {
+      "destination_id": 75,
+      "name": "Cam Ranh",
+      "province_id": "khanh-hoa",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7081247",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 88
+    },
+    {
+      "destination_id": 76,
+      "name": "Phan Rang - Tháp Chàm",
+      "province_id": "ninh-thuan",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7082775",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 184
+    },
+    {
+      "destination_id": 77,
+      "name": "Phan Thiết",
+      "province_id": "binh-thuan",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/19394107",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1136
+    },
+    {
+      "destination_id": 78,
+      "name": "Đà Lạt",
+      "province_id": "lam-dong",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/19394120",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 1534
+    },
+    {
+      "destination_id": 79,
+      "name": "Bảo Lộc",
+      "province_id": "lam-dong",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/19394116",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 145
+    },
+    {
+      "destination_id": 80,
+      "name": "Buôn Ma Thuột",
+      "province_id": "dak-lak",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/3273657",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 312
+    },
+    {
+      "destination_id": 81,
+      "name": "Pleiku",
+      "province_id": "gia-lai",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7073910",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 182
+    },
+    {
+      "destination_id": 82,
+      "name": "Hà Tiên",
+      "province_id": "kien-giang",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7136121",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 133
+    },
+    {
+      "destination_id": 83,
+      "name": "Rạch Giá",
+      "province_id": "kien-giang",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7136150",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 164
+    },
+    {
+      "destination_id": 84,
+      "name": "Châu Đốc",
+      "province_id": "an-giang",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/7147138",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 156
+    },
+    {
+      "destination_id": 85,
+      "name": "Sa Đéc",
+      "province_id": "dong-thap",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/19391908",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 53
+    },
+    {
+      "destination_id": 86,
+      "name": "Mỹ Tho",
+      "province_id": "tien-giang",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/19392080",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 135
+    },
+    {
+      "destination_id": 87,
+      "name": "Gò Công",
+      "province_id": "tien-giang",
+      "boundary_source": "osm",
+      "boundary_source_id": "relation/19392075",
+      "boundary_version": "2026-12-13T21:20:59+00:00",
+      "boundary_method": "historic_admin",
+      "boundary_status": "approved",
+      "has_geometry": true,
+      "places": 22
+    }
+  ],
+  "status": [
+    {
+      "assignment_status": "unassigned",
+      "assignment_method": null,
+      "n": 1047
+    },
+    {
+      "assignment_status": "province_conflict",
+      "assignment_method": "historic_admin",
+      "n": 3
+    },
+    {
+      "assignment_status": "ambiguous",
+      "assignment_method": "island_polygon",
+      "n": 32
+    },
+    {
+      "assignment_status": "missing_coordinates",
+      "assignment_method": null,
+      "n": 1
+    },
+    {
+      "assignment_status": "ambiguous",
+      "assignment_method": "historic_admin",
+      "n": 70
+    },
+    {
+      "assignment_status": "assigned",
+      "assignment_method": "province_polygon",
+      "n": 58222
+    },
+    {
+      "assignment_status": "assigned",
+      "assignment_method": "island_polygon",
+      "n": 1133
+    },
+    {
+      "assignment_status": "assigned",
+      "assignment_method": "historic_admin",
+      "n": 9911
+    },
+    {
+      "assignment_status": "ambiguous",
+      "assignment_method": "area_overlap",
+      "n": 12
+    }
+  ],
+  "summary": {
+    "objects": 59270,
+    "rows_n": 70431,
+    "confirmed": 69266,
+    "linked": 58222,
+    "unassigned": 1048,
+    "multiple": 11044,
+    "province_only": 47178,
+    "province_confirmed": 58222,
+    "max_per_object": 2
+  },
+  "integrity": {
+    "unknown_osm": 0,
+    "missing_osm": 0,
+    "pending_used": 0,
+    "inconsistent": 0,
+    "missing_time": 0
+  },
+  "focus": [
+    {
+      "destination_id": 43,
+      "name": "Phú Quốc",
+      "category": "accommodation",
+      "n": 343,
+      "hotels": 218
+    },
+    {
+      "destination_id": 43,
+      "name": "Phú Quốc",
+      "category": "attraction",
+      "n": 257,
+      "hotels": 0
+    },
+    {
+      "destination_id": 43,
+      "name": "Phú Quốc",
+      "category": "food_and_drink",
+      "n": 533,
+      "hotels": 0
+    },
+    {
+      "destination_id": 66,
+      "name": "Sa Pa",
+      "category": "accommodation",
+      "n": 345,
+      "hotels": 168
+    },
+    {
+      "destination_id": 66,
+      "name": "Sa Pa",
+      "category": "attraction",
+      "n": 149,
+      "hotels": 0
+    },
+    {
+      "destination_id": 66,
+      "name": "Sa Pa",
+      "category": "food_and_drink",
+      "n": 307,
+      "hotels": 0
+    },
+    {
+      "destination_id": 78,
+      "name": "Đà Lạt",
+      "category": "accommodation",
+      "n": 494,
+      "hotels": 276
+    },
+    {
+      "destination_id": 78,
+      "name": "Đà Lạt",
+      "category": "attraction",
+      "n": 244,
+      "hotels": 0
+    },
+    {
+      "destination_id": 78,
+      "name": "Đà Lạt",
+      "category": "food_and_drink",
+      "n": 796,
+      "hotels": 0
+    }
+  ],
+  "source_ids": [
+    {
+      "source": "province",
+      "id": "4737323470553989188"
+    },
+    {
+      "source": "osm_place",
+      "id": "1550204582005318348"
+    },
+    {
+      "source": "destination",
+      "id": "2822026262882649123"
+    }
+  ],
+  "guide_sql": [
+    {
+      "sql": "DESCRIBE travel.gold_v2.destination_boundary",
+      "result_rows": 10
+    },
+    {
+      "sql": "DESCRIBE travel.gold_v2.osm_place_destination",
+      "result_rows": 7
+    },
+    {
+      "sql": "SELECT d.destination_id, d.name, d.province_id, b.boundary_status,\n       b.boundary_method, b.boundary_source, b.boundary_source_id,\n       b.boundary_version, b.geometry IS NOT NULL AS has_geometry\nFROM travel.gold_v2.destination d\nLEFT JOIN travel.gold_v2.destination_boundary b ON b.destination_id=d.destination_id\nORDER BY d.destination_id",
+      "result_rows": 87
+    },
+    {
+      "sql": "SELECT p.osm_type, p.osm_id, p.name, p.name_vi, p.category, p.subcategory,\n       p.latitude, p.longitude, p.address\nFROM travel.gold_v2.osm_place_destination m\nJOIN travel.silver_v2.osm_place p ON p.osm_type=m.osm_type AND p.osm_id=m.osm_id\nWHERE m.assignment_status='assigned' AND m.destination_id=78\nORDER BY p.name NULLS LAST",
+      "result_rows": 1534
+    },
+    {
+      "sql": "SELECT p.name, p.subcategory, p.latitude, p.longitude, p.address\nFROM travel.gold_v2.osm_place_destination m\nJOIN travel.silver_v2.osm_place p ON p.osm_type=m.osm_type AND p.osm_id=m.osm_id\nWHERE m.assignment_status='assigned' AND m.destination_id=78\n  AND p.category='attraction'",
+      "result_rows": 244
+    },
+    {
+      "sql": "SELECT p.name, p.category, p.subcategory, p.latitude, p.longitude, p.address\nFROM travel.gold_v2.osm_place_destination m\nJOIN travel.silver_v2.osm_place p ON p.osm_type=m.osm_type AND p.osm_id=m.osm_id\nWHERE m.assignment_status='assigned' AND m.destination_id=66",
+      "result_rows": 801
+    },
+    {
+      "sql": "SELECT p.name, p.subcategory, p.latitude, p.longitude, p.address\nFROM travel.gold_v2.osm_place_destination m\nJOIN travel.silver_v2.osm_place p ON p.osm_type=m.osm_type AND p.osm_id=m.osm_id\nWHERE m.assignment_status='assigned' AND m.destination_id=43\n  AND p.category='accommodation'",
+      "result_rows": 343
+    },
+    {
+      "sql": "SELECT d.destination_id, d.name, count(m.osm_id) AS places\nFROM travel.gold_v2.destination d\nLEFT JOIN travel.gold_v2.osm_place_destination m\n  ON m.destination_id=d.destination_id AND m.assignment_status='assigned'\nGROUP BY 1,2 ORDER BY 3 DESC",
+      "result_rows": 87
+    },
+    {
+      "sql": "SELECT d.destination_id, d.name, p.category, p.subcategory, count(*) AS places\nFROM travel.gold_v2.osm_place_destination m\nJOIN travel.silver_v2.osm_place p ON p.osm_type=m.osm_type AND p.osm_id=m.osm_id\nJOIN travel.gold_v2.destination d ON d.destination_id=m.destination_id\nWHERE m.assignment_status='assigned'\nGROUP BY 1,2,3,4 ORDER BY 1,3,5 DESC",
+      "result_rows": 1915
+    },
+    {
+      "sql": "SELECT p.osm_type,p.osm_id,p.name,p.latitude,p.longitude,p.address\nFROM travel.silver_v2.osm_place p\nWHERE NOT EXISTS (\n  SELECT 1 FROM travel.gold_v2.osm_place_destination m\n  WHERE m.osm_id=p.osm_id AND m.osm_type=p.osm_type AND m.assignment_status='assigned'\n)",
+      "result_rows": 1048
+    },
+    {
+      "sql": "WITH totals AS (\n  SELECT osm_type, osm_id, count_if(assignment_status='assigned') AS n,\n         count_if(assignment_status='assigned' AND assignment_method='province_polygon') AS provinces\n  FROM travel.gold_v2.osm_place_destination GROUP BY 1,2\n)\nSELECT count(*) AS total, count_if(n=0) AS unassigned,\n       count_if(n=1 AND provinces=1) AS province_only, count_if(n>1) AS multiple\nFROM totals",
+      "result_rows": 1
+    },
+    {
+      "sql": "SELECT m.osm_type,m.osm_id,array_agg(d.name ORDER BY d.name) AS destinations\nFROM travel.gold_v2.osm_place_destination m\nJOIN travel.gold_v2.destination d ON d.destination_id=m.destination_id\nWHERE m.assignment_status='assigned'\nGROUP BY 1,2 HAVING count(*)>1",
+      "result_rows": 11044
+    },
+    {
+      "sql": "SELECT assignment_status,assignment_method,count(*) AS rows_n\nFROM travel.gold_v2.osm_place_destination GROUP BY 1,2",
+      "result_rows": 9
+    },
+    {
+      "sql": "SELECT osm_type, osm_id, destination_id, count(*)\nFROM travel.gold_v2.osm_place_destination GROUP BY 1,2,3 HAVING count(*)>1",
+      "result_rows": 0
+    },
+    {
+      "sql": "SELECT destination_id,count(*) FROM travel.gold_v2.destination_boundary\nGROUP BY 1 HAVING count(*)>1",
+      "result_rows": 0
+    },
+    {
+      "sql": "SELECT destination_id, ST_IsValid(ST_GeomFromBinary(geometry)) AS valid,\n       substr(ST_AsText(ST_GeomFromBinary(geometry)),1,120) AS wkt\nFROM travel.gold_v2.destination_boundary WHERE destination_id IN (43,66,78)",
+      "result_rows": 3
+    },
+    {
+      "sql": "SELECT 'boundary' AS stage, snapshot_id, committed_at, summary['gold.build-id'] AS version,\n       summary['total-records'] AS rows_n, summary['geo.inputs'] AS inputs\nFROM travel.gold_v2.\"destination_boundary$snapshots\"\nUNION ALL\nSELECT 'assignment', snapshot_id, committed_at, summary['gold.build-id'],\n       summary['total-records'], summary['geo.inputs']\nFROM travel.gold_v2.\"osm_place_destination$snapshots\"\nORDER BY committed_at DESC",
+      "result_rows": 2
+    }
+  ],
+  "verified_at": "2026-12-14T20:04:08.693085+07:00",
+  "dagster": [
+    {
+      "status": "SUCCESS",
+      "jobName": "osm_geography_pipeline",
+      "stepStats": [
+        {
+          "stepKey": "iceberg__gold_v2__destination_boundary",
+          "status": "SUCCESS"
+        },
+        {
+          "stepKey": "iceberg__gold_v2__osm_place_destination",
+          "status": "SUCCESS"
+        }
+      ],
+      "startTime": 1797252586.140666,
+      "endTime": 1797252942.459841,
+      "run_id": "9a6da03d-b6b0-429a-99a3-001f60f35a5d",
+      "no_change_log_count": 1,
+      "reports": [
+        {
+          "target": "travel.gold_v2.destination_boundary",
+          "status": "skipped",
+          "data_version": "25a1738cc844998efaa9b3104c8b263fb983de0b4653662f0693c46340666c81",
+          "snapshot_id": "591242100120095614",
+          "inputs": {
+            "snapshots": {
+              "travel.gold_v2.province": "4737323470553989188",
+              "travel.gold_v2.destination": "2822026262882649123"
+            },
+            "logic": "195081daafcd5a2ea028a751579174bb2b453a2e92df9223d6daac7c74bc1249",
+            "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f",
+            "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+            "stage": "boundary",
+            "contract": "osm-geography-v1",
+            "pbf": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+            "snapshot_at": "2026-12-13T21:20:59+00:00",
+            "receipt": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/snapshot.json",
+            "hdx": "86e99fa21f20e74d951c4ba2448faf0b3ae55a616ccdf6e8594cba37dabc77cf",
+            "hdx_metadata": "393dde39b3129ac385f9c8d950b35276ff3a8ed9746ead127751775895fb3074",
+            "crosswalk": "3525041009950610599b2bfc8dd0801a873fb497f2faef4438bbd86cea41a32b",
+            "mapping": "9b12fbdea3cb396e091698d11a0909c9236febb78fcca9ad8ae37bccce6eb6bd"
+          },
+          "row_counts": {
+            "approved": 85,
+            "pending_review": 2,
+            "destination": 87,
+            "province": 63,
+            "output": 87
+          },
+          "as_of": "2026-12-14T19:49:46.140666+07:00",
+          "rows_updated": 0
+        },
+        {
+          "target": "travel.gold_v2.osm_place_destination",
+          "status": "written",
+          "data_version": "9cce411bc683a7356a23658709759c7e2085b870fd66cace3e3ddf8d038bab2d",
+          "snapshot_id": "5825513177866101560",
+          "inputs": {
+            "snapshots": {
+              "travel.gold_v2.province": "4737323470553989188",
+              "travel.gold_v2.destination": "2822026262882649123",
+              "travel.gold_v2.destination_boundary": "591242100120095614",
+              "travel.silver_v2.osm_place": "1550204582005318348"
+            },
+            "logic": "45453b7370d8e0ce016b9fc3b68f23f692d2a575cbba976e167f4731e5aa423d",
+            "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f",
+            "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+            "stage": "assignment",
+            "contract": "osm-geography-v1"
+          },
+          "row_counts": {
+            "osm_place": 59270,
+            "assigned": 69266,
+            "unassigned": 1047,
+            "ambiguous": 114,
+            "missing_coordinates": 1,
+            "province_conflict": 3,
+            "destination": 87,
+            "province": 63,
+            "output": 70431
+          },
+          "as_of": "2026-12-14T19:49:46.140666+07:00",
+          "rows_updated": 70431
+        }
+      ]
+    },
+    {
+      "status": "SUCCESS",
+      "jobName": "__ASSET_JOB",
+      "stepStats": [
+        {
+          "stepKey": "iceberg__gold_v2__destination_boundary",
+          "status": "SUCCESS"
+        },
+        {
+          "stepKey": "iceberg__gold_v2__osm_place_destination",
+          "status": "SUCCESS"
+        }
+      ],
+      "startTime": 1797253115.244905,
+      "endTime": 1797253426.0602,
+      "run_id": "d26b4273-6679-4fb4-bdd5-9cfbabe963c0",
+      "no_change_log_count": 2,
+      "reports": [
+        {
+          "target": "travel.gold_v2.destination_boundary",
+          "status": "skipped",
+          "data_version": "25a1738cc844998efaa9b3104c8b263fb983de0b4653662f0693c46340666c81",
+          "snapshot_id": "591242100120095614",
+          "inputs": {
+            "snapshots": {
+              "travel.gold_v2.province": "4737323470553989188",
+              "travel.gold_v2.destination": "2822026262882649123"
+            },
+            "logic": "195081daafcd5a2ea028a751579174bb2b453a2e92df9223d6daac7c74bc1249",
+            "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f",
+            "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+            "stage": "boundary",
+            "contract": "osm-geography-v1",
+            "pbf": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+            "snapshot_at": "2026-12-13T21:20:59+00:00",
+            "receipt": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/snapshot.json",
+            "hdx": "86e99fa21f20e74d951c4ba2448faf0b3ae55a616ccdf6e8594cba37dabc77cf",
+            "hdx_metadata": "393dde39b3129ac385f9c8d950b35276ff3a8ed9746ead127751775895fb3074",
+            "crosswalk": "3525041009950610599b2bfc8dd0801a873fb497f2faef4438bbd86cea41a32b",
+            "mapping": "9b12fbdea3cb396e091698d11a0909c9236febb78fcca9ad8ae37bccce6eb6bd"
+          },
+          "row_counts": {
+            "approved": 85,
+            "pending_review": 2,
+            "destination": 87,
+            "province": 63,
+            "output": 87
+          },
+          "as_of": "2026-12-14T19:58:35.244905+07:00",
+          "rows_updated": 0
+        },
+        {
+          "target": "travel.gold_v2.osm_place_destination",
+          "status": "skipped",
+          "data_version": "9cce411bc683a7356a23658709759c7e2085b870fd66cace3e3ddf8d038bab2d",
+          "snapshot_id": "5825513177866101560",
+          "inputs": {
+            "snapshots": {
+              "travel.gold_v2.province": "4737323470553989188",
+              "travel.gold_v2.destination": "2822026262882649123",
+              "travel.gold_v2.destination_boundary": "591242100120095614",
+              "travel.silver_v2.osm_place": "1550204582005318348"
+            },
+            "logic": "45453b7370d8e0ce016b9fc3b68f23f692d2a575cbba976e167f4731e5aa423d",
+            "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f",
+            "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+            "stage": "assignment",
+            "contract": "osm-geography-v1"
+          },
+          "row_counts": {
+            "osm_place": 59270,
+            "assigned": 69266,
+            "unassigned": 1047,
+            "ambiguous": 114,
+            "missing_coordinates": 1,
+            "province_conflict": 3,
+            "destination": 87,
+            "province": 63,
+            "output": 70431
+          },
+          "as_of": "2026-12-14T19:58:35.244905+07:00",
+          "rows_updated": 0
+        }
+      ]
+    }
+  ],
+  "post_rerun": [
+    {
+      "stage": "assignment",
+      "snapshot_id": "5825513177866101560",
+      "committed_at": "2026-12-14 12:55:34.540000+00:00",
+      "version": "9cce411bc683a7356a23658709759c7e2085b870fd66cace3e3ddf8d038bab2d",
+      "rows_n": "70431",
+      "inputs": {
+        "contract": "osm-geography-v1",
+        "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+        "logic": "45453b7370d8e0ce016b9fc3b68f23f692d2a575cbba976e167f4731e5aa423d",
+        "snapshots": {
+          "travel.gold_v2.destination": "2822026262882649123",
+          "travel.gold_v2.destination_boundary": "591242100120095614",
+          "travel.gold_v2.province": "4737323470553989188",
+          "travel.silver_v2.osm_place": "1550204582005318348"
+        },
+        "stage": "assignment",
+        "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f"
+      }
+    },
+    {
+      "stage": "boundary",
+      "snapshot_id": "591242100120095614",
+      "committed_at": "2026-12-14 12:49:08.824000+00:00",
+      "version": "25a1738cc844998efaa9b3104c8b263fb983de0b4653662f0693c46340666c81",
+      "rows_n": "87",
+      "inputs": {
+        "contract": "osm-geography-v1",
+        "crosswalk": "3525041009950610599b2bfc8dd0801a873fb497f2faef4438bbd86cea41a32b",
+        "ddl": "b5b1aa6ec3022fc6ee400729e46246a8d7b163972940ac3a9c84a055e7b76228",
+        "hdx": "86e99fa21f20e74d951c4ba2448faf0b3ae55a616ccdf6e8594cba37dabc77cf",
+        "hdx_metadata": "393dde39b3129ac385f9c8d950b35276ff3a8ed9746ead127751775895fb3074",
+        "logic": "195081daafcd5a2ea028a751579174bb2b453a2e92df9223d6daac7c74bc1249",
+        "mapping": "9b12fbdea3cb396e091698d11a0909c9236febb78fcca9ad8ae37bccce6eb6bd",
+        "pbf": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+        "receipt": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/snapshot.json",
+        "snapshot_at": "2026-12-13T21:20:59+00:00",
+        "snapshots": {
+          "travel.gold_v2.destination": "2822026262882649123",
+          "travel.gold_v2.province": "4737323470553989188"
+        },
+        "stage": "boundary",
+        "writer": "0788d26bf1acb01a2b530b4b0a9e00c2864b84b08f8649bf10bdd7d190a2806f"
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "osm_type": "node",
+      "osm_id": 11621998449,
+      "name": "Núi Ngũ Chỉ Sơn",
+      "province_id": "lai-chau",
+      "candidate": "Sa Pa",
+      "expected_province": "lao-cai"
+    },
+    {
+      "osm_type": "node",
+      "osm_id": 12691156021,
+      "name": "Bé Lan",
+      "province_id": "ninh-thuan",
+      "candidate": "Cam Ranh",
+      "expected_province": "khanh-hoa"
+    },
+    {
+      "osm_type": "node",
+      "osm_id": 669857800,
+      "name": "Thác Dray H'Linh",
+      "province_id": "dak-nong",
+      "candidate": "Buôn Ma Thuột",
+      "expected_province": "dak-lak"
+    }
+  ],
+  "validation": {
+    "bootstrap_and_dagster_inventory_container_pytest_passed": 11,
+    "retry_after_commit": "Boundary CLI interrupted intentionally after commit. The first Dagster run reused snapshot 591242100120095614.",
+    "dagster_default_materialize": "Materialize all clicked in Dagster UI for osm_geography",
+    "concurrent_assignment_check": "Spark local[1] ran at 20:02:24+07:00 during the UI assignment step and skipped with zero updates on snapshot 5825513177866101560.",
+    "concurrent_boundary_check": "Spark local[1] read the same input during the UI run and skipped with zero updates on snapshot 591242100120095614.",
+    "geojson": {
+      "file": "artifacts/geography/osm-destination-sample.geojson",
+      "boundaries": 3,
+      "places": 150,
+      "valid_geometries": 153
+    },
+    "scope": "Only the supplied PBF and approved scopes. No alternate snapshot or radius tested. Concurrent reruns exercised unchanged inputs.",
+    "attribution": "© OpenStreetMap contributors via Geofabrik (ODbL 1.0). Government of Viet Nam / HDX via geoBoundaries (CC BY 3.0 IGO)."
+  }
+}

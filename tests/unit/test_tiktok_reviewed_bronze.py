@@ -1,13 +1,23 @@
 import copy
 import hashlib
 import json
+import subprocess
+import sys
 from datetime import date, datetime, timezone
+from pathlib import Path
 
 import pyarrow.parquet as pq
 import pytest
 
 from travel_intelligence.ingestion.bronze_writer import LocalObjectStore, publish_bronze
-from travel_intelligence.ingestion.tiktok_reviewed import adapt_reviewed_tiktok
+from travel_intelligence.ingestion.tiktok_geography import (
+    bronze_geography,
+    load_geography,
+)
+from travel_intelligence.ingestion.tiktok_reviewed import (
+    adapt_reviewed_tiktok,
+    adapt_reviewed_tiktok_snapshot,
+)
 
 
 def fixture_data():
@@ -195,3 +205,87 @@ def test_staging_failure_does_not_publish_success_manifest(tmp_path):
     with pytest.raises(RuntimeError, match="staging"):
         publish_bronze(store, result, fail_after_staging=True)
     assert not (store.root / "bronze/_manifests").exists()
+
+
+def test_geography_alias_unknown_multi_scope_and_conflict():
+    geography = load_geography()
+    assert geography.resolve("Huế") == {
+        "province_id": "thua-thien-hue",
+        "destination_id": 57,
+    }
+    assert geography.resolve("Không biết") == dict.fromkeys(
+        ("province_id", "destination_id")
+    )
+    links = [geography.enrich({"province": name}) for name in ("Đà Nẵng", "Lâm Đồng")]
+    metadata = {"geography_mapping": geography.metadata}
+    assert bronze_geography(links, metadata, geography) == {
+        "province_id": None,
+        "destination_id": None,
+    }
+    assert bronze_geography(links[:1], metadata, geography)["destination_id"] == 14
+    links[0]["destination_id"] = 78
+    with pytest.raises(ValueError, match="Conflicting"):
+        bronze_geography(links, metadata, geography)
+
+
+def test_geography_survives_clean_bronze_and_republication(tmp_path):
+    geography = load_geography()
+    raw, original_reviewed = fixture_data()
+    for link in raw["associations"]:
+        link["province"] = "Đà Nẵng"
+        link.update(geography.resolve(link["province"]))
+    raw["run"]["geography_mapping"] = geography.metadata
+    raw_path, cleaned_path = tmp_path / "raw.json", tmp_path / "cleaned.json"
+    reviewed_path = tmp_path / "reviewed.json"
+    raw_path.write_text(json.dumps(raw), encoding="utf-8")
+    root = Path(__file__).resolve().parents[2]
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "ingestion/tiktok/clean_tiktok.py"),
+            "--input",
+            str(raw_path),
+            "--output",
+            str(cleaned_path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    reviewed = json.loads(cleaned_path.read_text())
+    assert reviewed["associations"][0]["province_id"] == "da-nang"
+    reviewed["metadata"]["review_scope"] = "description_only_not_video_verified"
+    for video in reviewed["videos"]:
+        video.update(
+            {
+                name: original_reviewed["videos"][0][name]
+                for name in (
+                    "review_basis",
+                    "review_note",
+                    "source_video_verified",
+                    "relevance_status",
+                )
+            }
+        )
+    reviewed_path.write_text(json.dumps(reviewed), encoding="utf-8")
+    batch = adapt_reviewed_tiktok_snapshot(reviewed_path, cleaned_path)
+    payload = json.loads(batch.rows[0].payload_json)
+    assert payload["province_id"] == "da-nang" and payload["destination_id"] == 14
+    assert payload["comments"] == reviewed["comments"]
+    assert (
+        json.loads(adapt_reviewed_tiktok(reviewed_path, raw_path).rows[0].payload_json)[
+            "destination_id"
+        ]
+        == 14
+    )
+    store = LocalObjectStore(tmp_path / "bronze")
+    with pytest.raises(RuntimeError, match="staging"):
+        publish_bronze(store, batch, fail_after_staging=True)
+    assert not (store.root / "bronze/_manifests").exists()
+    first = publish_bronze(store, batch)
+    second = publish_bronze(
+        store, adapt_reviewed_tiktok_snapshot(reviewed_path, cleaned_path)
+    )
+    assert first.row_count == 1 and first.nested_review_count == 1
+    assert second.status == "already_published"
+    assert second.parquet_key == first.parquet_key

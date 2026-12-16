@@ -19,6 +19,7 @@ class TripAdvisorMedia:
         self.root = Path(root).resolve() if root else None
         self._images: dict[str, Path] = {}
         self._records: dict[tuple[str, str], tuple[str, ...]] = {}
+        self._sources: dict[str, tuple[str, ...]] = {}
 
     def _image_path(self, local_path: object) -> Path | None:
         if self.root is None or not isinstance(local_path, str):
@@ -37,6 +38,7 @@ class TripAdvisorMedia:
     def load(self) -> None:
         self._images.clear()
         self._records.clear()
+        self._sources.clear()
         if self.root is None:
             return
         try:
@@ -66,9 +68,11 @@ class TripAdvisorMedia:
                     image_ids.append(image_id)
                     self._images[image_id] = path
                 self._records[(record["source_url"], payload_hash)] = tuple(image_ids)
+                self._sources[record["source_url"]] = tuple(image_ids)
         except (OSError, ValueError, UnicodeError):
             self._images.clear()
             self._records.clear()
+            self._sources.clear()
             logging.getLogger(__name__).warning("TripAdvisor photos are unavailable; search remains enabled")
 
     def image_id(self, source_uri: str, payload_hash: str | None) -> str | None:
@@ -77,6 +81,12 @@ class TripAdvisorMedia:
 
     def image_ids(self, source_uri: str, payload_hash: str | None) -> list[str]:
         return list(self._records.get((source_uri, payload_hash), ()))
+
+    def source_image_ids(self, source_uri: str) -> list[str]:
+        return [iid for iid in self._sources.get(source_uri, ()) if self.file(iid)]
+
+    def photo_source_urls(self) -> set[str]:
+        return {url for url, images in self._sources.items() if images}
 
     def file(self, image_id: str) -> Path | None:
         path = self._images.get(image_id)

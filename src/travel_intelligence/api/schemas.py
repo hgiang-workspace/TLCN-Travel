@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import Enum
 from typing import Literal
 
@@ -234,3 +235,145 @@ __all__ = [
     "AspectAnalyticsItem",
     "CompareItem",
 ]
+
+
+OsmType = Literal["node", "way", "relation"]
+OsmCategory = Literal["attraction", "accommodation", "food_and_drink"]
+
+
+class OsmDestination(BaseModel):
+    destination_id: int
+    name: str
+    destination_type: str
+    province_id: str
+    province_name: str
+    region_id: str
+    region_name: str
+    boundary_status: str | None
+
+
+class OsmDestinations(BaseModel):
+    items: list[OsmDestination]
+
+
+class OsmPlace(BaseModel):
+    osm_type: OsmType
+    osm_id: int
+    name: str | None
+    name_vi: str | None
+    name_en: str | None
+    category: OsmCategory
+    subcategory: str | None
+    latitude: FiniteFloat | None
+    longitude: FiniteFloat | None
+    address: str | None
+
+
+class OsmPage(BaseModel):
+    items: list[OsmPlace]
+    total: int
+    limit: int
+    offset: int
+
+
+class OsmGeometry(BaseModel):
+    type: Literal["Point", "LineString", "Polygon", "MultiPolygon"]
+    coordinates: list
+
+
+class OsmDetail(OsmPlace):
+    tags: dict[str, str] | None
+    osm_updated_at: datetime | None
+    collected_at: datetime
+    geometry: OsmGeometry | None = None
+
+
+class OsmSubcategory(BaseModel):
+    category: OsmCategory
+    subcategory: str | None
+    count: int
+
+
+class OsmSummary(BaseModel):
+    destination_id: int
+    total: int
+    with_coordinates: int
+    categories: dict[OsmCategory, int]
+    subcategories: list[OsmSubcategory]
+
+
+class OsmBoundary(BaseModel):
+    type: Literal["Feature"]
+    properties: dict[str, str | int | float | None]
+    geometry: OsmGeometry
+
+
+class ExplorePhoto(BaseModel):
+    image_id: str
+    url: str
+    source: Literal["tripadvisor", "booking", "google_maps"]
+    source_url: str | None
+    author: str | None
+
+
+class ExplorePlace(BaseModel):
+    place_id: str
+    name: str | None
+    category: OsmCategory | None
+    subcategory: str | None
+    province_id: str | None
+    province_name: str | None
+    latitude: float | None
+    longitude: float | None
+    address: str | None
+    sources: list[str]
+    photos: list[ExplorePhoto]
+    has_comments: bool
+
+
+class ExplorePage(BaseModel):
+    items: list[ExplorePlace]
+    total: int
+    limit: int
+    offset: int
+    data_version: dict[str, str]
+
+
+class ExploreProvince(BaseModel):
+    province_id: str
+    province_name: str
+    region_id: str
+    region_name: str
+    place_count: int
+
+
+class ExploreProvinces(BaseModel):
+    items: list[ExploreProvince]
+    data_version: dict[str, str]
+
+
+class ExploreSubcategory(BaseModel):
+    category: OsmCategory | None
+    subcategory: str | None
+    count: int
+
+
+class ExploreSummary(BaseModel):
+    total: int
+    with_coordinates: int
+    unclassified: int
+    categories: dict[OsmCategory, int]
+    subcategories: list[ExploreSubcategory]
+    data_version: dict[str, str]
+
+
+class ExploreSource(BaseModel):
+    source: str
+    source_key: str
+
+
+class ExploreDetail(ExplorePlace):
+    source_records: list[ExploreSource]
+    redirected_from: str | None
+    geometry: OsmGeometry | None = None
+    data_version: dict[str, str]

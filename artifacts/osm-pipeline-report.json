@@ -1,0 +1,1953 @@
+{
+  "ingestion": {
+    "batch_id": "b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+    "extraction_counts": {
+      "excluded_objects": 330655,
+      "geometry_error_examples": [
+        {
+          "osm_id": 6247440,
+          "osm_type": "relation",
+          "reason": "area_assembly_failed"
+        }
+      ],
+      "geometry_errors": 1,
+      "matched_objects": 59356,
+      "nodes_read": 372931,
+      "output_rows": 59270,
+      "relations_read": 292,
+      "unsupported_relations": 86,
+      "ways_read": 16788
+    },
+    "filtered_counts": {
+      "changesets": 0,
+      "nodes": 372931,
+      "relations": 292,
+      "ways": 16788
+    },
+    "filtered_fileinfo": {
+      "data": {
+        "bbox": [
+          102.0079977,
+          7.8919522,
+          114.3576041,
+          23.3833971
+        ],
+        "buffers": {
+          "capacity": 34799616,
+          "count": 531,
+          "size": 33090600
+        },
+        "count": {
+          "changesets": 0,
+          "nodes": 372931,
+          "relations": 292,
+          "ways": 16788
+        },
+        "crc32": "1789b79e",
+        "maxid": {
+          "changesets": 0,
+          "nodes": 14486902102,
+          "relations": 22789406,
+          "ways": 1594032924
+        },
+        "metadata": {
+          "all_objects": {
+            "changeset": false,
+            "timestamp": true,
+            "uid": false,
+            "user": false,
+            "version": true
+          },
+          "some_objects": {
+            "changeset": false,
+            "timestamp": true,
+            "uid": false,
+            "user": false,
+            "version": true
+          }
+        },
+        "minid": {
+          "changesets": 0,
+          "nodes": 74126855,
+          "relations": 1326050,
+          "ways": 9566542
+        },
+        "multiple_versions": false,
+        "objects_ordered": true,
+        "timestamp": {
+          "first": "2007-11-25T15:16:24Z",
+          "last": "2026-12-13T18:45:30Z"
+        }
+      },
+      "file": {
+        "compression": "none",
+        "format": "PBF",
+        "name": "/home/hgiang/travel-intelligent-lakehouse/data/osm-work/2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/filtered.partial.osm.pbf",
+        "size": 4166233
+      },
+      "header": {
+        "boxes": [
+          [
+            102.095945,
+            7.382239,
+            114.642323,
+            23.402135
+          ]
+        ],
+        "option": {
+          "generator": "osmium/1.19.1",
+          "osmosis_replication_base_url": "https://download.geofabrik.de/asia/vietnam/updates",
+          "osmosis_replication_sequence_number": "4999",
+          "osmosis_replication_timestamp": "2026-12-13T21:20:59Z",
+          "pbf_dense_nodes": "true",
+          "pbf_optional_feature_0": "Sort.Type_then_ID",
+          "sorting": "Type_then_ID",
+          "timestamp": "2026-12-13T21:20:59Z"
+        },
+        "with_history": false
+      }
+    },
+    "filtered_path": "/home/hgiang/travel-intelligent-lakehouse/data/osm-work/2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/filtered.osm.pbf",
+    "filtered_sha256": "0764c804775c5b3f3c1dba161bfa452a7d7febfe4554dad2b55b80432a1a37ef",
+    "identity": "2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+    "input_sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+    "manifest_key": "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json",
+    "parquet_keys": [
+      "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00000.parquet",
+      "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00001.parquet",
+      "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00002.parquet",
+      "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00003.parquet",
+      "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00004.parquet",
+      "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00005.parquet"
+    ],
+    "raw_counts": {
+      "changesets": 0,
+      "nodes": 47045456,
+      "relations": 28132,
+      "ways": 4822466
+    },
+    "raw_key": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+    "row_counts": {
+      "osm_bronze": 59270
+    },
+    "rules_sha256": "083c41a580f1385c80adc9a2c3298d4f2c89449aebb55a29c6c5f17230f2c165",
+    "snapshot_at": "2026-12-13T21:20:59+00:00",
+    "stage": "all",
+    "status": "published"
+  },
+  "checks": {
+    "bronze_existing_tests": {
+      "passed": 50
+    },
+    "dagster_existing_tests": {
+      "passed": 16,
+      "failed": 3,
+      "reason": "Pre-existing tests refer to removed ObservationResource.bronze; baseline HEAD also has no such method."
+    },
+    "definitions": {
+      "assets": 5,
+      "jobs": [
+        "osm_pipeline",
+        "ingest_osm_bronze",
+        "load_osm_silver"
+      ],
+      "default_config_valid": true
+    },
+    "bronze_retry_after_staging": {
+      "verified": true,
+      "tested_extraction_version": "38654abaf14b5da8f5a9215b6fe6a6ce824edcfde2f1ff625d8fccb6a7282ce0"
+    },
+    "download_probe": {
+      "method": "HEAD",
+      "http_status": 200,
+      "downloaded_full_file": false,
+      "md5_matches_geofabrik": true
+    },
+    "silver_retry_after_committed_failure": {
+      "verified": true,
+      "status": "already_present",
+      "rows_updated": 0,
+      "snapshot_id": "6125490626144385663",
+      "data_version": "60b0e7a7d40b72de0ada04e69ee92c01eccf8a1d83533630e00d98fa50b5328d",
+      "note": "A controlled failure occurred after the first Iceberg commit; retry completed successfully without another snapshot."
+    },
+    "new_osm_files_lint": "passed",
+    "git_diff_check": "passed",
+    "geojson_sample": {
+      "path": "/tmp/osm-sample.geojson",
+      "features": 100,
+      "invalid_geometries": 0
+    },
+    "concurrent_silver": {
+      "verified": true,
+      "reports": [
+        {
+          "as_of": "2026-12-14T17:28:29.990975+07:00",
+          "manifest_keys": [
+            "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json"
+          ],
+          "manifest_sha256": "61378468ee1d608d295362011d36d65359025450784e2dfd72491f1c3b8052b9",
+          "row_counts": {
+            "osm_place": 59270
+          },
+          "silver_build_id": "0fbcd94dbb6cce0b6b935777525266885c2dca341882e4199585bd36b4ce3ec0",
+          "snapshot_at": "2026-12-13T21:20:59+00:00",
+          "stage": "commit",
+          "target": "travel.silver_v2.osm_place",
+          "write_result": {
+            "data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+            "rows_updated": 0,
+            "snapshot_id": "1550204582005318348",
+            "spark_snapshot_verified": true,
+            "status": "already_present"
+          }
+        },
+        {
+          "as_of": "2026-12-14T17:28:30.040740+07:00",
+          "manifest_keys": [
+            "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json"
+          ],
+          "manifest_sha256": "61378468ee1d608d295362011d36d65359025450784e2dfd72491f1c3b8052b9",
+          "row_counts": {
+            "osm_place": 59270
+          },
+          "silver_build_id": "0fbcd94dbb6cce0b6b935777525266885c2dca341882e4199585bd36b4ce3ec0",
+          "snapshot_at": "2026-12-13T21:20:59+00:00",
+          "stage": "commit",
+          "target": "travel.silver_v2.osm_place",
+          "write_result": {
+            "data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+            "rows_updated": 0,
+            "snapshot_id": "1550204582005318348",
+            "spark_snapshot_verified": true,
+            "status": "already_present"
+          }
+        }
+      ]
+    },
+    "default_dagster_rerun": {
+      "verified": true,
+      "all_five_assets_skipped": true,
+      "rows_updated": 0,
+      "source_cutoff_consistent": true,
+      "snapshot_id": "1550204582005318348",
+      "data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+      "no_data_log_count": 5
+    },
+    "postrun_sql": {
+      "row_count": 59270,
+      "unique_ids": 59270,
+      "missing_geometry": 1
+    }
+  },
+  "limitations": [
+    "One source multipolygon relation (6247440) could not be assembled; its row is retained with NULL geometry and coordinates.",
+    "86 matching relations that are not multipolygons are counted as unsupported and omitted.",
+    "Changed upserts rewrite the unpartitioned POI table in one atomic Iceberg overwrite, retaining absent keys.",
+    "Default materialization is exercised through the Dagster UI GraphQL API; no physical browser-button click was performed because no browser-control tool is available.",
+    "Only one real PBF snapshot was supplied. Separate newer/older source-file scenarios and advancement of the metadata-only source watermark were not exercised.",
+    "Three existing Dagster tests still reference ObservationResource.bronze, which was already absent at baseline HEAD."
+  ],
+  "dagster": {
+    "full_run_id": "4cd8de4e-d783-4bf7-84f1-e324b5bb9d54",
+    "launch_config": {},
+    "ui_api_inventory_verified": true,
+    "physical_browser_click_verified": false,
+    "full_run": {
+      "run_id": "4cd8de4e-d783-4bf7-84f1-e324b5bb9d54",
+      "status": "SUCCESS",
+      "materializations": [
+        {
+          "asset": "osm_raw_snapshot",
+          "metadata": {
+            "status": "skipped",
+            "processing_status": "already_present",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:19:15.391230+07:00",
+            "report": {
+              "input_sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+              "raw_counts": {
+                "changesets": 0,
+                "nodes": 47045456,
+                "relations": 28132,
+                "ways": 4822466
+              },
+              "raw_key": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+              "row_counts": {},
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "raw",
+              "status": "already_present"
+            },
+            "path": "/opt/dagster/home/storage/osm_raw_snapshot"
+          },
+          "tags": {
+            "dagster/code_version": "4cd8de4e-d783-4bf7-84f1-e324b5bb9d54",
+            "dagster/data_version": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+            "dagster/data_version_is_user_provided": "true"
+          }
+        },
+        {
+          "asset": "osm_filtered_snapshot",
+          "metadata": {
+            "status": "written",
+            "processing_status": "written",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:19:15.391230+07:00",
+            "report": {
+              "filtered_counts": {
+                "changesets": 0,
+                "nodes": 372931,
+                "relations": 292,
+                "ways": 16788
+              },
+              "filtered_fileinfo": {
+                "data": {
+                  "bbox": [
+                    102.0079977,
+                    7.8919522,
+                    114.3576041,
+                    23.3833971
+                  ],
+                  "buffers": {
+                    "capacity": 34799616,
+                    "count": 531,
+                    "size": 33090600
+                  },
+                  "count": {
+                    "changesets": 0,
+                    "nodes": 372931,
+                    "relations": 292,
+                    "ways": 16788
+                  },
+                  "crc32": "1789b79e",
+                  "maxid": {
+                    "changesets": 0,
+                    "nodes": 14486902102,
+                    "relations": 22789406,
+                    "ways": 1594032924
+                  },
+                  "metadata": {
+                    "all_objects": {
+                      "changeset": false,
+                      "timestamp": true,
+                      "uid": false,
+                      "user": false,
+                      "version": true
+                    },
+                    "some_objects": {
+                      "changeset": false,
+                      "timestamp": true,
+                      "uid": false,
+                      "user": false,
+                      "version": true
+                    }
+                  },
+                  "minid": {
+                    "changesets": 0,
+                    "nodes": 74126855,
+                    "relations": 1326050,
+                    "ways": 9566542
+                  },
+                  "multiple_versions": false,
+                  "objects_ordered": true,
+                  "timestamp": {
+                    "first": "2007-11-25T15:16:24Z",
+                    "last": "2026-12-13T18:45:30Z"
+                  }
+                },
+                "file": {
+                  "compression": "none",
+                  "format": "PBF",
+                  "name": "/var/lib/travel-osm/2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/filtered.partial.osm.pbf",
+                  "size": 4141642
+                },
+                "header": {
+                  "boxes": [
+                    [
+                      102.095945,
+                      7.382239,
+                      114.642323,
+                      23.402135
+                    ]
+                  ],
+                  "option": {
+                    "generator": "osmium/1.14.0",
+                    "osmosis_replication_base_url": "https://download.geofabrik.de/asia/vietnam/updates",
+                    "osmosis_replication_sequence_number": "4999",
+                    "osmosis_replication_timestamp": "2026-12-13T21:20:59Z",
+                    "pbf_dense_nodes": "true",
+                    "pbf_optional_feature_0": "Sort.Type_then_ID",
+                    "sorting": "Type_then_ID",
+                    "timestamp": "2026-12-13T21:20:59Z"
+                  },
+                  "with_history": false
+                }
+              },
+              "filtered_path": "/var/lib/travel-osm/2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/filtered.osm.pbf",
+              "filtered_sha256": "ac5f55a7bc1ed772b58e5bb77c1421b68f3f06782cb6453d04042ec7f7847da7",
+              "identity": "2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+              "input_sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+              "raw_counts": {
+                "changesets": 0,
+                "nodes": 47045456,
+                "relations": 28132,
+                "ways": 4822466
+              },
+              "raw_key": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+              "row_counts": {},
+              "rules_sha256": "083c41a580f1385c80adc9a2c3298d4f2c89449aebb55a29c6c5f17230f2c165",
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "filter",
+              "status": "written"
+            },
+            "path": "/opt/dagster/home/storage/osm_filtered_snapshot"
+          },
+          "tags": {
+            "dagster/code_version": "4cd8de4e-d783-4bf7-84f1-e324b5bb9d54",
+            "dagster/data_version": "2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_raw_snapshot": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+            "dagster/input_event_pointer/osm_raw_snapshot": "20050"
+          }
+        },
+        {
+          "asset": "osm_bronze",
+          "metadata": {
+            "status": "skipped",
+            "processing_status": "already_published",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:19:15.391230+07:00",
+            "report": {
+              "batch_id": "b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+              "extraction_counts": {
+                "excluded_objects": 330655,
+                "geometry_error_examples": [
+                  {
+                    "osm_id": 6247440,
+                    "osm_type": "relation",
+                    "reason": "area_assembly_failed"
+                  }
+                ],
+                "geometry_errors": 1,
+                "matched_objects": 59356,
+                "nodes_read": 372931,
+                "output_rows": 59270,
+                "relations_read": 292,
+                "unsupported_relations": 86,
+                "ways_read": 16788
+              },
+              "filtered_counts": {
+                "changesets": 0,
+                "nodes": 372931,
+                "relations": 292,
+                "ways": 16788
+              },
+              "input_sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+              "manifest_key": "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json",
+              "parquet_keys": [
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00000.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00001.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00002.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00003.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00004.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00005.parquet"
+              ],
+              "raw_counts": {
+                "changesets": 0,
+                "nodes": 47045456,
+                "relations": 28132,
+                "ways": 4822466
+              },
+              "raw_key": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+              "row_counts": {
+                "osm_bronze": 59270
+              },
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "bronze",
+              "status": "already_published"
+            },
+            "path": "/opt/dagster/home/storage/osm_bronze"
+          },
+          "tags": {
+            "dagster/code_version": "4cd8de4e-d783-4bf7-84f1-e324b5bb9d54",
+            "dagster/data_version": "b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_filtered_snapshot": "2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/input_event_pointer/osm_filtered_snapshot": "20057"
+          }
+        },
+        {
+          "asset": "osm_silver",
+          "metadata": {
+            "status": "written",
+            "processing_status": "written",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:19:15.391230+07:00",
+            "report": {
+              "as_of": "2026-12-14T17:19:15.391230+07:00",
+              "manifest_keys": [
+                "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json"
+              ],
+              "manifest_sha256": "61378468ee1d608d295362011d36d65359025450784e2dfd72491f1c3b8052b9",
+              "row_counts": {
+                "osm_place": 59270
+              },
+              "silver_build_id": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "normalize",
+              "target": "travel.silver_v2.osm_place",
+              "write_result": {
+                "data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+                "rows_updated": 0,
+                "status": "written"
+              }
+            },
+            "path": "/opt/dagster/home/storage/osm_silver"
+          },
+          "tags": {
+            "dagster/code_version": "4cd8de4e-d783-4bf7-84f1-e324b5bb9d54",
+            "dagster/data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_bronze": "b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/input_event_pointer/osm_bronze": "20065"
+          }
+        },
+        {
+          "asset": "iceberg/silver_v2/osm_place",
+          "metadata": {
+            "status": "written",
+            "processing_status": "written",
+            "rows_updated": 185,
+            "as_of": "2026-12-14T17:19:15.391230+07:00",
+            "report": {
+              "as_of": "2026-12-14T17:19:15.391230+07:00",
+              "manifest_keys": [
+                "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json"
+              ],
+              "manifest_sha256": "61378468ee1d608d295362011d36d65359025450784e2dfd72491f1c3b8052b9",
+              "row_counts": {
+                "osm_place": 59270
+              },
+              "silver_build_id": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "commit",
+              "target": "travel.silver_v2.osm_place",
+              "write_result": {
+                "data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+                "rows_updated": 185,
+                "snapshot_id": "1550204582005318348",
+                "spark_snapshot_verified": true,
+                "status": "written"
+              }
+            },
+            "path": "/opt/dagster/home/storage/iceberg/silver_v2/osm_place"
+          },
+          "tags": {
+            "dagster/code_version": "4cd8de4e-d783-4bf7-84f1-e324b5bb9d54",
+            "dagster/data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_silver": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+            "dagster/input_event_pointer/osm_silver": "20112"
+          }
+        }
+      ],
+      "no_data_logs": [
+        "osm_raw_snapshot",
+        "osm_bronze"
+      ],
+      "errors": [],
+      "last_message": "Process for run exited (pid: 787)."
+    },
+    "rerun_id": "46912a5d-9115-4f21-8ca1-141ec120c70b",
+    "rerun": {
+      "run_id": "46912a5d-9115-4f21-8ca1-141ec120c70b",
+      "status": "SUCCESS",
+      "materializations": [
+        {
+          "asset": "osm_raw_snapshot",
+          "metadata": {
+            "status": "skipped",
+            "processing_status": "already_present",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:32:52.718223+07:00",
+            "report": {
+              "input_sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+              "raw_counts": {
+                "changesets": 0,
+                "nodes": 47045456,
+                "relations": 28132,
+                "ways": 4822466
+              },
+              "raw_key": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+              "row_counts": {},
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "raw",
+              "status": "already_present"
+            },
+            "path": "/opt/dagster/home/storage/osm_raw_snapshot"
+          },
+          "tags": {
+            "dagster/code_version": "46912a5d-9115-4f21-8ca1-141ec120c70b",
+            "dagster/data_version": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+            "dagster/data_version_is_user_provided": "true"
+          }
+        },
+        {
+          "asset": "osm_filtered_snapshot",
+          "metadata": {
+            "status": "skipped",
+            "processing_status": "already_present",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:32:52.718223+07:00",
+            "report": {
+              "filtered_counts": {
+                "changesets": 0,
+                "nodes": 372931,
+                "relations": 292,
+                "ways": 16788
+              },
+              "filtered_fileinfo": {
+                "data": {
+                  "bbox": [
+                    102.0079977,
+                    7.8919522,
+                    114.3576041,
+                    23.3833971
+                  ],
+                  "buffers": {
+                    "capacity": 34799616,
+                    "count": 531,
+                    "size": 33090600
+                  },
+                  "count": {
+                    "changesets": 0,
+                    "nodes": 372931,
+                    "relations": 292,
+                    "ways": 16788
+                  },
+                  "crc32": "1789b79e",
+                  "maxid": {
+                    "changesets": 0,
+                    "nodes": 14486902102,
+                    "relations": 22789406,
+                    "ways": 1594032924
+                  },
+                  "metadata": {
+                    "all_objects": {
+                      "changeset": false,
+                      "timestamp": true,
+                      "uid": false,
+                      "user": false,
+                      "version": true
+                    },
+                    "some_objects": {
+                      "changeset": false,
+                      "timestamp": true,
+                      "uid": false,
+                      "user": false,
+                      "version": true
+                    }
+                  },
+                  "minid": {
+                    "changesets": 0,
+                    "nodes": 74126855,
+                    "relations": 1326050,
+                    "ways": 9566542
+                  },
+                  "multiple_versions": false,
+                  "objects_ordered": true,
+                  "timestamp": {
+                    "first": "2007-11-25T15:16:24Z",
+                    "last": "2026-12-13T18:45:30Z"
+                  }
+                },
+                "file": {
+                  "compression": "none",
+                  "format": "PBF",
+                  "name": "/var/lib/travel-osm/2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/filtered.partial.osm.pbf",
+                  "size": 4141642
+                },
+                "header": {
+                  "boxes": [
+                    [
+                      102.095945,
+                      7.382239,
+                      114.642323,
+                      23.402135
+                    ]
+                  ],
+                  "option": {
+                    "generator": "osmium/1.14.0",
+                    "osmosis_replication_base_url": "https://download.geofabrik.de/asia/vietnam/updates",
+                    "osmosis_replication_sequence_number": "4999",
+                    "osmosis_replication_timestamp": "2026-12-13T21:20:59Z",
+                    "pbf_dense_nodes": "true",
+                    "pbf_optional_feature_0": "Sort.Type_then_ID",
+                    "sorting": "Type_then_ID",
+                    "timestamp": "2026-12-13T21:20:59Z"
+                  },
+                  "with_history": false
+                }
+              },
+              "filtered_path": "/var/lib/travel-osm/2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/filtered.osm.pbf",
+              "filtered_sha256": "ac5f55a7bc1ed772b58e5bb77c1421b68f3f06782cb6453d04042ec7f7847da7",
+              "identity": "2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+              "input_sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+              "raw_counts": {
+                "changesets": 0,
+                "nodes": 47045456,
+                "relations": 28132,
+                "ways": 4822466
+              },
+              "raw_key": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+              "row_counts": {},
+              "rules_sha256": "083c41a580f1385c80adc9a2c3298d4f2c89449aebb55a29c6c5f17230f2c165",
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "filter",
+              "status": "already_present"
+            },
+            "path": "/opt/dagster/home/storage/osm_filtered_snapshot"
+          },
+          "tags": {
+            "dagster/code_version": "46912a5d-9115-4f21-8ca1-141ec120c70b",
+            "dagster/data_version": "2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_raw_snapshot": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+            "dagster/input_event_pointer/osm_raw_snapshot": "20184"
+          }
+        },
+        {
+          "asset": "osm_bronze",
+          "metadata": {
+            "status": "skipped",
+            "processing_status": "already_published",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:32:52.718223+07:00",
+            "report": {
+              "batch_id": "b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+              "extraction_counts": {
+                "excluded_objects": 330655,
+                "geometry_error_examples": [
+                  {
+                    "osm_id": 6247440,
+                    "osm_type": "relation",
+                    "reason": "area_assembly_failed"
+                  }
+                ],
+                "geometry_errors": 1,
+                "matched_objects": 59356,
+                "nodes_read": 372931,
+                "output_rows": 59270,
+                "relations_read": 292,
+                "unsupported_relations": 86,
+                "ways_read": 16788
+              },
+              "filtered_counts": {
+                "changesets": 0,
+                "nodes": 372931,
+                "relations": 292,
+                "ways": 16788
+              },
+              "input_sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+              "manifest_key": "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json",
+              "parquet_keys": [
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00000.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00001.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00002.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00003.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00004.parquet",
+                "bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00005.parquet"
+              ],
+              "raw_counts": {
+                "changesets": 0,
+                "nodes": 47045456,
+                "relations": 28132,
+                "ways": 4822466
+              },
+              "raw_key": "bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+              "row_counts": {
+                "osm_bronze": 59270
+              },
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "bronze",
+              "status": "already_published"
+            },
+            "path": "/opt/dagster/home/storage/osm_bronze"
+          },
+          "tags": {
+            "dagster/code_version": "46912a5d-9115-4f21-8ca1-141ec120c70b",
+            "dagster/data_version": "b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_filtered_snapshot": "2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/input_event_pointer/osm_filtered_snapshot": "20192"
+          }
+        },
+        {
+          "asset": "osm_silver",
+          "metadata": {
+            "status": "skipped",
+            "processing_status": "already_present",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:32:52.718223+07:00",
+            "report": {
+              "as_of": "2026-12-14T17:32:52.718223+07:00",
+              "manifest_keys": [
+                "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json"
+              ],
+              "manifest_sha256": "61378468ee1d608d295362011d36d65359025450784e2dfd72491f1c3b8052b9",
+              "row_counts": {
+                "osm_place": 59270
+              },
+              "silver_build_id": "0fbcd94dbb6cce0b6b935777525266885c2dca341882e4199585bd36b4ce3ec0",
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "normalize",
+              "target": "travel.silver_v2.osm_place",
+              "write_result": {
+                "data_version": "0fbcd94dbb6cce0b6b935777525266885c2dca341882e4199585bd36b4ce3ec0",
+                "rows_updated": 0,
+                "status": "already_present"
+              }
+            },
+            "path": "/opt/dagster/home/storage/osm_silver"
+          },
+          "tags": {
+            "dagster/code_version": "46912a5d-9115-4f21-8ca1-141ec120c70b",
+            "dagster/data_version": "0fbcd94dbb6cce0b6b935777525266885c2dca341882e4199585bd36b4ce3ec0",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_bronze": "b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99",
+            "dagster/input_event_pointer/osm_bronze": "20200"
+          }
+        },
+        {
+          "asset": "iceberg/silver_v2/osm_place",
+          "metadata": {
+            "status": "skipped",
+            "processing_status": "already_present",
+            "rows_updated": 0,
+            "as_of": "2026-12-14T17:32:52.718223+07:00",
+            "report": {
+              "as_of": "2026-12-14T17:32:52.718223+07:00",
+              "manifest_keys": [
+                "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json"
+              ],
+              "manifest_sha256": "61378468ee1d608d295362011d36d65359025450784e2dfd72491f1c3b8052b9",
+              "row_counts": {
+                "osm_place": 59270
+              },
+              "silver_build_id": "0fbcd94dbb6cce0b6b935777525266885c2dca341882e4199585bd36b4ce3ec0",
+              "snapshot_at": "2026-12-13T21:20:59+00:00",
+              "stage": "commit",
+              "target": "travel.silver_v2.osm_place",
+              "write_result": {
+                "data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+                "rows_updated": 0,
+                "snapshot_id": "1550204582005318348",
+                "spark_snapshot_verified": true,
+                "status": "already_present"
+              }
+            },
+            "path": "/opt/dagster/home/storage/iceberg/silver_v2/osm_place"
+          },
+          "tags": {
+            "dagster/code_version": "46912a5d-9115-4f21-8ca1-141ec120c70b",
+            "dagster/data_version": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+            "dagster/data_version_is_user_provided": "true",
+            "dagster/input_data_version/osm_silver": "0fbcd94dbb6cce0b6b935777525266885c2dca341882e4199585bd36b4ce3ec0",
+            "dagster/input_event_pointer/osm_silver": "20248"
+          }
+        }
+      ],
+      "no_data_logs": [
+        "osm_raw_snapshot",
+        "osm_filtered_snapshot",
+        "osm_bronze",
+        "osm_silver",
+        "iceberg__silver_v2__osm_place"
+      ],
+      "errors": [],
+      "last_message": "Process for run exited (pid: 1364)."
+    }
+  },
+  "files": {
+    "added": [
+      "configs/osm/place_tags.yaml",
+      "src/travel_intelligence/ingestion/osm.py",
+      "src/travel_intelligence/ingestion/osm_extract.py",
+      "src/travel_intelligence/silver/osm.py",
+      "scripts/osm/ingest.py",
+      "scripts/osm/inspect.py",
+      "scripts/silver/load_osm_place.py",
+      "infra/spark/sql/silver_osm_place.sql",
+      "orchestration/dagster/osm_assets.py",
+      "infra/compose/compose.osm.yaml",
+      "ingestion/osm/README.md",
+      "artifacts/osm-pipeline-report.json"
+    ],
+    "modified": [
+      "src/travel_intelligence/ingestion/bronze_writer.py",
+      "orchestration/dagster/definitions.py",
+      "pyproject.toml",
+      "uv.lock",
+      "infra/dagster/requirements.in",
+      "infra/dagster/requirements.txt",
+      "infra/dagster/Dockerfile.spark",
+      "tests/unit/test_dagster_m1.py"
+    ]
+  },
+  "dependencies_added": {
+    "osmium": "4.4.0",
+    "shapely": "2.2.0",
+    "numpy_dagster_transitive": "2.4.6",
+    "osmium_tool_dagster": "1.14.0",
+    "osmium_tool_host_existing": "1.19.1"
+  },
+  "flow": [
+    "osm_raw_snapshot",
+    "osm_filtered_snapshot",
+    "osm_bronze",
+    "osm_silver",
+    "iceberg/silver_v2/osm_place"
+  ],
+  "sql_verification": {
+    "schema": [
+      {
+        "column_name": "osm_id",
+        "data_type": "bigint",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "osm_type",
+        "data_type": "varchar",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "name",
+        "data_type": "varchar",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "name_vi",
+        "data_type": "varchar",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "name_en",
+        "data_type": "varchar",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "category",
+        "data_type": "varchar",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "subcategory",
+        "data_type": "varchar",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "latitude",
+        "data_type": "double",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "longitude",
+        "data_type": "double",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "geometry",
+        "data_type": "varbinary",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "address",
+        "data_type": "varchar",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "tags",
+        "data_type": "map(varchar, varchar)",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "osm_updated_at",
+        "data_type": "timestamp(6) with time zone",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "collected_at",
+        "data_type": "timestamp(6) with time zone",
+        "is_nullable": "NO"
+      }
+    ],
+    "stats": [
+      {
+        "row_count": 59270,
+        "unique_ids": 59270,
+        "missing_name": 19178,
+        "missing_name_vi": 56391,
+        "missing_name_en": 49927,
+        "missing_address": 44982,
+        "missing_geometry": 1,
+        "missing_coordinates": 1,
+        "invalid_coordinates": 0,
+        "missing_osm_timestamp": 0,
+        "infrastructure_rows": 0
+      }
+    ],
+    "categories": [
+      {
+        "category": "accommodation",
+        "places": 11600
+      },
+      {
+        "category": "attraction",
+        "places": 23341
+      },
+      {
+        "category": "food_and_drink",
+        "places": 24329
+      }
+    ],
+    "subcategories": [
+      {
+        "category": "accommodation",
+        "subcategory": "apartment",
+        "osm_type": "node",
+        "places": 647
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "apartment",
+        "osm_type": "way",
+        "places": 69
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "camp_site",
+        "osm_type": "node",
+        "places": 162
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "camp_site",
+        "osm_type": "way",
+        "places": 25
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "chalet",
+        "osm_type": "node",
+        "places": 109
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "chalet",
+        "osm_type": "way",
+        "places": 50
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "guest_house",
+        "osm_type": "node",
+        "places": 1634
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "guest_house",
+        "osm_type": "relation",
+        "places": 2
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "guest_house",
+        "osm_type": "way",
+        "places": 356
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "hostel",
+        "osm_type": "node",
+        "places": 1078
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "hostel",
+        "osm_type": "way",
+        "places": 52
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "hotel",
+        "osm_type": "node",
+        "places": 5071
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "hotel",
+        "osm_type": "relation",
+        "places": 21
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "hotel",
+        "osm_type": "way",
+        "places": 1221
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "motel",
+        "osm_type": "node",
+        "places": 1085
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "motel",
+        "osm_type": "way",
+        "places": 17
+      },
+      {
+        "category": "accommodation",
+        "subcategory": "resort",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "aircraft",
+        "osm_type": "node",
+        "places": 39
+      },
+      {
+        "category": "attraction",
+        "subcategory": "airplane",
+        "osm_type": "way",
+        "places": 9
+      },
+      {
+        "category": "attraction",
+        "subcategory": "aquarium",
+        "osm_type": "node",
+        "places": 3
+      },
+      {
+        "category": "attraction",
+        "subcategory": "aquarium",
+        "osm_type": "relation",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "aquarium",
+        "osm_type": "way",
+        "places": 5
+      },
+      {
+        "category": "attraction",
+        "subcategory": "arch_gate",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "archaeological_site",
+        "osm_type": "node",
+        "places": 21
+      },
+      {
+        "category": "attraction",
+        "subcategory": "archaeological_site",
+        "osm_type": "way",
+        "places": 22
+      },
+      {
+        "category": "attraction",
+        "subcategory": "attraction",
+        "osm_type": "node",
+        "places": 1247
+      },
+      {
+        "category": "attraction",
+        "subcategory": "attraction",
+        "osm_type": "relation",
+        "places": 9
+      },
+      {
+        "category": "attraction",
+        "subcategory": "attraction",
+        "osm_type": "way",
+        "places": 224
+      },
+      {
+        "category": "attraction",
+        "subcategory": "battlefield",
+        "osm_type": "node",
+        "places": 14
+      },
+      {
+        "category": "attraction",
+        "subcategory": "battlefield",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "beach",
+        "osm_type": "node",
+        "places": 50
+      },
+      {
+        "category": "attraction",
+        "subcategory": "beach",
+        "osm_type": "relation",
+        "places": 55
+      },
+      {
+        "category": "attraction",
+        "subcategory": "beach",
+        "osm_type": "way",
+        "places": 573
+      },
+      {
+        "category": "attraction",
+        "subcategory": "bomb_crater",
+        "osm_type": "node",
+        "places": 15
+      },
+      {
+        "category": "attraction",
+        "subcategory": "boundary_stone",
+        "osm_type": "node",
+        "places": 254
+      },
+      {
+        "category": "attraction",
+        "subcategory": "building",
+        "osm_type": "relation",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "building",
+        "osm_type": "way",
+        "places": 44
+      },
+      {
+        "category": "attraction",
+        "subcategory": "cannon",
+        "osm_type": "node",
+        "places": 49
+      },
+      {
+        "category": "attraction",
+        "subcategory": "castle",
+        "osm_type": "node",
+        "places": 32
+      },
+      {
+        "category": "attraction",
+        "subcategory": "castle",
+        "osm_type": "relation",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "castle",
+        "osm_type": "way",
+        "places": 14
+      },
+      {
+        "category": "attraction",
+        "subcategory": "castle_wall",
+        "osm_type": "way",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "cave_entrance",
+        "osm_type": "node",
+        "places": 236
+      },
+      {
+        "category": "attraction",
+        "subcategory": "cave_entrance",
+        "osm_type": "way",
+        "places": 3
+      },
+      {
+        "category": "attraction",
+        "subcategory": "charcoal_pile",
+        "osm_type": "node",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "city_gate",
+        "osm_type": "node",
+        "places": 23
+      },
+      {
+        "category": "attraction",
+        "subcategory": "city_gate",
+        "osm_type": "relation",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "city_gate",
+        "osm_type": "way",
+        "places": 83
+      },
+      {
+        "category": "attraction",
+        "subcategory": "citywalls",
+        "osm_type": "relation",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "citywalls",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "cổng",
+        "osm_type": "node",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "di_tích_lịch_sử_quốc_gia_đặc_biệt_kim_bình",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "district",
+        "osm_type": "node",
+        "places": 6
+      },
+      {
+        "category": "attraction",
+        "subcategory": "exhibit",
+        "osm_type": "node",
+        "places": 4
+      },
+      {
+        "category": "attraction",
+        "subcategory": "fort",
+        "osm_type": "node",
+        "places": 3
+      },
+      {
+        "category": "attraction",
+        "subcategory": "fort",
+        "osm_type": "relation",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "fort",
+        "osm_type": "way",
+        "places": 7
+      },
+      {
+        "category": "attraction",
+        "subcategory": "garden",
+        "osm_type": "node",
+        "places": 30
+      },
+      {
+        "category": "attraction",
+        "subcategory": "garden",
+        "osm_type": "relation",
+        "places": 13
+      },
+      {
+        "category": "attraction",
+        "subcategory": "garden",
+        "osm_type": "way",
+        "places": 1115
+      },
+      {
+        "category": "attraction",
+        "subcategory": "gate",
+        "osm_type": "node",
+        "places": 8
+      },
+      {
+        "category": "attraction",
+        "subcategory": "heritage",
+        "osm_type": "way",
+        "places": 3
+      },
+      {
+        "category": "attraction",
+        "subcategory": "heritage_building",
+        "osm_type": "way",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "house",
+        "osm_type": "node",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "locomotive",
+        "osm_type": "node",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "manor",
+        "osm_type": "node",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "manor",
+        "osm_type": "way",
+        "places": 6
+      },
+      {
+        "category": "attraction",
+        "subcategory": "memorial",
+        "osm_type": "node",
+        "places": 408
+      },
+      {
+        "category": "attraction",
+        "subcategory": "memorial",
+        "osm_type": "relation",
+        "places": 3
+      },
+      {
+        "category": "attraction",
+        "subcategory": "memorial",
+        "osm_type": "way",
+        "places": 79
+      },
+      {
+        "category": "attraction",
+        "subcategory": "milestone",
+        "osm_type": "node",
+        "places": 3
+      },
+      {
+        "category": "attraction",
+        "subcategory": "military",
+        "osm_type": "node",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "missile",
+        "osm_type": "node",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "monument",
+        "osm_type": "node",
+        "places": 388
+      },
+      {
+        "category": "attraction",
+        "subcategory": "monument",
+        "osm_type": "relation",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "monument",
+        "osm_type": "way",
+        "places": 130
+      },
+      {
+        "category": "attraction",
+        "subcategory": "museum",
+        "osm_type": "node",
+        "places": 213
+      },
+      {
+        "category": "attraction",
+        "subcategory": "museum",
+        "osm_type": "relation",
+        "places": 6
+      },
+      {
+        "category": "attraction",
+        "subcategory": "museum",
+        "osm_type": "way",
+        "places": 176
+      },
+      {
+        "category": "attraction",
+        "subcategory": "nature_reserve",
+        "osm_type": "node",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "nature_reserve",
+        "osm_type": "relation",
+        "places": 8
+      },
+      {
+        "category": "attraction",
+        "subcategory": "nature_reserve",
+        "osm_type": "way",
+        "places": 9
+      },
+      {
+        "category": "attraction",
+        "subcategory": "park",
+        "osm_type": "node",
+        "places": 205
+      },
+      {
+        "category": "attraction",
+        "subcategory": "park",
+        "osm_type": "relation",
+        "places": 48
+      },
+      {
+        "category": "attraction",
+        "subcategory": "park",
+        "osm_type": "way",
+        "places": 4144
+      },
+      {
+        "category": "attraction",
+        "subcategory": "peak",
+        "osm_type": "node",
+        "places": 3370
+      },
+      {
+        "category": "attraction",
+        "subcategory": "pillory",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "place_of_worship",
+        "osm_type": "node",
+        "places": 2879
+      },
+      {
+        "category": "attraction",
+        "subcategory": "place_of_worship",
+        "osm_type": "relation",
+        "places": 22
+      },
+      {
+        "category": "attraction",
+        "subcategory": "place_of_worship",
+        "osm_type": "way",
+        "places": 4685
+      },
+      {
+        "category": "attraction",
+        "subcategory": "quarter",
+        "osm_type": "node",
+        "places": 8
+      },
+      {
+        "category": "attraction",
+        "subcategory": "ruins",
+        "osm_type": "node",
+        "places": 83
+      },
+      {
+        "category": "attraction",
+        "subcategory": "ruins",
+        "osm_type": "way",
+        "places": 58
+      },
+      {
+        "category": "attraction",
+        "subcategory": "rune_stone",
+        "osm_type": "node",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "stone",
+        "osm_type": "node",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "tank",
+        "osm_type": "node",
+        "places": 7
+      },
+      {
+        "category": "attraction",
+        "subcategory": "tank",
+        "osm_type": "way",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "theme_park",
+        "osm_type": "node",
+        "places": 18
+      },
+      {
+        "category": "attraction",
+        "subcategory": "theme_park",
+        "osm_type": "relation",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "theme_park",
+        "osm_type": "way",
+        "places": 35
+      },
+      {
+        "category": "attraction",
+        "subcategory": "tomb",
+        "osm_type": "node",
+        "places": 48
+      },
+      {
+        "category": "attraction",
+        "subcategory": "tomb",
+        "osm_type": "relation",
+        "places": 4
+      },
+      {
+        "category": "attraction",
+        "subcategory": "tomb",
+        "osm_type": "way",
+        "places": 51
+      },
+      {
+        "category": "attraction",
+        "subcategory": "vehicle",
+        "osm_type": "node",
+        "places": 3
+      },
+      {
+        "category": "attraction",
+        "subcategory": "viewpoint",
+        "osm_type": "node",
+        "places": 1360
+      },
+      {
+        "category": "attraction",
+        "subcategory": "viewpoint",
+        "osm_type": "way",
+        "places": 7
+      },
+      {
+        "category": "attraction",
+        "subcategory": "waterfall",
+        "osm_type": "node",
+        "places": 349
+      },
+      {
+        "category": "attraction",
+        "subcategory": "waterfall",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "wayside_cross",
+        "osm_type": "node",
+        "places": 4
+      },
+      {
+        "category": "attraction",
+        "subcategory": "wayside_cross",
+        "osm_type": "way",
+        "places": 1
+      },
+      {
+        "category": "attraction",
+        "subcategory": "wayside_shrine",
+        "osm_type": "node",
+        "places": 59
+      },
+      {
+        "category": "attraction",
+        "subcategory": "wayside_shrine",
+        "osm_type": "way",
+        "places": 13
+      },
+      {
+        "category": "attraction",
+        "subcategory": "wreck",
+        "osm_type": "node",
+        "places": 2
+      },
+      {
+        "category": "attraction",
+        "subcategory": "yes",
+        "osm_type": "node",
+        "places": 163
+      },
+      {
+        "category": "attraction",
+        "subcategory": "yes",
+        "osm_type": "way",
+        "places": 19
+      },
+      {
+        "category": "attraction",
+        "subcategory": "zoo",
+        "osm_type": "node",
+        "places": 7
+      },
+      {
+        "category": "attraction",
+        "subcategory": "zoo",
+        "osm_type": "way",
+        "places": 11
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "cafe",
+        "osm_type": "node",
+        "places": 9046
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "cafe",
+        "osm_type": "relation",
+        "places": 2
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "cafe",
+        "osm_type": "way",
+        "places": 667
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "fast_food",
+        "osm_type": "node",
+        "places": 1591
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "fast_food",
+        "osm_type": "way",
+        "places": 109
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "food_court",
+        "osm_type": "node",
+        "places": 169
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "food_court",
+        "osm_type": "way",
+        "places": 27
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "ice_cream",
+        "osm_type": "node",
+        "places": 171
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "ice_cream",
+        "osm_type": "way",
+        "places": 16
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "restaurant",
+        "osm_type": "node",
+        "places": 11338
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "restaurant",
+        "osm_type": "relation",
+        "places": 2
+      },
+      {
+        "category": "food_and_drink",
+        "subcategory": "restaurant",
+        "osm_type": "way",
+        "places": 1191
+      }
+    ],
+    "osm_types": [
+      {
+        "osm_type": "node",
+        "places": 43726
+      },
+      {
+        "osm_type": "relation",
+        "places": 205
+      },
+      {
+        "osm_type": "way",
+        "places": 15339
+      }
+    ],
+    "geometry_types": [
+      {
+        "geometry_type": "ST_LineString",
+        "places": 14
+      },
+      {
+        "geometry_type": "ST_MultiPolygon",
+        "places": 50
+      },
+      {
+        "geometry_type": "ST_Point",
+        "places": 43726
+      },
+      {
+        "geometry_type": "ST_Polygon",
+        "places": 15479
+      },
+      {
+        "geometry_type": null,
+        "places": 1
+      }
+    ],
+    "duplicates": [],
+    "missing_geometry": [
+      {
+        "osm_type": "relation",
+        "osm_id": 6247440,
+        "name": "ປ່າສະຫງວນແຫ່ງຊາດ ນ້ຳແອດ"
+      }
+    ],
+    "wkt_sample": [
+      {
+        "osm_type": "node",
+        "osm_id": 104770283,
+        "name": "Cửa Hàng Bò Nầm Nướng",
+        "latitude": 21.0390983,
+        "longitude": 105.8480778,
+        "wkt": "POINT (105.8480778 21.0390983)"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 106093998,
+        "name": "Pezzi Coffee & Grills",
+        "latitude": 21.0349669,
+        "longitude": 105.8147864,
+        "wkt": "POINT (105.8147864 21.0349669)"
+      },
+      {
+        "osm_type": "node",
+        "osm_id": 264318945,
+        "name": null,
+        "latitude": 23.237323,
+        "longitude": 105.4184222,
+        "wkt": "POINT (105.4184222 23.237323)"
+      }
+    ],
+    "snapshots": [
+      {
+        "snapshot_id": "6125490626144385663",
+        "parent_id": null,
+        "committed_at": "2026-12-14 10:14:30.714000+00:00",
+        "summary": {
+          "spark.app.id": "app-20261214101125-0000",
+          "osm.rows-updated": "59270",
+          "osm.input-rows": "59270",
+          "manifests-created": "1",
+          "manifests-kept": "0",
+          "manifests-replaced": "0",
+          "osm.snapshot-at": "2026-12-13T21:20:59+00:00",
+          "osm.bronze-manifest": "bronze/_manifests/osm/b_osm_38654abaf14b5da8f5a9215b6fe6a6ce824edcfde2f1ff625d8fccb6a7282ce0.json",
+          "osm.raw-sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+          "osm.bronze-manifest-sha256": "772139e313560030d54b1cf88e267b24efbefed8b04b5f78e9e44a95f1dceb66",
+          "silver.build-id": "60b0e7a7d40b72de0ada04e69ee92c01eccf8a1d83533630e00d98fa50b5328d",
+          "added-data-files": "2",
+          "added-records": "59270",
+          "added-files-size": "6377927",
+          "changed-partition-count": "1",
+          "total-records": "59270",
+          "total-files-size": "6377927",
+          "total-data-files": "2",
+          "total-delete-files": "0",
+          "total-position-deletes": "0",
+          "total-equality-deletes": "0",
+          "engine-version": "3.5.9",
+          "app-id": "app-20261214101125-0000",
+          "engine-name": "spark",
+          "iceberg-version": "Apache Iceberg 1.12.0 (commit 212aa894e919ff9fdf89160da4aadcbe6858ac01)",
+          "app-name": "g01-iceberg-smoke"
+        }
+      },
+      {
+        "snapshot_id": "1550204582005318348",
+        "parent_id": "6125490626144385663",
+        "committed_at": "2026-12-14 10:23:41.857000+00:00",
+        "summary": {
+          "spark.app.id": "app-20261214102157-0003",
+          "osm.rows-updated": "185",
+          "osm.input-rows": "59270",
+          "manifests-created": "2",
+          "manifests-kept": "0",
+          "manifests-replaced": "1",
+          "osm.snapshot-at": "2026-12-13T21:20:59+00:00",
+          "osm.bronze-manifest": "bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json",
+          "osm.raw-sha256": "fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07",
+          "osm.bronze-manifest-sha256": "61378468ee1d608d295362011d36d65359025450784e2dfd72491f1c3b8052b9",
+          "silver.build-id": "fab0d613a75a69bd58ce353db50b9180bbae2942075957b4dd3d4e2dce4f261e",
+          "added-data-files": "2",
+          "deleted-data-files": "2",
+          "added-records": "59270",
+          "deleted-records": "59270",
+          "added-files-size": "6504421",
+          "removed-files-size": "6377927",
+          "changed-partition-count": "1",
+          "total-records": "59270",
+          "total-files-size": "6504421",
+          "total-data-files": "2",
+          "total-delete-files": "0",
+          "total-position-deletes": "0",
+          "total-equality-deletes": "0",
+          "engine-version": "3.5.9",
+          "app-id": "app-20261214102157-0003",
+          "engine-name": "spark",
+          "iceberg-version": "Apache Iceberg 1.12.0 (commit 212aa894e919ff9fdf89160da4aadcbe6858ac01)",
+          "app-name": "g01-iceberg-smoke"
+        }
+      }
+    ],
+    "ddl": [
+      {
+        "Create Table": "CREATE TABLE travel.silver_v2.osm_place (\n   osm_id bigint NOT NULL,\n   osm_type varchar NOT NULL,\n   name varchar,\n   name_vi varchar,\n   name_en varchar,\n   category varchar NOT NULL,\n   subcategory varchar,\n   latitude double,\n   longitude double,\n   geometry varbinary,\n   address varchar,\n   tags map(varchar, varchar),\n   osm_updated_at timestamp(6) with time zone,\n   collected_at timestamp(6) with time zone NOT NULL\n)\nWITH (\n   compression_codec = 'ZSTD',\n   format = 'PARQUET',\n   format_version = 2,\n   location = 's3://travel-lakehouse/warehouse/silver_v2/osm_place'\n)"
+      }
+    ],
+    "schema_exact_14": true,
+    "no_duplicates": true
+  },
+  "status": "VERIFIED_PBF_TO_ICEBERG",
+  "bronze_paths": {
+    "bucket": "travel-lakehouse",
+    "raw_pbf": "s3://travel-lakehouse/bronze/osm/raw/sha256=fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07/source.osm.pbf",
+    "manifest": "s3://travel-lakehouse/bronze/_manifests/osm/b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99.json",
+    "parquet": [
+      "s3://travel-lakehouse/bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00000.parquet",
+      "s3://travel-lakehouse/bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00001.parquet",
+      "s3://travel-lakehouse/bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00002.parquet",
+      "s3://travel-lakehouse/bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00003.parquet",
+      "s3://travel-lakehouse/bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00004.parquet",
+      "s3://travel-lakehouse/bronze/osm/place/ingest_date=2026-12-14/batch_id=b_osm_2f67cc8a1d6d3f2c61506421c7fa3a5e80b8aab48fc1b56156e202b11e098b99/part-00005.parquet"
+    ]
+  },
+  "completed_at": "2026-12-14T17:40:52.373100+07:00"
+}

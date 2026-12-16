@@ -13,6 +13,19 @@ crawler = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(crawler)
 
 
+@pytest.fixture
+def keyword_file(tmp_path):
+    path = tmp_path / "keywords.csv"
+    path.write_text(
+        "keyword_id,keyword,province\n"
+        "1,Núi Ngũ Hành Sơn Da Nang,Đà Nẵng\n"
+        "11,Hồ Hoàn Kiếm Ha Noi,Hà Nội\n"
+        "293,Đà Lạt Lam Dong,Lâm Đồng\n",
+        encoding="utf-8",
+    )
+    return path
+
+
 @pytest.mark.parametrize(
     "raw,expected",
     [
@@ -34,16 +47,20 @@ def test_counts_preserve_unknown(raw, expected):
     assert crawler.parse_count(raw) == expected
 
 
-def test_keywords_retain_original_ids_and_explicit_province():
-    rows = crawler.load_keywords(ROOT / "ingestion/tiktok/key_word.csv")
-    assert len(rows) == 293
-    assert len({r["keyword_id"] for r in rows}) == 293
+def test_keywords_retain_original_ids_and_explicit_province(keyword_file):
+    rows = crawler.load_keywords(keyword_file)
+    assert len(rows) == 3
+    assert len({r["keyword_id"] for r in rows}) == 3
     assert rows[0] == {
         "keyword_id": "1",
         "keyword": "Núi Ngũ Hành Sơn Da Nang",
         "province": "Đà Nẵng",
+        "province_id": "da-nang",
+        "destination_id": 14,
     }
-    assert rows[20]["province"] == "Hà Nội"
+    assert rows[1]["province"] == "Hà Nội"
+    assert rows[2]["province_id"] == "lam-dong"
+    assert rows[2]["destination_id"] == 37
     assert rows[-1]["keyword_id"] == "293"
 
 
@@ -97,8 +114,10 @@ def test_external_links_rejected(url):
     assert crawler.video_id(url) is None
 
 
-def test_plan_is_offline_and_does_not_create_output(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", [str(PATH), "--keyword-id", "1"])
+def test_plan_is_offline_and_does_not_create_output(monkeypatch, capsys, keyword_file):
+    monkeypatch.setattr(
+        sys, "argv", [str(PATH), "--keywords", str(keyword_file), "--keyword-id", "1"]
+    )
     crawler.main()
     report = json.loads(capsys.readouterr().out)
     assert report["mode"] == "PLAN"
@@ -266,8 +285,10 @@ def test_extend_resume_rejects_mapping_and_limit_changes():
         )
 
 
-def test_resume_extension_plan_never_rewrites_batch(tmp_path, monkeypatch, capsys):
-    keys = crawler.load_keywords(ROOT / "ingestion/tiktok/key_word.csv")
+def test_resume_extension_plan_never_rewrites_batch(
+    tmp_path, monkeypatch, capsys, keyword_file
+):
+    keys = crawler.load_keywords(keyword_file)
     path = tmp_path / "batch.json"
     batch = {
         "run": {
@@ -285,10 +306,45 @@ def test_resume_extension_plan_never_rewrites_batch(tmp_path, monkeypatch, capsy
     crawler.save_batch(path, batch)
     before = path.read_bytes()
     monkeypatch.setattr(
-        sys, "argv", [str(PATH), "--resume", str(path), "--keyword-id", "11"]
+        sys,
+        "argv",
+        [
+            str(PATH),
+            "--keywords",
+            str(keyword_file),
+            "--resume",
+            str(path),
+            "--keyword-id",
+            "11",
+        ],
     )
     crawler.main()
     result = json.loads(capsys.readouterr().out)
     assert [r["keyword_id"] for r in result["config"]["keywords"]] == ["1", "11"]
     assert path.read_bytes() == before
     assert result["output"] == str(path.resolve())
+
+
+def test_resume_adds_ids_without_changing_collected_data():
+    geography = crawler.load_geography()
+    keyword = {"keyword_id": "1", "keyword": "a", "province": "Đà Nẵng"}
+    batch = {
+        "run": {"config": {"keywords": [keyword.copy()]}, "status": "partial"},
+        "associations": [{**keyword, "video_id": "123", "observation_id": "o1"}],
+        "observations": [{"video_id": "123", "like_count": None}],
+        "completed_keyword_ids": ["1"],
+        "errors": [{"error": "saved"}],
+    }
+    original = json.loads(json.dumps(batch))
+    crawler.enrich_checkpoint(batch, geography)
+    assert batch["associations"][0]["destination_id"] == 14
+    assert batch["run"]["config"]["keywords"][0]["province_id"] == "da-nang"
+    for name in ("observations", "completed_keyword_ids", "errors"):
+        assert batch[name] == original[name]
+    assert batch["run"]["status"] == "partial"
+    first = json.dumps(batch, sort_keys=True)
+    crawler.enrich_checkpoint(batch, geography)
+    assert json.dumps(batch, sort_keys=True) == first
+    batch["associations"][0]["destination_id"] = 78
+    with pytest.raises(ValueError, match="Conflicting"):
+        crawler.enrich_checkpoint(batch, geography)

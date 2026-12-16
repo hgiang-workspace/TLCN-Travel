@@ -1,0 +1,37 @@
+version: osm-place-rules-v1
+excluded_keys: [highway, junction, power]
+ignored_values: ['', 'no', 'false', '0']
+# First matching rule wins, including within the same category.
+rules:
+  - category: accommodation
+    key: tourism
+    values: [hotel, guest_house, hostel, motel, resort, apartment, camp_site, chalet]
+  - category: food_and_drink
+    key: amenity
+    values: [restaurant, cafe, fast_food, food_court, ice_cream]
+  - category: attraction
+    key: tourism
+    values: [attraction, museum, viewpoint, theme_park, zoo, aquarium]
+  - category: attraction
+    key: historic
+    values: ['*']
+  - category: attraction
+    key: natural
+    values: [beach, peak, cave_entrance]
+  - category: attraction
+    key: leisure
+    values: [park, garden, nature_reserve]
+  - category: attraction
+    key: waterway
+    values: [waterfall]
+  - category: attraction
+    key: amenity
+    values: [place_of_worship]
+address_components:
+  - [addr:housenumber, addr:street]
+  - [addr:suburb]
+  - [addr:district]
+  - [addr:city]
+  - [addr:province]
+  - [addr:postcode]
+  - [addr:country]

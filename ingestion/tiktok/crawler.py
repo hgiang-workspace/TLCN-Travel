@@ -21,6 +21,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urlsplit
 
+from travel_intelligence.ingestion.tiktok_geography import (
+    ALIASES,
+    DESTINATIONS,
+    PROVINCES,
+    enrich_checkpoint,
+    load_geography,
+)
+
 ROOT = Path(__file__).resolve().parent
 LOGGER = logging.getLogger(__name__)
 MANUAL_VERIFICATION_TIMEOUT = 300
@@ -61,7 +69,8 @@ def video_id(url: str) -> str | None:
     return match[1] if match else None
 
 
-def load_keywords(path: Path) -> list[dict[str, str]]:
+def load_keywords(path: Path, geography=None) -> list[dict[str, Any]]:
+    geography = geography or load_geography()
     with path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"keyword_id", "keyword", "province"}
@@ -76,7 +85,7 @@ def load_keywords(path: Path) -> list[dict[str, str]]:
                     f"Missing fields or duplicate keyword_id at line {number}"
                 )
             seen.add(row["keyword_id"])
-            rows.append(row)
+            rows.append(geography.enrich(row))
     if not rows:
         raise ValueError("Empty keyword file")
     return rows
@@ -425,6 +434,9 @@ def main() -> None:
     global MANUAL_VERIFICATION_TIMEOUT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keywords", type=Path, default=ROOT / "key_word.csv")
+    parser.add_argument("--provinces", type=Path, default=PROVINCES)
+    parser.add_argument("--destinations", type=Path, default=DESTINATIONS)
+    parser.add_argument("--province-aliases", type=Path, default=ALIASES)
     parser.add_argument("--keyword-id", action="append")
     parser.add_argument("--limit-keywords", type=int, default=1)
     parser.add_argument("--max-videos", type=int, default=10)
@@ -449,7 +461,8 @@ def main() -> None:
         parser.error(
             "Use 1..100 videos, 0..100 comments, positive keyword limit, delay >=3"
         )
-    all_keywords = load_keywords(args.keywords)
+    geography = load_geography(args.provinces, args.destinations, args.province_aliases)
+    all_keywords = load_keywords(args.keywords, geography)
     if args.keyword_id:
         available = {row["keyword_id"] for row in all_keywords}
         if not set(args.keyword_id) <= available:
@@ -473,6 +486,7 @@ def main() -> None:
         config["refresh_source_sha256"] = hashlib.sha256(seed_bytes).hexdigest()
     if args.resume:
         batch = json.loads(args.resume.read_text(encoding="utf-8"))
+        batch = enrich_checkpoint(batch, geography)
         previous_ids = {row["keyword_id"] for row in batch["run"]["config"]["keywords"]}
         try:
             config = extend_resume_config(batch["run"]["config"], config)
@@ -510,6 +524,7 @@ def main() -> None:
                 "started_at": utc_now(),
                 "config": config,
                 "status": "planned",
+                "geography_mapping": geography.metadata,
                 "keyword_file_sha256": hashlib.sha256(
                     args.keywords.read_bytes()
                 ).hexdigest(),

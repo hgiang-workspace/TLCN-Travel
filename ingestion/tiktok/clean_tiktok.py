@@ -5,6 +5,8 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from travel_intelligence.ingestion.tiktok_geography import FIELDS, load_geography
+
 
 def parse_time(value):
     if not isinstance(value, str):
@@ -45,6 +47,15 @@ def main():
 
     observations = batch["observations"]
     associations = batch["associations"]
+    annotated = any(name in row for row in associations for name in FIELDS)
+    geography = load_geography() if annotated else None
+    if (
+        geography is not None
+        and batch["run"].get("geography_mapping") != geography.metadata
+    ):
+        raise ValueError("Raw TikTok geography metadata differs from the catalogs")
+    if geography is None and batch["run"].get("geography_mapping"):
+        raise ValueError("Raw TikTok geography IDs are missing")
 
     latest = {}
     observation_index = {}
@@ -93,9 +104,9 @@ def main():
                     ensure_ascii=False,
                     separators=(",", ":"),
                 )
-                comment_key = "local:" + hashlib.sha256(
-                    payload.encode("utf-8")
-                ).hexdigest()
+                comment_key = (
+                    "local:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
+                )
                 basis = "exact_author_text_within_video"
 
             identity = (platform, video_id, comment_key)
@@ -140,11 +151,14 @@ def main():
 
         key = (observed["platform"], video_id, keyword_id)
         mapping = (keyword, province)
+        ids = geography.validate(association) if geography is not None else {}
 
         if key in links:
             saved = links[key]
             if (saved["keyword"], saved["province"]) != mapping:
                 raise ValueError(f"Mapping thay doi cho keyword {keyword_id}")
+            if any(saved.get(name) != value for name, value in ids.items()):
+                raise ValueError(f"Geography IDs changed for keyword {keyword_id}")
         else:
             links[key] = {
                 "platform": observed["platform"],
@@ -154,15 +168,14 @@ def main():
                 "province": province,
                 "province_role": "search_target_not_verified_video_location",
                 "observation_ids": [],
+                **ids,
             }
 
         evidence = links[key]["observation_ids"]
         if observation_id not in evidence:
             evidence.append(observation_id)
 
-    linked_videos = {
-        (row["platform"], row["video_id"]) for row in links.values()
-    }
+    linked_videos = {(row["platform"], row["video_id"]) for row in links.values()}
     if set(latest) - linked_videos:
         raise ValueError("Co video khong co lien ket keyword")
 
@@ -174,9 +187,7 @@ def main():
     for key in sorted(latest):
         original = latest[key][1]
         video = {
-            field: value
-            for field, value in original.items()
-            if field != "comments"
+            field: value for field, value in original.items() if field != "comments"
         }
 
         for field in (
@@ -195,9 +206,7 @@ def main():
             video["share_count"],
         ]
         video["total_engagement"] = (
-            sum(components)
-            if all(value is not None for value in components)
-            else None
+            sum(components) if all(value is not None for value in components) else None
         )
         video["relevance_status"] = "unreviewed"
         video["unique_collected_comment_count"] = comment_counts[key]
@@ -211,6 +220,7 @@ def main():
             "observation_policy": "latest_per_platform_video",
             "comment_policy": "union_across_observations_then_deduplicate",
             "ready_for_publication": False,
+            **({"geography_mapping": geography.metadata} if geography else {}),
         },
         "videos": videos,
         "associations": [links[key] for key in sorted(links)],
@@ -228,17 +238,22 @@ def main():
     with args.output.open("x", encoding="utf-8") as handle:
         handle.write(payload + "\n")
 
-    print(json.dumps({
-        "input_observations": len(observations),
-        "unique_videos": len(videos),
-        "keyword_links": len(links),
-        "input_comment_occurrences": comment_occurrences,
-        "unique_collected_comments": len(comments),
-        "videos_with_complete_engagement": sum(
-            video["total_engagement"] is not None for video in videos
-        ),
-        "output": str(args.output),
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "input_observations": len(observations),
+                "unique_videos": len(videos),
+                "keyword_links": len(links),
+                "input_comment_occurrences": comment_occurrences,
+                "unique_collected_comments": len(comments),
+                "videos_with_complete_engagement": sum(
+                    video["total_engagement"] is not None for video in videos
+                ),
+                "output": str(args.output),
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

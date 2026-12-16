@@ -2,6 +2,11 @@
 ARG SPARK_BASE_IMAGE=travel-lakehouse-g01-spark:latest
 FROM ${SPARK_BASE_IMAGE}
 USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends osmium-tool \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /var/lib/travel-osm \
+    && chown 185:185 /var/lib/travel-osm
 ENV DAGSTER_HOME=/opt/dagster/home \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -17,10 +22,12 @@ ENV PATH=/opt/dagster/venv/bin:/opt/spark/bin:${PATH} \
     PYSPARK_PYTHON=/usr/local/bin/python3.11 \
     PYSPARK_DRIVER_PYTHON=/opt/dagster/venv/bin/python
 COPY src/travel_intelligence ./src/travel_intelligence
+COPY ingestion/schemas ./ingestion/schemas
+COPY ingestion/collectors/openmeteo/province_long_lat.csv ./ingestion/collectors/openmeteo/province_long_lat.csv
 COPY orchestration ./orchestration
 COPY scripts ./scripts
 COPY configs ./configs
-COPY artifacts/geography/vietnam-adm1-hdx-2020.geojson artifacts/geography/vietnam-adm1-hdx-2020-crosswalk.csv ./artifacts/geography/
+COPY artifacts/geography/vietnam-adm1-hdx-2020.geojson artifacts/geography/vietnam-adm1-hdx-2020-crosswalk.csv artifacts/geography/vietnam-adm1-hdx-2020.metadata.json ./artifacts/geography/
 COPY infra/spark/sql ./infra/spark/sql
 COPY infra/dagster/dagster.yaml infra/dagster/workspace.yaml /opt/dagster/home/
 COPY infra/dagster/init_metadata.py infra/dagster/init_home.py ./

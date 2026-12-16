@@ -42,7 +42,11 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
         tables += tuple(("silver_v2", table) for table in ASSET_KEYS)
         tables += tuple(("gold_v2", table) for table in GOLD_SOURCES)
         tables += tuple(
-            ("gold_v2", name) for name in ("region", "province", "destination")
+            ("gold_v2", name)
+            for name in (
+                "region", "province", "destination", "destination_boundary",
+                "osm_place_destination",
+            )
         )
     monkeypatch.setattr(ObservationResource, "discover_tables", lambda _: tables)
     loaded = defs()
@@ -53,14 +57,25 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
     expected |= {f"iceberg/gold_v2/{table}" for table in GOLD_SOURCES}
     expected |= {"iceberg/gold_v2/region", "iceberg/gold_v2/province"}
     expected.add("iceberg/gold_v2/destination")
+    boundary = dg.AssetKey(["iceberg", "gold_v2", "destination_boundary"])
+    assignment = dg.AssetKey(["iceberg", "gold_v2", "osm_place_destination"])
+    expected.update({boundary.to_user_string(), assignment.to_user_string()})
     keys = [
         key.to_user_string()
         for asset in assets
         for key in (asset.keys if isinstance(asset, dg.AssetsDefinition) else {asset.key})
     ]
-    assert set(keys) == expected | {"bronze_ingestion", "qdrant_generation"}
+    from orchestration.dagster.osm_assets import OSM_KEYS
+    assert set(keys) == expected | {"bronze_ingestion", "qdrant_generation"} | {
+        key.to_user_string() for key in OSM_KEYS
+    }
     assert len(keys) == len(set(keys))
     assert {job.name for job in loaded.jobs} == {
+        "osm_pipeline",
+        "osm_geography_pipeline",
+        "load_osm_geographic_assignment",
+        "ingest_osm_bronze",
+        "load_osm_silver",
         "observe_current_v2",
         "import_bronze",
         "plan_gold",
@@ -107,6 +122,16 @@ def test_definitions_one_asset_per_physical_table(monkeypatch, created):
         for asset in assets if isinstance(asset, dg.AssetsDefinition)
         for key, parents in asset.asset_deps.items()
     }
+    refs = {destination, dg.AssetKey(["iceberg", "gold_v2", "province"])}
+    assert deps[boundary] == refs | {OSM_KEYS[0]}
+    assert deps[assignment] == refs | {boundary, OSM_KEYS[-1]}
+    for name, selection in [
+        ("osm_geography_pipeline", {boundary, assignment}),
+        ("load_osm_geographic_assignment", {assignment}),
+    ]:
+        geography_job = loaded.resolve_job_def(name)
+        assert geography_job.asset_layer.executable_asset_keys == selection
+        dg.validate_run_config(geography_job, {})
     assert deps[video] == {bronze}
     assert deps[comment] == {bronze, video}
     assert deps[route] == {bronze}

@@ -4,14 +4,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from travel_intelligence.api.config import dashboard_gold_pin
+from travel_intelligence.api.config import dashboard_gold_pin, rewrite_dashboard_sql
 from travel_intelligence.api.database import GoldReadinessError
 
 router = APIRouter(prefix="/api/v1/trends", tags=["trends"])
 
 def fetch(request, sql, parameters):
     try:
-        return request.app.state.database.fetch_all(sql, parameters)
+        return request.app.state.database.fetch_all(rewrite_dashboard_sql(request, "trends", sql), parameters)
     except GoldReadinessError as exc:
         raise HTTPException(
             status_code=503,
@@ -32,7 +32,7 @@ def metadata(snapshot, build):
 
 @router.get("/series")
 def series(request: Request):
-    snapshot, build = dashboard_gold_pin("TRENDS")
+    snapshot, build = dashboard_gold_pin("TRENDS", request)
     sql = """
         SELECT normalization_group, geo_id, geo_name, keyword,
                search_geo, request_start, request_end,
@@ -61,7 +61,7 @@ def monthly(
         str, Query(pattern=r"^[0-9a-f]{64}$")
     ],
 ):
-    snapshot, build = dashboard_gold_pin("TRENDS")
+    snapshot, build = dashboard_gold_pin("TRENDS", request)
     sql = """
         SELECT period_start, interest_score, geo_id, geo_name,
                keyword, search_geo, normalization_group,

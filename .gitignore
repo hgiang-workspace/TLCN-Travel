@@ -18,3 +18,4 @@ data/
 .*
 !.env.example
 ingestion/google_trend/raw/*
+output/attraction_images/

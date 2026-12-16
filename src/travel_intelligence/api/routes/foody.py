@@ -8,6 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request
 
 from travel_intelligence.api.database import GoldReadinessError
+from travel_intelligence.api.config import current_release, rewrite_dashboard_sql
 from travel_intelligence.gold.foody_map import aggregate, province_summary
 
 router = APIRouter(prefix="/api/v1/foody", tags=["foody"])
@@ -21,8 +22,9 @@ PROVINCE_SNAPSHOT_ID = 5295054978923173198
 
 @router.get("/map")
 def map_data(request: Request):
-    build = os.environ.get("FOODY_MAP_BUILD_ID", "")
-    snapshot = os.environ.get("FOODY_MAP_SNAPSHOT_ID", "")
+    release = current_release(request, "foody")
+    build = release["input_version"] if release else os.environ.get("FOODY_MAP_BUILD_ID", "")
+    snapshot = str(release["snapshot_id"]) if release else os.environ.get("FOODY_MAP_SNAPSHOT_ID", "")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", build) or not snapshot.isdigit():
         raise HTTPException(status_code=503, detail="Foody map release is not pinned")
     sql = """
@@ -35,7 +37,7 @@ def map_data(request: Request):
         ORDER BY province_id, name, observation_sk
     """
     try:
-        rows = request.app.state.database.fetch_all(sql, [int(snapshot), build])
+        rows = request.app.state.database.fetch_all(rewrite_dashboard_sql(request, "foody", sql), [int(snapshot), build])
     except GoldReadinessError as exc:
         raise HTTPException(status_code=503, detail="Foody map unavailable") from exc
     if not rows:

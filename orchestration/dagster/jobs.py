@@ -922,6 +922,10 @@ def index_qdrant():
     retry_policy=dg.RetryPolicy(max_retries=0),
 )
 def bronze_importing(context):
+    return run_bronze_import(context, context.op_config)
+
+
+def run_bronze_import(context, config, *, prepared_batches=None, before_publish=None):
     from dataclasses import asdict
     from datetime import date
 
@@ -936,7 +940,6 @@ def bronze_importing(context):
         publish_bronze,
     )
 
-    config = context.op_config
     try:
         day = date.fromisoformat(config["ingest_date"])
         if day.isoformat() != config["ingest_date"]:
@@ -945,14 +948,19 @@ def bronze_importing(context):
 
         def input_path(field: str) -> Path:
             path = (root / config[field]).resolve()
-            if not path.is_relative_to(root) or not path.is_file():
+            booking_directory = (
+                field == "snapshot"
+                and config["source"] == "booking"
+                and path.is_dir()
+            )
+            if not path.is_relative_to(root) or not (path.is_file() or booking_directory):
                 raise ValueError(f"{field} must be an existing file under the input mount")
             return path
 
         path = input_path("snapshot")
         raw_path = input_path("raw_snapshot") if "raw_snapshot" in config else None
         cleaned_path = input_path("cleaned_snapshot") if "cleaned_snapshot" in config else None
-        batches = prepare_import_batches(
+        batches = prepared_batches if prepared_batches is not None else prepare_import_batches(
             config["source"], path, raw_path=raw_path, cleaned_path=cleaned_path
         )
     except Exception as error:
@@ -1015,6 +1023,8 @@ def bronze_importing(context):
         )
         for batch in batches:
             manifest_key = f"bronze/_manifests/{batch.source_id}/{batch.batch_id}.json"
+            if before_publish is not None:
+                before_publish()
             publication = publish_bronze(store, batch, ingest_date=day)
             pins = pin_bronze_objects(store, [publication.manifest_key])
             reader.verify(pins)

@@ -16,6 +16,7 @@ DDL_FILES = (
     "infra/spark/sql/gold_v2_tripadvisor_mvp_proposal.sql",
     "infra/spark/sql/gold_v2_region_province.sql",
     "infra/spark/sql/gold_v2_destination.sql",
+    "infra/spark/sql/gold_v2_osm_geography.sql",
 )
 
 
@@ -35,8 +36,8 @@ def definitions():
         if table in tables:
             raise ValueError(f"Duplicate DDL: {table}")
         tables[table] = (columns.strip(), match.group(0))
-    if len(tables) != 21:
-        raise ValueError("Expected repository DDL for 14 Silver and 7 Gold tables")
+    if len(tables) != 23:
+        raise ValueError("Expected repository DDL for 14 Silver and 9 Gold tables")
     return tables
 
 
@@ -44,10 +45,18 @@ def signature(schema):
     return [(f.name, f.dataType.simpleString(), f.nullable) for f in schema.fields]
 
 
-def bootstrap(spark, *, execute=False):
+def bootstrap(spark, *, execute=False, osm_geography_only=False):
     from pyspark.sql.types import StructType
 
     tables = definitions()
+    if osm_geography_only:
+        tables = {
+            name: tables[name]
+            for name in (
+                "travel.gold_v2.destination_boundary",
+                "travel.gold_v2.osm_place_destination",
+            )
+        }
     expected = {
         table: StructType.fromJson(
             json.loads(
@@ -105,10 +114,14 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--osm-geography-only", action="store_true")
     args = parser.parse_args()
     spark = build_spark()
     try:
-        print(json.dumps(bootstrap(spark, execute=args.execute), sort_keys=True))
+        result = bootstrap(
+            spark, execute=args.execute, osm_geography_only=args.osm_geography_only
+        )
+        print(json.dumps(result, sort_keys=True))
     finally:
         spark.stop()
 

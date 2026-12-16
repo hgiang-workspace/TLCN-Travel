@@ -1,0 +1,16 @@
+# Add after compose.lakehouse.yaml, compose.dagster.yaml and the existing volume
+# override. No new service; only the OSM code runtime and shared Parquet workspace.
+services:
+  dagster-code:
+    environment:
+      OSM_WORK_DIR: /var/lib/travel-osm
+    volumes:
+      - ../../data/raw:/opt/dagster/app/data/raw:ro
+      - ../../configs/osm:/opt/dagster/app/configs/osm:ro
+      - osm_work:/var/lib/travel-osm
+  spark-worker:
+    volumes:
+      - osm_work:/var/lib/travel-osm
+
+volumes:
+  osm_work:

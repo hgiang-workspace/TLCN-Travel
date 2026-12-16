@@ -12,3 +12,6 @@ pyyaml==6.0.2
 rfc8785==0.1.4
 trino==0.340.0
 pytest==8.4.2
+osmium==4.4.0
+shapely==2.2.0
+pytrends==4.9.2

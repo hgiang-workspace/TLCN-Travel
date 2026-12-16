@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from travel_intelligence.api.config import dashboard_gold_pin
+from travel_intelligence.api.config import dashboard_gold_pin, rewrite_dashboard_sql
 from travel_intelligence.api.database import GoldReadinessError
 
 router = APIRouter(prefix="/api/v1/events", tags=["events"])
@@ -16,7 +16,7 @@ def events(
         str | None, Query(min_length=1, max_length=160)
     ] = None,
 ):
-    snapshot, build = dashboard_gold_pin("EVENTS")
+    snapshot, build = dashboard_gold_pin("EVENTS", request)
     sql = """
         SELECT event_sk, geo_id, event_name, event_type_raw,
                description, province_raw, location_raw,
@@ -35,7 +35,7 @@ def events(
     sql += " ORDER BY start_date, event_name, event_sk"
 
     try:
-        items = request.app.state.database.fetch_all(sql, parameters)
+        items = request.app.state.database.fetch_all(rewrite_dashboard_sql(request, "events", sql), parameters)
     except GoldReadinessError as exc:
         raise HTTPException(
             status_code=503,

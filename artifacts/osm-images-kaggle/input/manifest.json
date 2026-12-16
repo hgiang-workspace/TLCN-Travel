@@ -1,0 +1,63 @@
+{
+  "export_id": "1e97bc15-a29c-40a5-be90-dba7b8b1725b",
+  "created_at": "2026-12-14T17:50:24.039893+00:00",
+  "snapshots": {
+    "links": 5825513177866101560,
+    "places": 1550204582005318348,
+    "boundary": 591242100120095614,
+    "destinations": 2822026262882649123,
+    "provinces": 4737323470553989188
+  },
+  "source_counts": {
+    "total_attractions": 23341,
+    "eligible": 13135,
+    "missing_name": 9851,
+    "missing_province": 801
+  },
+  "eligible_count": 13135,
+  "excluded_completed": 0,
+  "remaining_count": 13135,
+  "sort": "place_id ascending lexical",
+  "batch_size": 2000,
+  "batch_count": 5,
+  "valid_seed_images": 47,
+  "invalid_seed_images": 0,
+  "batches": {
+    "batch_0": {
+      "count": 2000,
+      "seed_images": 14,
+      "first_place_id": "node_10004148517",
+      "last_place_id": "node_1335374808"
+    },
+    "batch_1": {
+      "count": 2000,
+      "seed_images": 12,
+      "first_place_id": "node_1335374809",
+      "last_place_id": "node_4810006123"
+    },
+    "batch_2": {
+      "count": 2000,
+      "seed_images": 10,
+      "first_place_id": "node_4810813225",
+      "last_place_id": "node_7852340985"
+    },
+    "batch_3": {
+      "count": 2000,
+      "seed_images": 11,
+      "first_place_id": "node_7855250593",
+      "last_place_id": "way_1301999250"
+    },
+    "batch_4": {
+      "count": 2000,
+      "seed_images": 0,
+      "first_place_id": "way_1301999253",
+      "last_place_id": "way_381142209"
+    },
+    "fedora": {
+      "count": 3135,
+      "seed_images": 0,
+      "first_place_id": "way_381142210",
+      "last_place_id": "way_997509887"
+    }
+  }
+}

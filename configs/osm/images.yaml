@@ -1,0 +1,31 @@
+# Paths resolve from the repository root and can be overridden on the CLI.
+output_dir: output/attraction_images
+input_csv: artifacts/osm-images-kaggle/input/batches/batch_0.csv
+skip_failed_on_resume: true
+search_method: browser
+# The legacy preview CLI requires an explicit limit. --all ignores this field.
+places_limit: null
+images_per_place: 3
+request_interval_seconds: 2.0
+timeout_seconds: 30
+retries: 3
+backoff_seconds: 2.0
+max_image_bytes: 31457280
+max_image_pixels: 89478485
+max_width: 700
+jpeg_quality: 75
+min_image_side: 300
+user_agent_env: OSM_IMAGES_USER_AGENT
+google_homepage: https://www.google.com/
+browser_executable_env: OSM_IMAGES_BROWSER_EXECUTABLE
+headless: false
+result_selector: 'div[data-docid], div[data-ri]'
+original_image_selector: 'img.n3VNCb, img.iPVvYb, [role="dialog"] img'
+commons_endpoint: https://commons.wikimedia.org/w/api.php
+# Optional JSONL with image_url, source_url, license, download_allowed,
+# reuse_allowed, relevant, not_logo, and reviewer. Each record approves one image.
+license_evidence: null
+maps_homepage: https://www.google.com/maps/search/
+place_match_max_distance_km: 10
+checkpoint_compact_every: 1000
+browser_restart_every: 250

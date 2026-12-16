@@ -58,17 +58,26 @@ def load_provinces(path: Path) -> list[dict]:
     return provinces
 
 
+class GoogleTrendsAccessDenied(RuntimeError):
+    """Stop collection when Google denies automated access."""
+
+
 class PytrendsClient:
-    def __init__(self, interval: float, max_retries: int, retry_delay: float):
+    def __init__(
+        self, interval: float, max_retries: int, retry_delay: float,
+        *, stop_on_denied: bool = False,
+    ):
         self.interval = interval
         self.max_retries = max_retries
         self.retry_delay = retry_delay
         self.last_request = 0.0
         self.client = None
+        self.stop_on_denied = stop_on_denied
 
     def fetch(self, query: dict) -> dict:
         from pytrends import exceptions
         from pytrends.request import TrendReq
+        from requests.exceptions import RequestException
 
         for attempt in range(self.max_retries):
             time.sleep(max(0, self.interval - (time.monotonic() - self.last_request)))
@@ -92,9 +101,23 @@ class PytrendsClient:
                         "time": str(int(timestamp.timestamp())),
                         "value": [int(row[query["keyword"]])],
                     }
+                    if "isPartial" in frame.columns:
+                        point["isPartial"] = bool(row["isPartial"])
                     timeline.append(point)
                 return {"default": {"timelineData": timeline}}
-            except exceptions.TooManyRequestsError as exc:
+            except (exceptions.ResponseError, RequestException) as exc:
+                response = getattr(exc, "response", None)
+                status = getattr(response, "status_code", None)
+                body = getattr(response, "text", "").lower()
+                denied = status in {403, 429} or any(
+                    word in body for word in ("captcha", "unusual traffic", "/sorry/")
+                )
+                if self.stop_on_denied and denied:
+                    raise GoogleTrendsAccessDenied(
+                        f"Google Trends denied access (HTTP {status}); collection paused"
+                    ) from exc
+                if status is not None and status < 500 and status != 429:
+                    raise
                 if attempt + 1 == self.max_retries:
                     raise RuntimeError(
                         f"Không thể lấy {query['keyword']} sau "
@@ -106,7 +129,7 @@ class PytrendsClient:
                     f"(lần {attempt + 2}/{self.max_retries}).",
                     flush=True,
                 )
-                time.sleep(self.retry_delay)
+                time.sleep(self.retry_delay * 2**attempt)
         raise RuntimeError("Google Trends retry loop ended unexpectedly")
 
 

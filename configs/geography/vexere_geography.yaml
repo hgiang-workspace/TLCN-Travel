@@ -1,0 +1,13 @@
+version: vexere-route-geography-v1
+geography_version: vn63-2024-12-31
+province_only:
+  Bà Rịa: ba-ria-vung-tau
+  Biên Hòa: dong-nai
+  Long Khánh: dong-nai
+  Thủ Dầu Một: binh-duong
+  Long Xuyên: an-giang
+  Mũi Né: binh-thuan
+  Tam Kỳ: quang-nam
+  Huế: thua-thien-hue
+  Đông Hà: quang-tri
+  Vinh: nghe-an

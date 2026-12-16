@@ -1,0 +1,30 @@
+# Versioned scope reviewed against OSM 2026-12-13 and the 63-province catalog.
+pbf_sha256: fc36f230256fd4976afb099940aef5ae3c1879baf64dc5993f89847ecfa64c07
+hdx_version: vn63-hdx-2020
+crosswalk_sha256: 3525041009950610599b2bfc8dd0801a873fb497f2faef4438bbd86cea41a32b
+# All other destinations must match a province by ID and exact catalog name.
+local_destinations:
+  43: {name: "Phú Quốc", province: kien-giang, relation: 12033833, method: island_polygon, status: approved}
+  63: {name: "Vũng Tàu", province: ba-ria-vung-tau, relation: 19392153, method: historic_admin, status: approved}
+  66: {name: "Sa Pa", province: lao-cai, relation: 7097141, method: historic_admin, status: approved}
+  67: {name: "Hạ Long", province: quang-ninh, relation: 7133707, method: historic_admin, status: pending_review}
+  68: {name: "Móng Cái", province: quang-ninh, relation: 6911714, method: historic_admin, status: pending_review}
+  69: {name: "Sầm Sơn", province: thanh-hoa, relation: 7026071, method: historic_admin, status: approved}
+  70: {name: "Đồng Hới", province: quang-binh, relation: 7040812, method: historic_admin, status: approved}
+  71: {name: "Hội An", province: quang-nam, relation: 7062047, method: historic_admin, status: approved}
+  72: {name: "Quy Nhơn", province: binh-dinh, relation: 7068592, method: historic_admin, status: approved}
+  73: {name: "Tuy Hòa", province: phu-yen, relation: 7078287, method: historic_admin, status: approved}
+  74: {name: "Nha Trang", province: khanh-hoa, relation: 7081538, method: historic_admin, status: approved}
+  75: {name: "Cam Ranh", province: khanh-hoa, relation: 7081247, method: historic_admin, status: approved}
+  76: {name: "Phan Rang - Tháp Chàm", province: ninh-thuan, relation: 7082775, method: historic_admin, status: approved}
+  77: {name: "Phan Thiết", province: binh-thuan, relation: 19394107, method: historic_admin, status: approved}
+  78: {name: "Đà Lạt", province: lam-dong, relation: 19394120, method: historic_admin, status: approved}
+  79: {name: "Bảo Lộc", province: lam-dong, relation: 19394116, method: historic_admin, status: approved}
+  80: {name: "Buôn Ma Thuột", province: dak-lak, relation: 3273657, method: historic_admin, status: approved}
+  81: {name: "Pleiku", province: gia-lai, relation: 7073910, method: historic_admin, status: approved}
+  82: {name: "Hà Tiên", province: kien-giang, relation: 7136121, method: historic_admin, status: approved}
+  83: {name: "Rạch Giá", province: kien-giang, relation: 7136150, method: historic_admin, status: approved}
+  84: {name: "Châu Đốc", province: an-giang, relation: 7147138, method: historic_admin, status: approved}
+  85: {name: "Sa Đéc", province: dong-thap, relation: 19391908, method: historic_admin, status: approved}
+  86: {name: "Mỹ Tho", province: tien-giang, relation: 19392080, method: historic_admin, status: approved}
+  87: {name: "Gò Công", province: tien-giang, relation: 19392075, method: historic_admin, status: approved}

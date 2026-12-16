@@ -437,6 +437,158 @@ def publish_bronze(
     )
 
 
+def publish_bronze_stream(
+    store: ObjectStore,
+    batches,
+    *,
+    source_id: str,
+    record_type: str,
+    batch_id: str,
+    input_sha256: str,
+    ingested_at: str,
+    metadata: dict,
+    fail_after_shard: int | None = None,
+) -> dict:
+    """Publish bounded batches with the same v2 envelope and success boundary.
+
+    The caller supplies a stable collection timestamp and deterministic rows so
+    interrupted publications can reuse immutable staging objects on retry.
+    """
+    _validate_identifier(source_id, "source_id")
+    _validate_identifier(record_type, "record_type")
+    _validate_batch_id(batch_id)
+    reserved = {
+        "source_id",
+        "record_type",
+        "batch_id",
+        "input_sha256",
+        "ingested_at",
+        "contract_version",
+        "schema_version",
+        "status",
+        "row_count",
+        "nested_review_count",
+        "payload_hashes",
+        "parquet_key",
+        "parquet_keys",
+        "shards",
+        "schema",
+        "staging_key",
+        "staging_keys",
+        "shard_row_limit",
+    }
+    if reserved.intersection(metadata):
+        raise BronzeWriteError("Extra metadata cannot replace Bronze contract fields")
+    day = datetime.fromisoformat(ingested_at).date().isoformat()
+    base = f"bronze/{source_id}/{record_type}/ingest_date={day}/batch_id={batch_id}"
+    manifest_key = f"bronze/_manifests/{source_id}/{batch_id}.json"
+    existing = store.get(manifest_key)
+    if existing is not None:
+        manifest = _load_manifest(existing)
+        if any(
+            manifest.get(k) != v
+            for k, v in {
+                "status": "success",
+                "source_id": source_id,
+                "record_type": record_type,
+                "batch_id": batch_id,
+                "input_sha256": input_sha256,
+                "contract_version": CONTRACT_VERSION,
+                "schema_version": SCHEMA_VERSION,
+            }.items()
+        ):
+            raise BronzeIntegrityError("Existing streaming publication conflicts")
+        hashes = []
+        for shard in manifest["shards"]:
+            _validate_saved_key(
+                shard["key"], (f"bronze/{source_id}/{record_type}",), batch_id
+            )
+            data = store.get(shard["key"])
+            if data is None or _sha256(data) != shard["sha256"]:
+                raise BronzeIntegrityError("Published shard is missing or corrupted")
+            table = pq.read_table(BytesIO(data))
+            if table.schema != BRONZE_SCHEMA or len(table) != shard["row_count"]:
+                raise BronzeIntegrityError("Published shard schema/count differs")
+            hashes.extend(table.column("payload_hash").to_pylist())
+        if hashes != manifest["payload_hashes"] or len(hashes) != manifest["row_count"]:
+            raise BronzeIntegrityError("Published manifest counts/hashes differ")
+        return {
+            **manifest,
+            "publication_status": "already_published",
+            "manifest_key": manifest_key,
+        }
+
+    shards, hashes, staging_keys = [], [], []
+    row_count, shard_limit = 0, 0
+    for index, batch in enumerate(batches):
+        rows = tuple(batch)
+        if not rows:
+            continue
+        for position, row in enumerate(rows, row_count):
+            if (
+                row.source_row_index != position
+                or row.source_id != source_id
+                or row.record_type != record_type
+                or row.batch_id != batch_id
+                or _sha256(row.payload_json.encode()) != row.payload_hash
+            ):
+                raise BronzeIntegrityError("Streaming row identity/hash differs")
+        shard_limit = max(shard_limit, len(rows))
+        final = f"{base}/part-{index:05d}.parquet"
+        staging = f"{base}/_staging/part-{index:05d}.parquet"
+        data = store.get(final)
+        if data is None:
+            data = store.get(staging)
+        if data is None:
+            data = _parquet_bytes(rows)
+        _verify_parquet(data, rows, None)
+        _put_verified(store, staging, data, PARQUET_CONTENT_TYPE)
+        if fail_after_shard == index + 1:
+            raise RuntimeError(
+                f"Requested interruption after staging shard {index + 1}"
+            )
+        checksum = _put_verified(store, final, data, PARQUET_CONTENT_TYPE)
+        shards.append({"key": final, "sha256": checksum, "row_count": len(rows)})
+        hashes.extend(row.payload_hash for row in rows)
+        staging_keys.append(staging)
+        row_count += len(rows)
+    if not row_count:
+        raise BronzeWriteError("Refusing an empty streaming publication")
+    # Metadata may contain counters filled by the streaming extractor.
+    manifest = {
+        **metadata,
+        "source_id": source_id,
+        "record_type": record_type,
+        "batch_id": batch_id,
+        "input_sha256": input_sha256,
+        "ingested_at": ingested_at,
+        "contract_version": CONTRACT_VERSION,
+        "schema_version": SCHEMA_VERSION,
+        "status": "success",
+        "row_count": row_count,
+        "nested_review_count": 0,
+        "parquet_key": shards[0]["key"],
+        "parquet_keys": [s["key"] for s in shards],
+        "shards": shards,
+        "payload_hashes": hashes,
+        "schema": str(BRONZE_SCHEMA),
+        "staging_key": staging_keys[0],
+        "staging_keys": staging_keys,
+        "shard_row_limit": shard_limit,
+    }
+    _put_verified(
+        store,
+        manifest_key,
+        json.dumps(
+            manifest,
+            ensure_ascii=False,
+            sort_keys=True,
+        ).encode(),
+        MANIFEST_CONTENT_TYPE,
+    )
+    return {**manifest, "publication_status": "published", "manifest_key": manifest_key}
+
+
 class LocalObjectStore:
     """Filesystem object store used by tests and local dry runs."""
 
@@ -556,4 +708,5 @@ __all__ = [
     "PublicationResult",
     "SHARD_ROW_LIMIT",
     "publish_bronze",
+    "publish_bronze_stream",
 ]

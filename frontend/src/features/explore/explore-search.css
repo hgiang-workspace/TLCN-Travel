@@ -9,6 +9,8 @@
 .explore-layout button:disabled, .explore-layout select:disabled { cursor: default; }
 .explore-layout :focus-visible { outline: 2px solid #2d674c; outline-offset: 3px; }
 .explore-icon { display: block; max-width: none; flex-shrink: 0; }
+.explore-sidebar, .explore-mobile-nav { font: 13px/1.3 Inter, Arial, sans-serif; }
+.explore-sidebar :focus-visible, .explore-mobile-nav :focus-visible { outline: 2px solid #2d674c; outline-offset: 3px; }
 .explore-sidebar {
   position: fixed; inset: 0 auto 0 0; width: 224px; z-index: 20;
   overflow: hidden; background: #173f34; color: #bbd0c0;
@@ -125,6 +127,25 @@
 .explore-state p { margin: 0; }
 .explore-layout .explore-state button { margin-top: 12px; padding: 7px 12px; border: 1px solid #91b59a; border-radius: 6px; color: #2d674c; }
 .explore-mobile-nav { display: none; }
+.explore-category-count { margin-left: 6px; font-size: 11px; opacity: .8; }
+.explore-result-row.is-compact { padding: 12px 4px; border-bottom: 1px solid #dfe6d8; }
+.explore-result-row.is-compact h3 { margin: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.explore-layout .explore-compact-name { padding: 0; color: #294c3e; text-align: left; font-weight: 600; }
+.explore-compact-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.explore-place-gallery figure { margin: 0; min-width: 0; }
+.explore-place-gallery > div { min-width: 0; }
+.explore-place-gallery figcaption { padding: 6px 8px; font-size: 10px; color: #718775; overflow-wrap: anywhere; background: #f4f7ef; }
+.explore-place-gallery figcaption a { color: inherit; text-underline-offset: 2px; }
+.national-explorer > .osm-entry { margin-right: 16px; }
+.national-explorer > .explore-advanced-link { display: inline-block; margin-top: 10px; }
+.explore-pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; font-size: 12px; color: #718775; }
+.explore-pagination > div { display: flex; gap: 8px; }
+.explore-layout .explore-pagination button, .explore-layout .explore-detail-button { padding: 7px 12px; border: 1px solid #91b59a; border-radius: 6px; color: #2d674c; }
+.explore-layout .explore-pagination button:disabled { opacity: .45; }
+.explore-place-detail { margin-top: 12px; padding-top: 10px; border-top: 1px solid #dfe6d8; font-size: 12px; }
+.explore-place-detail dl { display: grid; gap: 7px; margin: 0; }
+.explore-place-detail dt { color: #718775; }
+.explore-place-detail dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 @media (min-width: 1600px) { .explore-main { max-width: 1450px; margin-right: auto; } }
 @media (max-width: 1250px) { .explore-main { padding-right: 30px; padding-left: 30px; } .explore-hero h1 { font-size: 39px; } }
 @media (max-width: 1050px) { .explore-workspace { grid-template-columns: minmax(0, 1fr); } .explore-map { order: 2; } .explore-results { order: 1; } .explore-hero h1 { font-size: 34px; } .explore-query input { font-size: 12px; } .explore-layout .explore-scope { width: 130px; font-size: 12px; } }

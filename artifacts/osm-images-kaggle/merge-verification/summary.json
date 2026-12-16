@@ -1,0 +1,48 @@
+{
+  "status": "merged",
+  "export_id": "1e97bc15-a29c-40a5-be90-dba7b8b1725b",
+  "sources": [
+    {
+      "label": "00_attraction_images",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/output/attraction_images",
+      "metadata_records": 47
+    },
+    {
+      "label": "01_seeds",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/artifacts/osm-images-kaggle/input/seeds/batch_0/attraction_images",
+      "metadata_records": 14
+    },
+    {
+      "label": "02_seeds",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/artifacts/osm-images-kaggle/input/seeds/batch_1/attraction_images",
+      "metadata_records": 12
+    },
+    {
+      "label": "03_seeds",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/artifacts/osm-images-kaggle/input/seeds/batch_2/attraction_images",
+      "metadata_records": 10
+    },
+    {
+      "label": "04_seeds",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/artifacts/osm-images-kaggle/input/seeds/batch_3/attraction_images",
+      "metadata_records": 11
+    },
+    {
+      "label": "05_seeds",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/artifacts/osm-images-kaggle/input/seeds/batch_4/attraction_images",
+      "metadata_records": 0
+    },
+    {
+      "label": "06_seeds",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/artifacts/osm-images-kaggle/input/seeds/fedora/attraction_images",
+      "metadata_records": 0
+    }
+  ],
+  "input_records": 94,
+  "images_merged": 47,
+  "duplicate_records": 47,
+  "places_with_images": 34,
+  "total_image_bytes": 4411621,
+  "source_data_modified": false,
+  "overflow_policy": "Keep first three unique images per place. Preserve all extra images separately."
+}

@@ -1,0 +1,32 @@
+{
+  "export_id": "1e97bc15-a29c-40a5-be90-dba7b8b1725b",
+  "sources": [
+    {
+      "label": "00_attraction_images",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/output/attraction_images",
+      "metadata_records": 831
+    },
+    {
+      "label": "01_outputs",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/data/outputs/batch_2/attraction_images",
+      "metadata_records": 962
+    },
+    {
+      "label": "02_outputs",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/data/outputs/batch_3/attraction_images",
+      "metadata_records": 1163
+    },
+    {
+      "label": "03_outputs",
+      "path": "/home/hgiang/travel-intelligent-lakehouse/data/outputs/batch_4/attraction_images",
+      "metadata_records": 885
+    }
+  ],
+  "input_records": 3841,
+  "images_merged": 3819,
+  "duplicate_records": 22,
+  "places_with_images": 2671,
+  "total_image_bytes": 335748768,
+  "source_data_modified": false,
+  "overflow_policy": "Keep first three unique images per place. Preserve all extra images separately."
+}

@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import './explore-search.css'
 
 const icons = {
@@ -15,11 +15,13 @@ export function ExploreIcon({ name }: { name: keyof typeof icons }) {
 }
 
 export function ExploreSidebar() {
+  const { pathname } = useLocation()
   const [params] = useSearchParams()
-  const saved = params.get('saved') === '1'
+  const exploring = pathname === '/explore' || pathname === '/'
+  const saved = exploring && params.get('saved') === '1'
   const links = [
-    { to: '/explore', label: 'Khám phá Du Lịch', icon: 'pin' as const, active: !saved },
-    { to: '/market', label: 'Phân tích du lịch', icon: 'chart' as const, active: false },
+    { to: '/explore', label: 'Khám phá Du Lịch', icon: 'pin' as const, active: exploring && !saved },
+    { to: '/market', label: 'Phân tích du lịch', icon: 'chart' as const, active: pathname === '/market' },
     { to: '/explore?saved=1', label: 'Địa điểm đã lưu', icon: 'heart' as const, active: saved },
   ]
   return <>

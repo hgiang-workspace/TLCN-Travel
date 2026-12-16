@@ -1,0 +1,14 @@
+name_threshold: 70.0
+coordinate_tolerance_m: 10.0
+maximum_name_distance_m: 1000.0
+osm_self_radius_m: 1000.0
+ambiguity_margin: 5.0
+maximum_group_size: 50
+source_priority: [tripadvisor, foody, booking, osm]
+food_name_priority: [foody, tripadvisor, booking, osm]
+coordinate_priority: [foody, osm, tripadvisor, booking]
+address_priority: [foody, booking, tripadvisor, osm]
+tripadvisor_domain_mapping: configs/gold/tripadvisor_domain_mapping_v1.yaml
+generic_names: [nha hang, quan an, cafe, restaurant, hotel, khach san, chua, cong vien]
+address_min_words: 4
+address_detail_pattern: '(^\d+[a-z0-9/-]*\s+\S+)|\b(duong|pho|street|hem|ngo|lo|tang)\b'

@@ -10,13 +10,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .tiktok_geography import FIELDS, bronze_geography, load_geography
 from .tripadvisor import BronzeRow, batch_id_for, canonical_json, payload_hash
 
 ADAPTER_VERSION = "tiktok-reviewed-adapter-v1"
 RECORD_TYPE = "reviewed_video_v1"
 SNAPSHOT_ADAPTER_VERSION = "tiktok-reviewed-snapshot-adapter-v1"
 SNAPSHOT_RECORD_TYPE = "reviewed_video_snapshot"
-REVIEW_FIELDS = {"relevance_status", "review_basis", "review_note", "source_video_verified"}
+REVIEW_FIELDS = {
+    "relevance_status",
+    "review_basis",
+    "review_note",
+    "source_video_verified",
+}
 
 
 @dataclass(frozen=True)
@@ -90,6 +96,7 @@ def adapt_reviewed_tiktok(
     raw_hash = hashlib.sha256(raw_bytes).hexdigest()
     reviewed_hash = hashlib.sha256(reviewed_bytes).hexdigest()
     metadata = reviewed["metadata"]
+    geography = load_geography() if metadata.get("geography_mapping") else None
     if (
         metadata.get("format_version") != "tiktok-cleaned-v1"
         or metadata.get("source_sha256") != raw_hash
@@ -121,6 +128,7 @@ def adapt_reviewed_tiktok(
     expected_links: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     raw_links_by_video: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     mappings: dict[str, tuple[str, str]] = {}
+    raw_geography = {}
     for link in raw["associations"]:
         oid = link["observation_id"]
         item = observations.get(oid)
@@ -133,6 +141,13 @@ def adapt_reviewed_tiktok(
         if kid in mappings and mappings[kid] != mapping:
             raise ValueError("Conflicting keyword/province mapping")
         mappings[kid] = mapping
+        if any(name in link for name in FIELDS):
+            if geography is None:
+                raise ValueError("Reviewed TikTok lost the raw geography metadata")
+            ids = geography.validate(link)
+            if kid in raw_geography and raw_geography[kid] != ids:
+                raise ValueError("Conflicting raw TikTok geography IDs")
+            raw_geography[kid] = ids
         expected_links[(*_identity(item), kid)].add(oid)
         raw_links_by_video[_identity(item)].append(link)
 
@@ -149,6 +164,11 @@ def adapt_reviewed_tiktok(
             or link.get("province_role") != "search_target_not_verified_video_location"
         ):
             raise ValueError("Reviewed association lost or changed raw evidence")
+        if link["keyword_id"] in raw_geography and any(
+            link.get(name) != value
+            for name, value in raw_geography[link["keyword_id"]].items()
+        ):
+            raise ValueError("Reviewed association lost or changed raw geography IDs")
         seen_links.add(identity)
         links_by_video[key].append(link)
     if seen_links != set(expected_links):
@@ -225,6 +245,7 @@ def adapt_reviewed_tiktok(
             "raw_associations": raw_links_by_video[key],
             "associations": links_by_video[key],
             "comments": comments_by_video[key],
+            **bronze_geography(links_by_video[key], metadata, geography),
         }
         rows.append(
             BronzeRow(
@@ -260,19 +281,24 @@ def adapt_reviewed_tiktok_snapshot(
 ) -> ReviewedTikTokBatch:
     """Validate a text review against its cleaned snapshot and keep both SHA-256s."""
     reviewed_path, cleaned_path = Path(reviewed_path), Path(cleaned_path)
-    reviewed_bytes, cleaned_bytes = reviewed_path.read_bytes(), cleaned_path.read_bytes()
+    reviewed_bytes, cleaned_bytes = (
+        reviewed_path.read_bytes(),
+        cleaned_path.read_bytes(),
+    )
     reviewed = json.loads(reviewed_bytes.decode("utf-8-sig"))
     cleaned = json.loads(cleaned_bytes.decode("utf-8-sig"))
     reviewed_hash = hashlib.sha256(reviewed_bytes).hexdigest()
     cleaned_hash = hashlib.sha256(cleaned_bytes).hexdigest()
     metadata = reviewed["metadata"]
+    geography = load_geography() if metadata.get("geography_mapping") else None
     cleaned_metadata = cleaned["metadata"]
     if (
         cleaned_metadata.get("format_version") != "tiktok-cleaned-v1"
         or not cleaned_metadata.get("source_sha256")
         or cleaned_metadata.get("ready_for_publication") is not False
         or metadata.get("review_scope") != "description_only_not_video_verified"
-        or {k: v for k, v in metadata.items() if k != "review_scope"} != cleaned_metadata
+        or {k: v for k, v in metadata.items() if k != "review_scope"}
+        != cleaned_metadata
     ):
         raise ValueError("Reviewed metadata/scope does not match the cleaned snapshot")
 
@@ -283,7 +309,10 @@ def adapt_reviewed_tiktok_snapshot(
         raise ValueError("Reviewed video count differs from the cleaned snapshot")
 
     related = {}
-    for field, id_field in (("associations", "keyword_id"), ("comments", "comment_key")):
+    for field, id_field in (
+        ("associations", "keyword_id"),
+        ("comments", "comment_key"),
+    ):
         if not isinstance(cleaned[field], list) or reviewed[field] != cleaned[field]:
             raise ValueError(f"Reviewed {field} differ from the cleaned snapshot")
         by_video = defaultdict(list)
@@ -313,7 +342,9 @@ def adapt_reviewed_tiktok_snapshot(
             {k: v for k, v in video.items() if k not in REVIEW_FIELDS}
             != {k: v for k, v in original.items() if k not in REVIEW_FIELDS}
         ):
-            raise ValueError("Reviewed video differs from the cleaned snapshot or is duplicated")
+            raise ValueError(
+                "Reviewed video differs from the cleaned snapshot or is duplicated"
+            )
         labels[_review_label(video)] += 1
         _timestamp(video.get("observed_at"))
         payload = {
@@ -324,6 +355,7 @@ def adapt_reviewed_tiktok_snapshot(
             "video": video,
             "associations": related["associations"][key],
             "comments": related["comments"][key],
+            **bronze_geography(related["associations"][key], metadata, geography),
         }
         rows.append(
             BronzeRow(
