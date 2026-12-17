@@ -948,12 +948,12 @@ def run_bronze_import(context, config, *, prepared_batches=None, before_publish=
 
         def input_path(field: str) -> Path:
             path = (root / config[field]).resolve()
-            booking_directory = (
+            source_directory = (
                 field == "snapshot"
-                and config["source"] == "booking"
+                and config["source"] in {"booking", "blog"}
                 and path.is_dir()
             )
-            if not path.is_relative_to(root) or not (path.is_file() or booking_directory):
+            if not path.is_relative_to(root) or not (path.is_file() or source_directory):
                 raise ValueError(f"{field} must be an existing file under the input mount")
             return path
 

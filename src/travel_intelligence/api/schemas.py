@@ -339,6 +339,24 @@ class ExplorePage(BaseModel):
     data_version: dict[str, str]
 
 
+class ExploreSemanticPlace(ExplorePlace):
+    semantic_score: FiniteFloat
+
+
+class ExploreSemanticResult(BaseModel):
+    items: list[ExploreSemanticPlace]
+    total: int
+    active_generation: str
+    corpus_build_id: str
+    model_id: str
+    model_fingerprint: str
+    retrieval_limit: int
+    retrieval_limited: bool
+    unmapped_source_records: int
+    ambiguous_source_records: int
+    data_version: dict[str, str]
+
+
 class ExploreProvince(BaseModel):
     province_id: str
     province_name: str

@@ -14,6 +14,7 @@ from .adapters import (
     adapt_vexere,
     adapt_vexere_route,
 )
+from .blog import adapt_blog
 from .booking import adapt_booking, load_booking_geography
 from .google_trends import prepare_combined_csv, prepare_snapshot
 from .tiktok_reviewed import (
@@ -24,6 +25,7 @@ from .tiktok_reviewed import (
 from .vexere_geography import adapt_vexere_geography
 
 ADAPTERS = {
+    "blog": adapt_blog,
     "tripadvisor": adapt_tripadvisor,
     "foody": adapt_foody,
     "tiktok": adapt_tiktok,

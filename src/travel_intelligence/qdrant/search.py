@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+from copy import deepcopy
 from pathlib import Path
 from threading import Lock
 from time import perf_counter
@@ -95,6 +96,10 @@ class SemanticSearchService:
             "declared_revision_verified": False,
             "text_basis": identity["text_basis"],
         }
+
+    def query_metadata(self):
+        generation, record, _ = self._context()
+        return self._metadata(generation, record)
 
     def status(self) -> dict[str, Any]:
         try:
@@ -190,7 +195,15 @@ class SemanticSearchService:
         )
         return hit
 
-    def search(self, query: str, mode="reviews", top_k=10) -> dict[str, Any]:
+    def search(
+        self,
+        query: str,
+        mode="reviews",
+        top_k=10,
+        *,
+        source_record_sks=None,
+        expected_generation=None,
+    ) -> dict[str, Any]:
         started = perf_counter()
         if (
             not isinstance(query, str)
@@ -204,6 +217,24 @@ class SemanticSearchService:
                 "nonempty query, valid mode and top_k 1..100 required"
             )
         generation, record, query_filter = self._context()
+        if expected_generation is not None and generation != expected_generation:
+            raise SemanticUnavailable("ACTIVE generation changed")
+        allowed = None
+        if source_record_sks is not None:
+            if (
+                not isinstance(source_record_sks, (list, tuple))
+                or not source_record_sks
+                or any(not isinstance(key, str) or not key for key in source_record_sks)
+            ):
+                raise SemanticQueryError("nonempty source record scope required")
+            allowed = set(source_record_sks)
+            query_filter = deepcopy(query_filter)
+            query_filter.setdefault("must", []).append(
+                {
+                    "key": "source_record_sk",
+                    "match": {"any": sorted(allowed)},
+                }
+            )
         try:
             # Serialize model access, not HTTP requests or generation-state reads.
             with self._inference:
@@ -231,6 +262,12 @@ class SemanticSearchService:
                     [self._hit(point, generation, role) for point in points],
                     key=lambda hit: (-hit["score"], hit["point_id"]),
                 )
+                if allowed is not None and any(
+                    hit["source_record_sk"] not in allowed for hit in groups[role]
+                ):
+                    raise SemanticUnavailable("result outside requested source scope")
+            if expected_generation is not None and self._context()[0] != generation:
+                raise SemanticUnavailable("ACTIVE generation changed during search")
             finished = perf_counter()
             return {
                 **self._metadata(generation, record),

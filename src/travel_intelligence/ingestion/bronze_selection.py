@@ -25,6 +25,7 @@ def materializations_before(asset_key, as_of, *, instance=None, current_run_id=N
         cursor = page.cursor
 
 SOURCES = {
+    "blog": ("blog", "article_observation", ("bronze", "blog", "article_observation")),
     "tripadvisor": ("tripadvisor", "place", ("bronze_ingestion",)),
     "foody": ("foody", "restaurant", ("bronze_ingestion",)),
     "tiktok": ("tiktok_reviewed", "reviewed_video_snapshot", ("bronze_ingestion",)),

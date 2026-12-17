@@ -7,13 +7,16 @@ from typing import Annotated, get_args
 from fastapi import APIRouter, HTTPException, Path, Query, Request
 
 from travel_intelligence.api.database import GoldReadinessError
+from travel_intelligence.api.explore_search import RETRIEVAL_LIMIT, retrieve_matches
 from travel_intelligence.api.schemas import (
     ExploreDetail,
     ExplorePage,
     ExploreProvinces,
+    ExploreSemanticResult,
     ExploreSummary,
     OsmCategory,
 )
+from travel_intelligence.qdrant.search import SemanticQueryError, SemanticUnavailable
 
 router = APIRouter(prefix="/api/explore", tags=["Explore places"])
 TABLES = {
@@ -258,6 +261,95 @@ def places(
         "limit": limit,
         "offset": offset,
         "data_version": versions(pins),
+    }
+
+
+@router.get("/search", response_model=ExploreSemanticResult)
+def semantic_places(
+    request: Request,
+    q: Annotated[str, Query(min_length=1, max_length=500)],
+    province_id: Province = None,
+    category: OsmCategory | None = None,
+    subcategory: Subcategory = None,
+):
+    if not q.strip():
+        raise HTTPException(422, "Vui lòng nhập nội dung tìm kiếm")
+    service = request.app.state.semantic_search
+    if service is None:
+        raise HTTPException(503, "Tìm kiếm theo nhu cầu tạm thời chưa sẵn sàng")
+    pins = release(request)
+    source, params = filtered(request, pins, province_id, category, subcategory, None)
+    settings = request.app.state.settings
+    try:
+        matches = retrieve_matches(
+            service,
+            request.app.state.database,
+            settings,
+            pins,
+            source,
+            params,
+            q.strip(),
+        )
+        items = []
+        if matches.scores:
+            ids = sorted(matches.scores)
+            items = fetch(
+                request,
+                f"SELECT * FROM ({source}) e "
+                f"WHERE place_id IN ({', '.join('?' for _ in ids)})",
+                [*params, *ids],
+            )
+            if len(items) != len(ids) or {p["place_id"] for p in items} != set(ids):
+                raise GoldReadinessError(
+                    "Canonical semantic places are ambiguous or missing"
+                )
+            _, comments = ranking(request, pins)
+            for item in items:
+                item["has_comments"] = item["place_id"] in comments
+                item["semantic_score"] = matches.scores[item["place_id"]]
+            attach_photos(request, pins, items)
+            items.sort(
+                key=lambda p: (
+                    -p["semantic_score"],
+                    -bool(p["photos"]),
+                    -p["has_comments"],
+                    not bool(p["name"] and p["name"].strip()),
+                    (p["name"] or "").lower(),
+                    p["place_id"],
+                )
+            )
+    except SemanticQueryError as exc:
+        raise HTTPException(422, "Truy vấn quá dài hoặc không hợp lệ") from exc
+    except (SemanticUnavailable, GoldReadinessError) as exc:
+        raise HTTPException(
+            503, "Tìm kiếm theo nhu cầu tạm thời chưa sẵn sàng"
+        ) from exc
+    metadata = matches.metadata
+    data_version = versions(pins)
+    data_version.update(
+        {
+            f"travel.silver_v2.{key}": str(value)
+            for key, value in metadata["silver_snapshots"].items()
+        }
+    )
+    data_version["travel.silver_v2.source_record"] = str(
+        settings.tripadvisor_source_record_snapshot
+    )
+    data_version["travel.gold_v2.dim_place"] = str(
+        settings.tripadvisor_dim_place_snapshot
+    )
+    return {
+        "items": items,
+        "total": len(items),
+        "data_version": data_version,
+        "active_generation": metadata["active_generation"],
+        "corpus_build_id": metadata["silver_build_id"],
+        "model_id": metadata["model_id"],
+        "model_fingerprint": metadata["model_fingerprint"],
+        "retrieval_limit": RETRIEVAL_LIMIT,
+        "retrieval_limited": matches.limited,
+        "unmapped_source_records": matches.unmapped,
+        "ambiguous_source_records": matches.ambiguous,
     }
 
 

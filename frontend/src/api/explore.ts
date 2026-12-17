@@ -16,6 +16,13 @@ export type ExplorePage = {
   items: ExplorePlace[]; total: number; limit: number; offset: number
   data_version: Record<string, string>
 }
+export type ExploreSemanticResult = {
+  items: (ExplorePlace & { semantic_score: number })[]; total: number
+  active_generation: string; corpus_build_id: string; model_id: string; model_fingerprint: string
+  retrieval_limit: number; retrieval_limited: boolean
+  unmapped_source_records: number; ambiguous_source_records: number
+  data_version: Record<string, string>
+}
 export type ExploreSummary = {
   total: number; with_coordinates: number; unclassified: number
   categories: Record<Category, number>
@@ -41,6 +48,8 @@ function parameters(values: Record<string, string | number | undefined>) {
   return params
 }
 export const explore = {
+  search: (filters: Record<string, string | undefined>, signal: AbortSignal) =>
+    getJson<ExploreSemanticResult>('/api/explore/search', parameters(filters), signal),
   provinces: (signal: AbortSignal) =>
     getJson<{ items: ExploreProvince[]; data_version: Record<string, string> }>('/api/explore/provinces', undefined, signal),
   places: (filters: Record<string, string | number | undefined>, signal: AbortSignal) =>

@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { getSemanticStatus, semanticSearch } from '../../api/semantic'
 import { getFoodyMap, type FoodyMapResponse } from '../../api/foody'
-import { explore, type ExplorePage, type ExplorePlace } from '../../api/explore'
+import { explore, type ExplorePage, type ExplorePlace, type ExploreSemanticResult } from '../../api/explore'
+import { ApiError } from '../../api/client'
 import type { SemanticHit, SemanticResponse } from '../../types/semantic'
 import { ExploreSidebar } from './ExploreSidebar'
 import { ExplorerPage } from './ExplorerPage'
@@ -14,7 +15,7 @@ vi.mock('../../api/semantic', () => ({ getSemanticStatus: vi.fn(), semanticSearc
 vi.mock('../../api/foody', () => ({ getFoodyMap: vi.fn() }))
 vi.mock('../../api/explore', async () => {
   const actual = await vi.importActual<typeof import('../../api/explore')>('../../api/explore')
-  return { ...actual, explore: { provinces: vi.fn(), places: vi.fn(), summary: vi.fn(), detail: vi.fn() } }
+  return { ...actual, explore: { provinces: vi.fn(), places: vi.fn(), summary: vi.fn(), detail: vi.fn(), search: vi.fn() } }
 })
 const catalogPlaces: ExplorePlace[] = Array.from({ length: 31 }, (_, i) => ({
   place_id: `canonical-${i + 1}`, name: `Địa điểm ${String(i + 1).padStart(2, '0')}`,
@@ -26,6 +27,13 @@ const catalogPlaces: ExplorePlace[] = Array.from({ length: 31 }, (_, i) => ({
   photos: [],
   has_comments: false,
 }))
+function semanticResult(items = catalogPlaces): ExploreSemanticResult {
+  return {
+    items: items.map((p, i) => ({ ...p, semantic_score: 1 - i / 100 })), total: items.length,
+    active_generation: 'generation', corpus_build_id: 'build', model_id: 'model', model_fingerprint: 'model-version',
+    retrieval_limit: 100, retrieval_limited: false, unmapped_source_records: 0, ambiguous_source_records: 0, data_version: {},
+  }
+}
 const foodyResponse: FoodyMapResponse = {
   source: 'foody', gold_build_id: 'foody-build', gold_snapshot_id: '123', boundary_sha256: 'boundary',
   items: [{ province_id: 'vn63:lam-dong', province_name: 'Lâm Đồng' }, { province_id: 'vn63:da-nang', province_name: 'Đà Nẵng' }],
@@ -72,6 +80,9 @@ beforeEach(() => {
   vi.mocked(getSemanticStatus).mockResolvedValue({ ready: true, reason: null, model_compatible: true, active_generation: 'generation', model_id: 'model', model_fingerprint: 'fingerprint', verified_point_counts: {} })
   vi.mocked(semanticSearch).mockResolvedValue(response)
   vi.mocked(getFoodyMap).mockResolvedValue(foodyResponse)
+  vi.mocked(explore.search).mockImplementation(async filters => semanticResult(catalogPlaces.filter(p =>
+    (!filters.category || p.category === filters.category) && (!filters.subcategory || p.subcategory === filters.subcategory)
+    && (!filters.province_id || p.province_id === filters.province_id))))
   vi.mocked(explore.provinces).mockResolvedValue({ items: [
     { province_id: 'lam-dong', province_name: 'Lâm Đồng', region_id: 'central', region_name: 'Trung', place_count: 30 },
     { province_id: 'da-nang', province_name: 'Đà Nẵng', region_id: 'central', region_name: 'Trung', place_count: 0 },
@@ -100,29 +111,24 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-it('loads canonical places by default, saves them and exposes real detail without demo photos', async () => {
-  const view = renderPage('/explore')
+it('loads canonical places without source labels, instructions or detail controls', async () => {
+  renderPage('/explore')
   expect(await screen.findByRole('heading', { name: 'Địa điểm 01' })).toBeTruthy()
   expect(screen.getAllByRole('article')).toHaveLength(30)
   expect(screen.queryByText('TOÀN QUỐC · MINH HỌA')).toBeNull()
   expect(screen.queryByRole('heading', { name: 'Hồ Xuân Hương' })).toBeNull()
   expect(getSemanticStatus).not.toHaveBeenCalled()
   expect(getFoodyMap).not.toHaveBeenCalled()
-  expect(screen.getByText(/1 địa điểm chưa phân loại/)).toBeTruthy()
+  expect(screen.queryByText(/địa điểm chưa phân loại/)).toBeNull()
+  expect(screen.queryByText(/Ưu tiên có ảnh|Chọn phạm vi ở bản đồ Tỉnh thành/)).toBeNull()
   const first = within(screen.getAllByRole('article')[0])
   expect(first.queryByRole('img')).toBeNull()
   expect(first.queryByText(/OpenStreetMap · TripAdvisor/)).toBeNull()
   expect(first.queryByText('Địa chỉ từ nguồn')).toBeNull()
-  expect(first.getAllByRole('button')).toHaveLength(1)
-  fireEvent.click(first.getByRole('button', { name: 'Xem chi tiết Địa điểm 01' }))
-  expect(await first.findByText('11.94, 108.43')).toBeTruthy()
-  expect(explore.detail).toHaveBeenCalledWith('canonical-1', expect.anything())
-  fireEvent.click(first.getByRole('button', { name: 'Lưu Địa điểm 01' }))
-  view.unmount()
-  renderPage('/explore?saved=1')
-  expect(screen.getByRole('heading', { name: 'Địa điểm 01' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Bỏ lưu Địa điểm 01' }))
-  expect(screen.getByText('Chưa có địa điểm đã lưu')).toBeTruthy()
+  expect(first.queryByRole('button')).toBeNull()
+  fireEvent.click(first.getByRole('heading', { name: 'Địa điểm 01' }))
+  expect(explore.detail).not.toHaveBeenCalled()
+  expect(screen.queryByLabelText('Chi tiết Địa điểm 01')).toBeNull()
 })
 
 it('paginates canonical places and sends category, subtype, province ID and name filters to the API', async () => {
@@ -138,6 +144,7 @@ it('paginates canonical places and sends category, subtype, province ID and name
   await waitFor(() => expect(explore.places).toHaveBeenLastCalledWith(expect.objectContaining({ subcategory: 'park', offset: 0 }), expect.anything()))
   fireEvent.click(await screen.findByRole('button', { name: 'Khám phá Lâm Đồng' }))
   await waitFor(() => expect(explore.places).toHaveBeenLastCalledWith(expect.objectContaining({ province_id: 'lam-dong' }), expect.anything()))
+  fireEvent.change(screen.getByLabelText('Cách tìm kiếm'), { target: { value: 'name' } })
   fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'Địa điểm 01' } })
   fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
   await waitFor(() => expect(explore.places).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'Địa điểm 01', offset: 0 }), expect.anything()))
@@ -169,7 +176,7 @@ it('retries a canonical place API failure without calling semantic search or Foo
   expect(getFoodyMap).not.toHaveBeenCalled()
 })
 
-it('shows real photo sources and author, handles a broken photo and preserves photos in saved places', async () => {
+it('shows photos without source captions or detail controls and preserves saved photos', async () => {
   const photos = (['tripadvisor', 'booking', 'google_maps'] as const).map((source, i) => ({
     image_id: String(i), url: `http://localhost:8000/api/explore/media/${i}`, source,
     source_url: `https://example.test/${source}`, author: source === 'google_maps' ? 'Tác giả ảnh' : null,
@@ -178,9 +185,10 @@ it('shows real photo sources and author, handles a broken photo and preserves ph
   const view = renderPage('/explore')
   const card = within(await screen.findByRole('article'))
   expect(card.getByRole('img', { name: 'Địa điểm 01 · Ảnh 1' }).getAttribute('src')).toBe(photos[0].url)
-  expect(card.getByRole('link', { name: 'Ảnh: TripAdvisor' }).getAttribute('href')).toBe(photos[0].source_url)
-  expect(card.getByRole('link', { name: 'Ảnh: Booking' })).toBeTruthy()
-  expect(card.getByText(/Tác giả ảnh/)).toBeTruthy()
+  expect(card.queryByText(/Ảnh:|TripAdvisor|Booking|Google Maps|Tác giả ảnh/)).toBeNull()
+  expect(card.queryByRole('link')).toBeNull()
+  expect(card.queryByRole('button', { name: /Xem chi tiết/ })).toBeNull()
+  expect(card.getByText('Tham quan · Lâm Đồng')).toBeTruthy()
   fireEvent.error(card.getByRole('img', { name: 'Địa điểm 01 · Ảnh 2' }))
   expect(card.getByRole('img', { name: 'Không tải được ảnh 2 của Địa điểm 01' })).toBeTruthy()
   fireEvent.click(card.getByRole('button', { name: 'Lưu Địa điểm 01' }))
@@ -199,7 +207,34 @@ it('collapses a card to its name when every photo fails to load', async () => {
   const card = screen.getByRole('article')
   expect(card.textContent).toBe('Địa điểm 01')
   expect(within(card).queryByRole('img')).toBeNull()
-  expect(within(card).getByRole('button', { name: 'Xem chi tiết Địa điểm 01' })).toBeTruthy()
+  expect(within(card).queryByRole('button')).toBeNull()
+})
+
+it('keeps an unclassified place visible with photos but omits its missing category and sources', async () => {
+  vi.mocked(explore.places).mockResolvedValueOnce({
+    items: [{ ...catalogPlaces[0], category: null, subcategory: null, photos: [{ image_id: 'one', url: 'http://localhost:8000/api/explore/media/one', source: 'tripadvisor', source_url: null, author: null }] }],
+    total: 1, limit: 30, offset: 0, data_version: {},
+  })
+  renderPage('/explore')
+  const card = within(await screen.findByRole('article'))
+  expect(card.getByRole('heading', { name: 'Địa điểm 01' })).toBeTruthy()
+  expect(card.getByRole('img', { name: 'Địa điểm 01 · Ảnh 1' })).toBeTruthy()
+  expect(card.getByText('Lâm Đồng')).toBeTruthy()
+  expect(screen.queryByText(/Chưa phân loại|chưa phân loại/)).toBeNull()
+  expect(card.queryByText(/OpenStreetMap|TripAdvisor/)).toBeNull()
+})
+
+it('hides old source and unclassified labels stored with saved canonical places', () => {
+  localStorage.setItem('travel-explorer-saved-places', JSON.stringify([{
+    id: 'old-catalog', name: 'Địa điểm đã lưu', subtitle: 'Chưa phân loại · Lâm Đồng · TripAdvisor',
+    category: 'Chưa phân loại', province: 'Lâm Đồng', source: 'catalog', aspects: [],
+    description: 'Địa chỉ từ nguồn', demo: false, positive: false, score: 0,
+  }]))
+  renderPage('/explore?saved=1')
+  const card = within(screen.getByRole('article'))
+  expect(card.getByText('Lâm Đồng')).toBeTruthy()
+  expect(card.queryByText(/Chưa phân loại|TripAdvisor/)).toBeNull()
+  expect(card.getByRole('button', { name: 'Bỏ lưu Địa điểm đã lưu' })).toBeTruthy()
 })
 
 it('starts with the Figma national illustration and makes no semantic API request', async () => {
@@ -214,16 +249,74 @@ it('starts with the Figma national illustration and makes no semantic API reques
   expect(getFoodyMap).not.toHaveBeenCalled()
 })
 
-it('resets mode-specific filters when navigating between the catalogue and reviews', async () => {
-  renderPage('/explore')
-  expect(await screen.findByRole('heading', { name: 'Địa điểm 01' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('link', { name: 'Tìm theo đánh giá và sở thích ↗' }))
+it('keeps the legacy review route available and returns to the current search bar', async () => {
+  renderPage('/explore?source=reviews')
   expect(screen.getByText('TOÀN QUỐC · MINH HỌA')).toBeTruthy()
   expect((screen.getByLabelText('Câu tìm kiếm') as HTMLInputElement).value).toBe('chỗ đi dạo yên tĩnh, gần thiên nhiên')
   fireEvent.click(screen.getByRole('link', { name: 'Xem danh sách địa điểm ↗' }))
   expect(await screen.findByRole('heading', { name: 'Địa điểm 01' })).toBeTruthy()
   expect((screen.getByLabelText('Câu tìm kiếm') as HTMLInputElement).value).toBe('')
+  expect((screen.getByLabelText('Cách tìm kiếm') as HTMLSelectElement).value).toBe('semantic')
   expect(screen.getByRole('tab', { name: /Tất cả/ }).getAttribute('aria-selected')).toBe('true')
+})
+
+it('searches by need only on submit and paginates the returned canonical pool without another model call', async () => {
+  renderPage('/explore')
+  await screen.findByRole('heading', { name: 'Địa điểm 01' })
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'yên tĩnh gần thiên nhiên' } })
+  expect(explore.search).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(await screen.findByText('31 địa điểm trong kết quả theo nhu cầu.')).toBeTruthy()
+  expect(screen.getAllByRole('article')).toHaveLength(30)
+  expect(explore.search).toHaveBeenCalledWith(expect.objectContaining({ q: 'yên tĩnh gần thiên nhiên' }), expect.anything())
+  expect(screen.getByRole('tab', { name: 'Tất cả' })).toBeTruthy()
+  expect(screen.queryByRole('tab', { name: /Tất cả 31/ })).toBeNull()
+  const calls = vi.mocked(explore.search).mock.calls.length
+  fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }))
+  expect(await screen.findByRole('heading', { name: 'Địa điểm 31' })).toBeTruthy()
+  expect(screen.getAllByRole('article')).toHaveLength(1)
+  expect(vi.mocked(explore.search).mock.calls).toHaveLength(calls)
+  fireEvent.click(screen.getByRole('tab', { name: 'Tham quan' }))
+  await waitFor(() => expect(explore.search).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'attraction' }), expect.anything()))
+  expect(await screen.findByRole('heading', { name: 'Địa điểm 01' })).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Loại chi tiết'), { target: { value: 'park' } })
+  await waitFor(() => expect(explore.search).toHaveBeenLastCalledWith(expect.objectContaining({ subcategory: 'park' }), expect.anything()))
+  fireEvent.change(screen.getByLabelText('Phạm vi tìm kiếm'), { target: { value: 'Lâm Đồng' } })
+  await waitFor(() => expect(explore.search).toHaveBeenLastCalledWith(expect.objectContaining({ province_id: 'lam-dong' }), expect.anything()))
+  expect(semanticSearch).not.toHaveBeenCalled()
+  expect(vi.mocked(explore.places).mock.calls.every(([filters]) => filters.search !== 'yên tĩnh gần thiên nhiên')).toBe(true)
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: '' } })
+  await waitFor(() => expect(explore.places).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 0 }), expect.anything()))
+})
+
+it('shows semantic loading, empty and dependency errors without replacing them with name results', async () => {
+  let finish!: (value: ExploreSemanticResult) => void
+  vi.mocked(explore.search).mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+  renderPage('/explore')
+  await screen.findByRole('heading', { name: 'Địa điểm 01' })
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'yên tĩnh' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(await screen.findByText('Đang tìm theo nhu cầu…')).toBeTruthy()
+  expect(screen.queryByRole('article')).toBeNull()
+  finish(semanticResult([]))
+  expect(await screen.findByText('Chưa tìm thấy kết quả phù hợp')).toBeTruthy()
+  vi.mocked(explore.search).mockRejectedValueOnce(new ApiError('offline', 503))
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'gần công viên' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(await screen.findByText('Không tìm kiếm được theo nhu cầu')).toBeTruthy()
+  expect(screen.queryByRole('article')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+  expect(await screen.findByText('31 địa điểm trong kết quả theo nhu cầu.')).toBeTruthy()
+})
+
+it('keeps the submitted need when reporting a token-budget error', async () => {
+  vi.mocked(explore.search).mockRejectedValueOnce(new ApiError('too long', 422))
+  renderPage('/explore')
+  await screen.findByRole('heading', { name: 'Địa điểm 01' })
+  fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'nhu cầu quá dài' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
+  expect(await screen.findByText('Nội dung quá dài hoặc không hợp lệ. Hãy viết ngắn hơn.')).toBeTruthy()
+  expect((screen.getByLabelText('Câu tìm kiếm') as HTMLInputElement).value).toBe('nhu cầu quá dài')
 })
 
 it('filters the illustration from the map and preferences, zooms and resets', async () => {

@@ -148,6 +148,48 @@ def test_modes_embed_once_and_use_single_pinned_context(service, mode, counts):
     assert next(iter(result[mode if mode != "both" else "reviews"]))["score"] == -0.2
 
 
+def test_source_record_filter_preserves_generation_and_original_context(service):
+    metadata = service.query_metadata()
+    service.search(
+        "quiet",
+        "both",
+        100,
+        source_record_sks=["fixture-record"],
+        expected_generation=metadata["active_generation"],
+    )
+    for call in service.client.search_points.call_args_list:
+        conditions = call.kwargs["query_filter"]["must"]
+        assert conditions[-1] == {
+            "key": "source_record_sk",
+            "match": {"any": ["fixture-record"]},
+        }
+        assert conditions[0]["match"]["value"] == metadata["active_generation"]
+    assert not any(
+        c.get("key") == "source_record_sk" for c in service._context()[2]["must"]
+    )
+
+
+def test_rejects_out_of_scope_hits_and_generation_switch(service):
+    with pytest.raises(SemanticUnavailable):
+        service.search("quiet", source_record_sks=["another-record"])
+    service.embedder.encode.reset_mock()
+    with pytest.raises(SemanticUnavailable):
+        service.search("quiet", expected_generation="another-generation")
+    service.embedder.encode.assert_not_called()
+    original = service._context()
+    service._context = Mock(
+        side_effect=[original, ("new-generation", original[1], original[2])]
+    )
+    with pytest.raises(SemanticUnavailable):
+        service.search("quiet", expected_generation=original[0])
+
+
+@pytest.mark.parametrize("scope", [[], [""], [None], "record"])
+def test_rejects_invalid_source_scope(service, scope):
+    with pytest.raises(SemanticQueryError):
+        service.search("quiet", source_record_sks=scope)
+
+
 @pytest.mark.parametrize(
     "query,mode,k",
     [("", "reviews", 5), ("  ", "both", 10), ("x", "unknown", 10), ("x", "both", 0)],

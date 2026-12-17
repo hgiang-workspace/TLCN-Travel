@@ -2,13 +2,23 @@
 
 import dagster as dg
 
+from orchestration.dagster.blog_assets import (
+    BLOG_ASSETS,
+    blog_raw_to_silver,
+    import_blog_bronze,
+    load_blog_silver,
+)
+from orchestration.dagster.blog_assets import (
+    SILVER_KEYS as BLOG_KEYS,
+)
 from orchestration.dagster.dashboard_current_assets import (
     CURRENT_ASSETS,
-    KEYS as CURRENT_KEYS,
     build_dashboard_current,
     dashboard_current_pipeline,
 )
-
+from orchestration.dagster.dashboard_current_assets import (
+    KEYS as CURRENT_KEYS,
+)
 from orchestration.dagster.event_assets import (
     EVENT_ASSETS,
     events_raw_to_silver,
@@ -135,6 +145,8 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
         raise ValueError("duplicate physical tables")
     assets = []
     for schema, table in sorted(available):
+        if dg.AssetKey(["iceberg", schema, table]) in set(BLOG_KEYS.values()):
+            continue
         if dg.AssetKey(["iceberg", schema, table]) in set(CURRENT_KEYS.values()):
             continue
         if dg.AssetKey(["iceberg", schema, table]) in {VEXERE_SILVER_KEY, EVENTS_SILVER_KEY, TRENDS_DAILY_KEY, WEATHER_HISTORY_KEY}:
@@ -267,6 +279,7 @@ def defs():
     # are load errors, not an invented empty inventory or stale snapshot fallback.
     return dg.Definitions(
         assets=[
+            *BLOG_ASSETS,
             *CURRENT_ASSETS,
             *WEATHER_HISTORY_ASSETS,
             *GOOGLE_TRENDS_ASSETS,
@@ -285,6 +298,9 @@ def defs():
             *table_assets(ObservationResource().discover_tables()),
         ],
         jobs=[
+            import_blog_bronze,
+            load_blog_silver,
+            blog_raw_to_silver,
             build_dashboard_current,
             dashboard_current_pipeline,
             weather_history_pipeline,

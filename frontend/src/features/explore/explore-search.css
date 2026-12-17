@@ -35,6 +35,8 @@
 .explore-filter-heading h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 21px; }
 .explore-layout .explore-reset { margin-left: auto; font-size: 12px; color: #2d674c; padding: 2px 5px; }
 .explore-search-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.explore-search-row.has-search-mode { flex-wrap: wrap; }
+.explore-search-row.has-search-mode .explore-query { flex-basis: 260px; }
 .explore-query { display: flex; min-width: 0; flex: 1; gap: 8px; align-items: center; height: 44px; padding: 0 10px; background: #fffffa; border: 1px solid #dfe6d8; border-radius: 7px; }
 .explore-query input { color: #718775; width: 100%; min-width: 0; border: 0; background: transparent; padding: 0; font-size: 13px; }
 .explore-query:focus-within { border-color: #91b59a; box-shadow: 0 0 0 2px #91b59a22; }
@@ -158,6 +160,7 @@
   .explore-hero h1 { font-size: 32px; line-height: 39px; margin-top: 9px; letter-spacing: -.6px; }
   .explore-filters { padding: 14px; gap: 12px; }
   .explore-search-row { flex-wrap: wrap; gap: 8px; }
+  .explore-search-row.has-search-mode .explore-query { flex-basis: 100%; order: -1; }
   .explore-query { flex-basis: 100%; }
   .explore-layout .explore-scope { flex: 1; width: auto; }
   .explore-service-tabs { gap: 2px; }
