@@ -1,0 +1,210 @@
+"""Publish a complete NER export or rebuild the registry from Iceberg."""
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
+
+from scripts.silver.load_blog import GROUP_LOCK, PARENT, build_spark, table_write_lock  # noqa: E402
+from scripts.silver.load_places import write_table  # noqa: E402
+from travel_intelligence.silver import blog_ner as ner  # noqa: E402
+
+DDL = ROOT / "infra/spark/sql/silver_blog_ner.sql"
+SILVER = "travel.silver_v2."
+EMPTY = "blog.empty-annotations"
+
+
+def digest(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def snapshot(spark, table):
+    if not spark.catalog.tableExists(table):
+        return None
+    spark.catalog.refreshTable(table)
+    ref = spark.sql(f"SELECT snapshot_id FROM {table}.refs WHERE name='main'").first()
+    return ref.snapshot_id if ref else None
+
+
+def input_pins(spark, parent, path):
+    files = (
+        Path(__file__),
+        DDL,
+        Path(ner.__file__),
+        ROOT / "src/travel_intelligence/silver/normalization.py",
+        Path(write_table.__code__.co_filename),
+        Path(table_write_lock.__wrapped__.__code__.co_filename),
+    )
+    pins = {
+        "logic": {
+            p.relative_to(ROOT).as_posix(): digest(p.read_bytes()) for p in files
+        },
+        "snapshots": {parent: snapshot(spark, parent)},
+    }
+    if path:
+        pins["jsonl"] = digest(path.read_bytes())
+    return pins
+
+
+def load(spark, args):
+    name = args.table
+    target = SILVER + name
+    parent = PARENT if name == ner.MENTIONS else SILVER + ner.MENTIONS
+    with table_write_lock(spark, GROUP_LOCK):
+        pins = input_pins(spark, parent, args.input)
+        sid = pins["snapshots"][parent]
+        if sid is None:
+            raise ValueError(f"Materialize {parent} first")
+        source = spark.read.option("snapshot-id", sid).table(parent)
+        prior = snapshot(spark, target)
+        existing = (
+            spark.read.option("snapshot-id", prior).table(target) if prior else None
+        )
+        properties = {}
+        if name == ner.MENTIONS:
+            chunks = {}
+            for row in source.select("chunk_id", "section_title", "content").collect():
+                if row.chunk_id in chunks:
+                    raise ValueError(f"Duplicate parent chunk {row.chunk_id}")
+                chunks[row.chunk_id] = row
+            annotated = set()
+            prior_empty = []
+            if existing is not None:
+                annotated = {
+                    r.chunk_id
+                    for r in existing.where("label_source='annotation'")
+                    .select("chunk_id")
+                    .distinct()
+                    .collect()
+                }
+                summary = (
+                    spark.sql(
+                        f"SELECT summary FROM {target}.snapshots "
+                        f"WHERE snapshot_id={prior}"
+                    )
+                    .first()
+                    .summary
+                )
+                prior_empty = json.loads(summary[EMPTY])
+                annotated.update(prior_empty)
+            raw = args.input.read_bytes()
+            if digest(raw) != pins["jsonl"]:
+                raise ValueError("NER JSONL changed during read")
+            rows, empty = ner.validate(
+                raw.decode("utf-8-sig").split("\n"), chunks, annotated
+            )
+            properties[EMPTY] = json.dumps(empty)
+        else:
+            previous = (
+                [row.asDict() for row in existing.collect()]
+                if existing is not None
+                else []
+            )
+            rows = ner.registry(
+                source.select("entity_text", "entity_type").collect(), previous
+            )
+            # Only confirmed links are inputs from the previous registry.
+            linked = sorted(
+                (r["entity_id"], *(r[k] for k in ner.LINKS))
+                for r in previous
+                if any(r[k] is not None for k in ner.LINKS)
+            )
+            pins["confirmed_links"] = digest(json.dumps(linked).encode())
+
+        if snapshot(spark, target) != prior or input_pins(
+            spark, parent, args.input
+        ) != {k: v for k, v in pins.items() if k != "confirmed_links"}:
+            raise ValueError("NER inputs or target changed before commit, retry")
+        serialized = json.dumps(pins, sort_keys=True)
+        version = digest(serialized.encode())
+        properties.update(
+            {
+                "silver.input-version": version,
+                "silver.input-pins": serialized,
+                "silver.as-of": args.as_of.isoformat(),
+            }
+        )
+        write = write_table(
+            spark,
+            name,
+            rows,
+            args.execute_writes,
+            ddl_path=DDL,
+            snapshot_properties=properties,
+        )
+        # Empty chunks can become annotated without changing any mention rows.
+        if (
+            name == ner.MENTIONS
+            and write["status"] == "skipped"
+            and (prior is None or empty != prior_empty)
+        ):
+            writer = spark.table(target).limit(0).writeTo(target)
+            for key, value in properties.items():
+                writer = writer.option(f"snapshot-property.{key}", value)
+            writer.append()
+            write.update(status="written", snapshot_id=snapshot(spark, target))
+            if write["snapshot_id"] == prior:
+                raise ValueError("Empty annotation metadata was not committed")
+        if write["status"] == "skipped" and write["snapshot_id"] is not None:
+            committed = (
+                spark.sql(
+                    f"SELECT summary FROM {target}.snapshots "
+                    f"WHERE snapshot_id={write['snapshot_id']}"
+                )
+                .first()
+                .summary
+            )
+            # Entity Linking can commit new links with its own snapshot metadata.
+            if "silver.input-version" in committed and "silver.input-pins" in committed:
+                version = committed["silver.input-version"]
+                pins = json.loads(committed["silver.input-pins"])
+            else:
+                version = f"iceberg:{target}:{prior}"
+                pins = {"snapshots": {target: prior}}
+        return {
+            **write,
+            "input_version": version,
+            "input_pins": pins,
+            "row_counts": {name: len(rows)},
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--table", choices=(ner.MENTIONS, ner.REGISTRY), required=True)
+    parser.add_argument("--input", type=Path)
+    parser.add_argument("--as-of", type=datetime.fromisoformat)
+    parser.add_argument("--execute-writes", action="store_true")
+    args = parser.parse_args()
+    args.as_of = args.as_of or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    if args.as_of.utcoffset() is None:
+        parser.error("as_of must include a timezone")
+    if (args.table == ner.MENTIONS) != bool(args.input):
+        parser.error("Supply --input only for blog_chunk_entities")
+    os.environ.update(
+        SPARK_DRIVER_PORT="0",
+        SPARK_BLOCK_MANAGER_PORT="0",
+        SPARK_APPLICATION_CORES="1",
+        SPARK_EXECUTOR_CORES="1",
+        SPARK_EXECUTOR_MEMORY="768m",
+    )
+    spark = build_spark()
+    spark.sparkContext.setLogLevel("WARN")
+    spark.conf.set("spark.sql.session.timeZone", "UTC")
+    spark.conf.set("spark.sql.shuffle.partitions", "2")
+    try:
+        print(json.dumps(load(spark, args), sort_keys=True))
+    finally:
+        spark.stop()
+
+
+if __name__ == "__main__":
+    main()

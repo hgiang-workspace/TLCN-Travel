@@ -11,6 +11,11 @@ from orchestration.dagster.blog_assets import (
 from orchestration.dagster.blog_assets import (
     SILVER_KEYS as BLOG_KEYS,
 )
+from orchestration.dagster.blog_ner_assets import (
+    NER_ASSETS,
+    NER_KEYS,
+    load_blog_ner_silver,
+)
 from orchestration.dagster.dashboard_current_assets import (
     CURRENT_ASSETS,
     build_dashboard_current,
@@ -145,7 +150,9 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
         raise ValueError("duplicate physical tables")
     assets = []
     for schema, table in sorted(available):
-        if dg.AssetKey(["iceberg", schema, table]) in set(BLOG_KEYS.values()):
+        if dg.AssetKey(["iceberg", schema, table]) in (
+            *BLOG_KEYS.values(), *NER_KEYS.values()
+        ):
             continue
         if dg.AssetKey(["iceberg", schema, table]) in set(CURRENT_KEYS.values()):
             continue
@@ -280,6 +287,7 @@ def defs():
     return dg.Definitions(
         assets=[
             *BLOG_ASSETS,
+            *NER_ASSETS,
             *CURRENT_ASSETS,
             *WEATHER_HISTORY_ASSETS,
             *GOOGLE_TRENDS_ASSETS,
@@ -300,6 +308,7 @@ def defs():
         jobs=[
             import_blog_bronze,
             load_blog_silver,
+            load_blog_ner_silver,
             blog_raw_to_silver,
             build_dashboard_current,
             dashboard_current_pipeline,
