@@ -59,3 +59,59 @@ export const explore = {
   detail: (id: string, signal: AbortSignal) =>
     getJson<ExploreDetail>(`/api/explore/places/${encodeURIComponent(id)}`, undefined, signal),
 }
+
+export type BlogContext = {
+  destination_id: number; destination_name: string
+  province_id: string; province_name: string
+}
+export type BlogPlace = {
+  latitude?: number | null; longitude?: number | null
+  google_place_id: string; name: string | null; address: string | null
+  rating: number | null; images: string[]; source_url: string
+}
+export type BlogHit = {
+  chunk_id: string; title: string; section_title: string | null
+  content: string; passage: string; part: number; source_url: string; score: number
+  contexts: BlogContext[]; places: BlogPlace[]
+  entities: { entity_id: string; entity_type: string; entity_text: string }[]
+}
+export type BlogOptions = { destinations: BlogContext[]; types: string[] }
+export type BlogCard = { place: BlogPlace; primary?: string }
+export type BlogResults = { items: BlogCard[]; total: number }
+export type BlogChunk = Pick<BlogHit, 'chunk_id' | 'title' | 'section_title' | 'content' | 'source_url' | 'contexts' | 'entities'> & {
+  aliases: string[]
+}
+export type BlogAspect = {
+  aspect: string
+  sentiment: 'positive' | 'neutral' | 'negative'
+}
+export type BlogReview = {
+  text: string; rating: number | null; time_text: string | null
+  aspects?: BlogAspect[]
+}
+export type BlogDetail = { place: BlogPlace; chunks: BlogChunk[]; reviews: BlogReview[] }
+
+export const blog = {
+  detail: (id: string, province: string, destination: string, signal: AbortSignal) =>
+    getJson<BlogDetail>(`/api/explore/blog/places/${encodeURIComponent(id)}`, parameters({ province, destination }), signal),
+  options: (signal: AbortSignal) => getJson<BlogOptions>('/api/explore/blog/options', undefined, signal),
+  search: (filters: Record<string, string | number>, signal: AbortSignal) =>
+    getJson<BlogResults>('/api/explore/blog/search', parameters(filters), signal),
+  photo: (path: string) => (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(/\/$/, '') + path,
+}
+
+const savedKey = 'travel-blog-saved-places'
+export function savedPlaces(): BlogPlace[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedKey) ?? '[]')
+    return Array.isArray(saved) ? saved.filter(c => c?.place?.google_place_id).map(c => c.place) : []
+  } catch { return [] }
+}
+
+export function toggleSaved(place: BlogPlace) {
+  const records = JSON.parse(localStorage.getItem(savedKey) ?? '[]')
+  const rest = records.filter((c: { place: BlogPlace }) => c.place.google_place_id !== place.google_place_id)
+  const adding = rest.length === records.length
+  localStorage.setItem(savedKey, JSON.stringify(adding ? [{ place }, ...rest] : rest))
+  return adding
+}

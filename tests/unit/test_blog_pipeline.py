@@ -270,3 +270,29 @@ def test_blog_jobs_defaults_and_dependencies(monkeypatch):
         SILVER_KEYS["blog_articles_chunk"]
         in graph.get(SILVER_KEYS["blog_article_destinations"]).parent_keys
     )
+
+
+def test_photo_credits_and_symbol_lines_keep_useful_text_and_headings():
+    sections, counts = clean_sections(
+        "<h2>Gợi ý lịch trình</h2><p>Miễn phí.<br>Ảnh: @quynhnhi.1010"
+        "<br>---<br>🌴📷<br>Giá vé: 50.000 đồng</p>"
+        "<p>(Ảnh: Internet)</p><p>Nguồn ảnh: Facebook</p>"
+        "<p>Photo: @username</p><p>@username</p>"
+        "<p>Chợ bán nhiều loại mắm. Ảnh: Báo Lao động</p>"
+        "<p>Biển xanh (Ảnh: Internet)</p>"
+        "<p>Đường đến Bình Lập – Ảnh: Kim Duy</p>"
+        "<p>Gỏi cá Ảnh: @goi_ca</p>"
+        "<p>Ảnh: Fb Ẩm thực TP. Vinh</p><p>Bún vịt.Ảnh: A. Phương</p>"
+        "<p>Mở cửa từ 7h đến 18h\n...\nChụp ảnh: 20.000 đồng</p>",
+        "Bình Định",
+    )
+    assert sections == [
+        (
+            "Gợi ý lịch trình",
+            "Miễn phí.\n\nGiá vé: 50.000 đồng\n\nChợ bán nhiều loại mắm.\n\n"
+            "Biển xanh\n\nĐường đến Bình Lập\n\nGỏi cá\n\nBún vịt.\n\n"
+            "Mở cửa từ 7h đến 18h\n\nChụp ảnh: 20.000 đồng",
+        )
+    ]
+    assert counts["removed_photo_credits"] == 11
+    assert counts["removed_symbol_lines"] == 3

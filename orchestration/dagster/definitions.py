@@ -16,6 +16,13 @@ from orchestration.dagster.blog_ner_assets import (
     NER_KEYS,
     load_blog_ner_silver,
 )
+from orchestration.dagster.blog_search_assets import (
+    MAPPING, blog_mapping, blog_index, build_blog_search, blog_search_full_pipeline,
+)
+from orchestration.dagster.googlemap_assets import (
+    SILVER as MAPS_SILVER, maps_bronze, maps_silver, googlemap_raw_to_silver,
+    googlemap_reviews, googlemap_review_aspects, load_googlemap_sentiment,
+)
 from orchestration.dagster.dashboard_current_assets import (
     CURRENT_ASSETS,
     build_dashboard_current,
@@ -151,7 +158,8 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
     assets = []
     for schema, table in sorted(available):
         if dg.AssetKey(["iceberg", schema, table]) in (
-            *BLOG_KEYS.values(), *NER_KEYS.values()
+            *BLOG_KEYS.values(), *NER_KEYS.values(), MAPS_SILVER, MAPPING,
+            googlemap_reviews.key, googlemap_review_aspects.key,
         ):
             continue
         if dg.AssetKey(["iceberg", schema, table]) in set(CURRENT_KEYS.values()):
@@ -288,6 +296,8 @@ def defs():
         assets=[
             *BLOG_ASSETS,
             *NER_ASSETS,
+            maps_bronze, maps_silver, blog_mapping, blog_index,
+            googlemap_reviews, googlemap_review_aspects,
             *CURRENT_ASSETS,
             *WEATHER_HISTORY_ASSETS,
             *GOOGLE_TRENDS_ASSETS,
@@ -306,6 +316,8 @@ def defs():
             *table_assets(ObservationResource().discover_tables()),
         ],
         jobs=[
+            googlemap_raw_to_silver, build_blog_search, blog_search_full_pipeline,
+            load_googlemap_sentiment,
             import_blog_bronze,
             load_blog_silver,
             load_blog_ner_silver,

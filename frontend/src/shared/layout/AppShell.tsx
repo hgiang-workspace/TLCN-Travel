@@ -12,7 +12,7 @@ const pageTitles: Record<string, string> = {
 
 export function AppShell() {
   const { pathname } = useLocation()
-  const exploring = pathname === '/explore' || pathname === '/'
+  const exploring = pathname === '/explore' || pathname.startsWith('/explore/place/') || pathname === '/'
   const [motion, setMotion] = useState(true)
   const current = pageTitles[pathname] ?? 'Khám phá Việt Nam'
   return <>

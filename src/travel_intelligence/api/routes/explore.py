@@ -1,10 +1,18 @@
 """Read canonical places without reclassifying or running entity resolution."""
 
+import hashlib
 import json
+import logging
+import os
+import time
 from collections import defaultdict
+from functools import lru_cache
+from pathlib import Path as FilePath
+from threading import Lock
 from typing import Annotated, get_args
 
 from fastapi import APIRouter, HTTPException, Path, Query, Request
+from fastapi.responses import FileResponse
 
 from travel_intelligence.api.database import GoldReadinessError
 from travel_intelligence.api.explore_search import RETRIEVAL_LIMIT, retrieve_matches
@@ -16,6 +24,7 @@ from travel_intelligence.api.schemas import (
     ExploreSummary,
     OsmCategory,
 )
+from travel_intelligence.qdrant import blog
 from travel_intelligence.qdrant.search import SemanticQueryError, SemanticUnavailable
 
 router = APIRouter(prefix="/api/explore", tags=["Explore places"])
@@ -428,3 +437,227 @@ def detail(
         "redirected_from": place_id if place_id != row["place_id"] else None,
         "data_version": versions(pins),
     }
+
+
+_blog_lock = Lock()
+
+
+def blog_runtime(request):
+    state = request.app.state
+    if not state.settings.semantic_enabled:
+        raise HTTPException(503, "Tìm kiếm ngữ nghĩa chưa được bật")
+    service = state.semantic_search
+    if service is not None:
+        return service.client, service.embedder, service._inference
+    with _blog_lock:
+        if not hasattr(state, "blog_runtime"):
+            client, model, _ = blog.connect()
+            state.blog_runtime = client, model, Lock()
+        return state.blog_runtime
+
+
+@lru_cache(maxsize=2)
+def cached_blog_options(client, interval):
+    return blog.options(client)
+
+
+@router.get("/blog/options")
+def blog_options(request: Request):
+    try:
+        client, _, _ = blog_runtime(request)
+        return cached_blog_options(client, int(time.monotonic() // 300))
+    except HTTPException:
+        raise
+    except Exception as error:
+        logging.exception("Blog options unavailable")
+        raise HTTPException(503, "Chưa tải được bộ lọc blog") from error
+
+
+def photo_token(path):
+    return hashlib.blake2s(path.encode(), digest_size=12).hexdigest()
+
+
+@lru_cache(maxsize=2)
+def blog_photos(root, interval):
+    directory = (FilePath(root) / "images").resolve()
+    return {
+        photo_token(path.relative_to(directory.parent).as_posix()): path.resolve()
+        for path in directory.rglob("*")
+        if path.suffix.lower() in {".jpg", ".jpeg", ".png"}
+        and path.resolve().is_relative_to(directory)
+        and path.is_file()
+    }
+
+
+@router.get("/blog/images/{token}")
+def blog_photo(token: str):
+    root = os.getenv("GOOGLEMAP_ROOT")
+    path = blog_photos(root, int(time.monotonic() // 300)).get(token) if root else None
+    if not path or not path.is_file():
+        raise HTTPException(404, "Không tìm thấy ảnh")
+    return FileResponse(
+        path,
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private,max-age=300",
+        },
+    )
+
+
+@lru_cache(maxsize=2)
+def cached_place_aliases(database, interval):
+    return blog.place_aliases(database)
+
+
+def photo_urls(place):
+    return [f"/api/explore/blog/images/{photo_token(path)}" for path in place["images"]]
+
+
+def place_reviews(database, google_place_id):
+    try:
+        rows = database.fetch_all(
+            """
+            SELECT r.review_id, r.rating, r.review_text, r.time_text,
+                   r.sentiment, r.sentiment_score, a.aspect, a.aspect_text,
+                   a.sentiment AS aspect_sentiment, a.sentiment_score AS aspect_score,
+                   a.start_offset, a.end_offset, a.keywords
+            FROM travel.silver_v2.googlemap_reviews r
+            LEFT JOIN travel.silver_v2.googlemap_review_aspects a
+              ON a.review_id = r.review_id
+            WHERE r.google_place_id = ?
+            ORDER BY r.review_id, a.start_offset, a.end_offset, a.aspect
+            """,
+            (google_place_id,),
+        )
+    except GoldReadinessError:
+        logging.warning("Google Maps reviews unavailable", exc_info=True)
+        return []
+    reviews = {}
+    for row in rows:
+        rid = row["review_id"]
+        if rid not in reviews:
+            reviews[rid] = dict(
+                review_id=rid,
+                rating=row["rating"],
+                text=row["review_text"] or "",
+                time_text=row["time_text"],
+                sentiment=row["sentiment"],
+                sentiment_score=row["sentiment_score"],
+                aspects=[],
+            )
+        if row["aspect"] is not None:
+            reviews[rid]["aspects"].append(
+                dict(
+                    aspect=row["aspect"],
+                    text=row["aspect_text"],
+                    sentiment=row["aspect_sentiment"],
+                    sentiment_score=row["aspect_score"],
+                    start=row["start_offset"],
+                    end=row["end_offset"],
+                    keywords=row["keywords"],
+                )
+            )
+    return list(reviews.values())
+
+
+@router.get("/blog/places/{google_place_id}")
+def blog_place_detail(
+    request: Request,
+    google_place_id: str = Path(max_length=128, pattern=r"^0x[0-9a-f]+:0x[0-9a-f]+$"),
+    province: Province = None,
+    destination: int | None = Query(None, gt=0),
+):
+    try:
+        client, _, _ = blog_runtime(request)
+        matches = blog.place_detail(client, google_place_id, province, destination)
+        if not matches:
+            raise HTTPException(404, "Không tìm thấy địa điểm trong blog")
+        try:
+            aliases = cached_place_aliases(
+                request.app.state.database, int(time.monotonic() // 300)
+            )
+        except GoldReadinessError:
+            aliases = {}
+        chunks = []
+        for place, doc in matches:
+            ids = aliases.get(blog.place_key(place), ())
+            doc["aliases"] = [
+                e["entity_text"] for e in doc["entities"] if e["entity_id"] in ids
+            ]
+            chunks.append(doc)
+        primary = matches[0][0]
+        return {
+            "place": {**primary, "images": photo_urls(primary)},
+            "chunks": chunks,
+            "reviews": place_reviews(request.app.state.database, google_place_id),
+        }
+    except HTTPException:
+        raise
+    except Exception as error:
+        logging.exception("Blog place details unavailable")
+        raise HTTPException(503, "Chưa tải được thông tin địa điểm") from error
+
+
+@router.get("/blog/search")
+def blog_lookup(
+    request: Request,
+    q: str = Query(min_length=1, max_length=350, pattern=r"\S"),
+    province: Province = None,
+    destination: int | None = Query(None, gt=0),
+    kind: str | None = Query(None, max_length=64),
+    limit: int = Query(20, ge=1, le=50),
+    compare: bool = False,
+    offset: int | None = Query(None, ge=0),
+):
+    start = time.perf_counter()
+    try:
+        client, model, lock = blog_runtime(request)
+        with lock:
+            vectors = model.encode(model.chunks(q.strip()))
+        # Keep the candidate pool independent of the page size and offset.
+        paged = offset is not None
+        hits = blog.lookup(
+            client,
+            vectors,
+            300 if paged else limit,
+            province,
+            destination,
+            kind,
+            places_only=paged,
+        )
+        base = (
+            blog.lookup(client, vectors, limit)
+            if not paged and compare and (province or destination or kind)
+            else None
+        )
+        for hit in hits + (base or []):
+            fingerprint = model.model_fingerprint + ":" + model.config_fingerprint
+            if hit.pop("embedding", None) != fingerprint:
+                raise HTTPException(503, "Phiên bản chỉ mục và mô hình chưa đồng bộ")
+            for place in hit["places"]:
+                place["images"] = photo_urls(place)
+        try:
+            aliases = cached_place_aliases(
+                request.app.state.database, int(time.monotonic() // 300)
+            )
+        except GoldReadinessError:
+            logging.warning("Maps aliases unavailable. Ranking by indexed names only.")
+            aliases = None
+        ranking = blog.place_ranking(hits, q, aliases or {}, prefer_names=True)
+        if offset is not None:
+            return blog.place_page(hits, ranking, offset, limit)
+        return {
+            "ranking": ranking,
+            "base_ranking": blog.place_ranking(
+                base or [], q, aliases or {}, prefer_names=True
+            ),
+            "aliases_available": aliases is not None,
+            "hits": hits,
+            "base": base,
+            "ms": round((time.perf_counter() - start) * 1000),
+        }
+    except HTTPException:
+        raise
+    except Exception as error:
+        logging.exception("Blog search unavailable")
+        raise HTTPException(503, "Chưa truy vấn được dữ liệu blog") from error

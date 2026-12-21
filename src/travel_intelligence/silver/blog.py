@@ -70,6 +70,34 @@ FOOTER = re.compile(
 )
 
 
+PHOTO_CREDIT = re.compile(
+    r"(?:^|(?<=[.!?…])\s*|\s+[-–—|]\s*|\s+(?=\(|ảnh\s*[:：]\s*@))"
+    r"(?:📷|📸)?\s*\(?\s*(?:(?:nguồn\s+|hình\s+)?ảnh|photo(?:s| credit)?)\s*[:：]"
+    r"\s*(?:[^.!?\n]|\.(?!\s)|(?<=\bTP)\.|(?<=\b[A-Z])\.){0,120}$",
+    re.I,
+)
+PHOTO_HANDLE = re.compile(r"\(?\s*@[\w.-]+\s*\)?")
+
+
+def clean_lines(value, counts):
+    kept = []
+    for line in value.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        credit = PHOTO_CREDIT.search(line)
+        if credit or PHOTO_HANDLE.fullmatch(line):
+            counts["removed_photo_credits"] += 1
+            line = line[: credit.start()].rstrip() if credit else ""
+            if not line:
+                continue
+        if not any(c.isalnum() for c in line):
+            counts["removed_symbol_lines"] += 1
+            continue
+        kept.append(line)
+    return "\n\n".join(kept)
+
+
 @dataclass
 class Element:
     tag: str
@@ -134,8 +162,13 @@ def formatted_blocks(node):
     for part in inline_parts(node):
         if part is None:
             lines.append([])
-        elif normalized(part[0]):
-            lines[-1].append(part)
+        else:
+            text, bold, linked = part
+            for index, piece in enumerate(text.splitlines()):
+                if index:
+                    lines.append([])
+                if normalized(piece):
+                    lines[-1].append((piece, bold, linked))
     lines = [line for line in lines if line]
     if not lines:
         return
@@ -210,6 +243,9 @@ def clean_sections(html, title):
     previous = None
     for tag, value, mostly_linked in blocks(parser.root):
         counts["input_blocks"] += 1
+        value = clean_lines(value, counts)
+        if not value:
+            continue
         if RELATED.fullmatch(value):
             related = True
             counts["removed_related_blocks"] += 1
@@ -221,7 +257,7 @@ def clean_sections(html, title):
         ):
             counts["removed_ad_blocks"] += 1
             continue
-        if FOOTER.fullmatch(value) or not any(c.isalnum() for c in value):
+        if FOOTER.fullmatch(value):
             counts["removed_footer_blocks"] += 1
             continue
         if related:

@@ -10,3 +10,20 @@
 .street-view .maplibregl-ctrl-bottom-right { bottom:24px; }
 .street-view .maplibregl-popup-content { padding:14px 24px 14px 14px; font-weight:600; border-radius:10px; }
 @media(max-width:480px) { .explore-map:has(.explore-province-map) > h2 { display:none; } }
+
+.blog-map .blog-pin { width: 30px; height: 30px; display: grid; place-items: center; }
+.blog-pin::before { content: ""; width: 19px; height: 19px; background: #156446; border: 3px solid white; border-radius: 50%; box-shadow: 0 1px 5px #18362c88; }
+.blog-pin:is(.is-active, :hover, :focus-visible) { z-index: 1; }
+.blog-pin:is(.is-active, :hover, :focus-visible)::before { background: #d95c17; transform: scale(1.45); box-shadow: 0 0 0 5px #f293424d; }
+.blog-map .maplibregl-popup { z-index: 2; }
+.blog-pin-info { display: grid; gap: 6px; color: #294838; font: 16px/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
+.blog-pin-info button { color: #17643e; font-weight: 650; text-align: left; }
+.blog-map .street-credit { font-size: 12px; }
+.blog-pin-info img { display: block; width: 100%; height: 116px; border-radius: 8px; object-fit: cover; }
+.blog-pin-info div:first-of-type { font-weight: 700; font-size: 18px; }
+.blog-map .maplibregl-popup-content { max-height: min(360px, 65dvh); overflow-y: auto; }
+@media (max-width: 1000px) {
+  .blog-map .maplibregl-popup-content { max-height: 212px; }
+  .blog-pin-info img { height: 72px; }
+  .blog-pin-info { font-size: 14px; gap: 3px; }
+}

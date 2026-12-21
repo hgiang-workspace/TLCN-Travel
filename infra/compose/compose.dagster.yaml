@@ -36,6 +36,7 @@ services:
       SPARK_APPLICATION_CORES: ${SPARK_APPLICATION_CORES:-2}
       SPARK_EXECUTOR_CORES: ${SPARK_EXECUTOR_CORES:-2}
       SPARK_EXECUTOR_MEMORY: ${SPARK_EXECUTOR_MEMORY:-2g}
+      GOOGLEMAP_ROOT: /opt/dagster/inputs/googlemap
       TRINO_HOST: trino
       TRINO_PORT: "8080"
       TRINO_USER: ${TRINO_USER:-travel_observer}
@@ -57,6 +58,10 @@ services:
       # Reload the existing code location without rebuilding the shared image.
       - ../../orchestration:/opt/dagster/app/orchestration:ro
       - ../../scripts:/opt/dagster/app/scripts:ro
+      - ../../src/travel_intelligence:/opt/dagster/app/src/travel_intelligence:ro
+      - ${GOOGLEMAP_DIR:-../../data/raw/googlemap}:/opt/dagster/inputs/googlemap:ro
+      - ${GOOGLEMAP_SENTIMENT_DIR:-../../data/sentiment/ggmap-ivivu}:/opt/dagster/ggmap-ivivu:ro
+      - ${BLOG_ENRICHMENT_CSV:-../../output/exports/blog_entities_enrichment.csv}:/opt/dagster/blog_entities_enrichment.csv:ro
       - ../../configs/geography:/opt/dagster/app/configs/geography:ro
       - ../spark/sql:/opt/dagster/app/infra/spark/sql:ro
       - ../spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro

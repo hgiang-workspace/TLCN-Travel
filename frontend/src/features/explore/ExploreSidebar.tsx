@@ -17,7 +17,7 @@ export function ExploreIcon({ name }: { name: keyof typeof icons }) {
 export function ExploreSidebar() {
   const { pathname } = useLocation()
   const [params] = useSearchParams()
-  const exploring = pathname === '/explore' || pathname === '/'
+  const exploring = pathname === '/explore' || pathname.startsWith('/explore/place/') || pathname === '/'
   const saved = exploring && params.get('saved') === '1'
   const links = [
     { to: '/explore', label: 'Khám phá Du Lịch', icon: 'pin' as const, active: exploring && !saved },
