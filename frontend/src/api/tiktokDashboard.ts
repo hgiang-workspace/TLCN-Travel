@@ -3,6 +3,7 @@ import type { CollectedVideo } from '../features/market/collectedTikTok'
 
 export type KeywordBubble = {
   keyword: string; valid_video_count: number; total_video_count: number
+  like_count: number; comment_count_reported: number; share_count: number; total_interactions: number
   median_likes: number; median_shares: number; median_comments: number
 }
 export type TikTokSummary = {

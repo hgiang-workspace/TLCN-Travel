@@ -1,4 +1,6 @@
-import { DataNotes } from '../../shared/components/UI'
+import { getWeatherPoints } from '../../api/weather'
+import { matchingStation } from './weatherComparisons'
+import { SeasonSummary } from './SeasonSummary'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -57,10 +59,18 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
 
   const group = current?.normalization_group ?? ''
 
+  const [year, setYear] = useState('')
+  const stations = useQuery({
+    queryKey: ['weather-source-points'], enabled: withEvents,
+    queryFn: ({ signal }) => getWeatherPoints(signal), staleTime: 300_000,
+  })
+  const pointId = withEvents
+    ? matchingStation(stations.data?.items ?? [], current?.geo_name)?.source_point_sk ?? ''
+    : ''
   const monthly = useQuery({
-    queryKey: ['search-analytics', group, withEvents],
-    enabled: Boolean(group),
-    queryFn: ({ signal }) => getSearchAnalytics(group, signal, undefined, withEvents ? 3 : undefined),
+    queryKey: ['search-analytics', group, withEvents, pointId],
+    enabled: Boolean(group) && (!withEvents || !stations.isPending),
+    queryFn: ({ signal }) => getSearchAnalytics(group, signal, pointId || undefined, withEvents ? 3 : undefined),
   })
 
   if (series.isPending) {
@@ -82,12 +92,14 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
     )
   }
 
-  const eventItems = monthly.data?.events ?? []
-  const points = (monthly.data?.items ?? []).map((row, index) => ({
+  const months = monthly.data?.items ?? []
+  const years = [...new Set(months.map(row => row.month.slice(0, 4)))]
+  const period = months.filter(row => !year || row.month.startsWith(year))
+  const eventItems = (monthly.data?.events ?? []).filter(event =>
+    !year || period.some(row => row.events.some(e => e.event_sk === event.event_sk)))
+  const points = period.map((row, index) => ({
     ...row, index, interest: row.interest_score,
   }))
-  const windowStart = points[0]?.month
-  const windowEnd = points.at(-1)?.month
   const visibleEvents = withEvents ? eventItems.filter(event => !hiddenEventIds.has(event.event_sk)) : []
   const toggleEvent = (eventId: string) => setHiddenEventIds(previous => {
     const next = new Set(previous)
@@ -101,7 +113,7 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
   }
   const eventsForMonth = (month: string) => (points.find(row => row.month === month)?.events ?? [])
     .filter(event => !hiddenEventIds.has(event.event_sk))
-  const title = withEvents ? 'Xu hướng tìm kiếm và sự kiện' : 'Mức quan tâm tìm kiếm theo thời gian'
+  const title = withEvents ? 'Mùa vụ và cơ hội tổ chức sự kiện' : 'Mức quan tâm tìm kiếm theo thời gian'
 
   return (
     <article
@@ -109,14 +121,11 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
       className="min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-7"
     >
       <p className="text-xs font-semibold uppercase tracking-widest text-muted">
-        {withEvents ? 'Google Trends · Sự kiện' : 'Google Trends · Xu hướng tìm kiếm'}
+        {withEvents ? 'Google Trends · Sự kiện · Lượng mưa' : 'Google Trends · Xu hướng tìm kiếm'}
       </p>
       <h3 className="mt-2 text-2xl font-semibold">
         {title}
       </h3>
-      <p className="mt-2 text-sm text-muted">
-        Mức quan tâm tìm kiếm theo tháng tại Việt Nam.
-      </p>
 
       {withEvents && events.isPending ? <p role="status" className="py-10 text-sm">Đang tải danh sách sự kiện…</p>
       : withEvents && events.isError ? <div role="alert" className="py-10 text-sm">Không tải được sự kiện. <button className="chip" onClick={() => void events.refetch()}>Thử lại</button></div>
@@ -129,7 +138,7 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
             <select
               className="max-w-full rounded-xl border border-line bg-slate-50 px-3 py-2"
               value={group}
-              onChange={event => { setSelectedId(event.target.value); onSeriesChange?.(event.target.value); setHiddenEventIds(new Set()) }}
+              onChange={event => { setYear(""); setSelectedId(event.target.value); onSeriesChange?.(event.target.value); setHiddenEventIds(new Set()) }}
             >
               {availableSeries.map(item => (
                 <option
@@ -142,14 +151,16 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
             </select>
           </label>
 
-          {withEvents && <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="font-medium">{eventItems.length} sự kiện tại {current.geo_name}</span>
-            <span className="text-xs text-muted">Bấm chú giải để bật/tắt</span>
-          </div>}
-
-          {withEvents && windowStart && windowEnd && <p className="mt-2 text-sm text-muted">
-            {windowStart} → {windowEnd} · Mở rộng 3 tháng trước/sau
-          </p>}
+          {withEvents && <>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+              <label>Năm <select className="chip" value={year} onChange={e => setYear(e.target.value)}>
+                <option value="">Toàn kỳ</option>
+                {years.map(y => <option key={y}>{y}</option>)}
+              </select></label>
+            </div>
+            {stations.isError && <button className="chip" onClick={() => void stations.refetch()}>Tải lại điểm đo</button>}
+            <p className="mt-4 text-xs text-muted">Mức quan tâm (0–100) · Vùng màu có sự kiện</p>
+          </>}
 
           {monthly.isPending || (withEvents && events.isPending) ? (
             <p role="status" className="py-16 text-sm text-muted">
@@ -228,8 +239,8 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
                       return <div className="max-w-xs rounded-xl border border-line bg-white p-3 text-xs shadow-lg">
                         <p className="font-semibold">Tháng {point.month}</p>
                         <p className="mt-1">{point.interest === null ? 'Chưa có dữ liệu Trends' : `Mức quan tâm: ${point.interest}/100`}</p>
-                        {withEvents && events.isSuccess && <p className="mt-2">{matching.length} sự kiện theo ngày nguồn</p>}
-                        {matching.slice(0, 4).map(event => <p key={event.event_sk} className="mt-1 flex items-start gap-2"><span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: eventColor(event) }} />{event.event_name}</p>)}
+                        {withEvents && pointId && <p>{point.rain_sum_mm == null ? 'Thiếu dữ liệu mưa' : point.rain_sum_mm + ' mm mưa'}</p>}
+                        {matching.slice(0, 4).map(event => <p key={event.event_sk} className="mt-1 flex items-start gap-2"><span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: eventColor(event) }} />{event.event_name} · {event.start_date} → {event.end_date}</p>)}
                         {matching.length > 4 && <p>Và {matching.length - 4} sự kiện khác; xem danh sách bên dưới.</p>}
                       </div>
                     }} />
@@ -248,18 +259,14 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
                 </ResponsiveContainer>
               </div>
 
-              {withEvents && points.some(point => point.interest === null) && <p className="mt-3 text-xs text-muted">Một số tháng chưa có dữ liệu Trends: đường để trống, vùng đánh dấu sự kiện vẫn được giữ.</p>}
+              {withEvents && <SeasonSummary months={period} showRain={!!pointId} />}
+              {withEvents && points.some(point => point.interest === null) && <p className="mt-3 text-xs text-muted">Thiếu dữ liệu Trends ở một số tháng.</p>}
 
-              <p className="mt-2 text-xs text-muted">
-                {points.length} tháng · {points[0].month}
-                {' → '}
-                {points[points.length - 1].month}
-              </p>
             </>
           )}
 
           {withEvents && <section className="mt-5 rounded-xl border border-line p-4" aria-label="Sự kiện trong khoảng biểu đồ">
-            <p className="text-sm font-semibold">Sự kiện · Bấm tên để bật/tắt</p>
+            <p className="text-sm font-semibold">Sự kiện</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="chip text-xs" onClick={() => setHiddenEventIds(new Set())}>Hiện tất cả</button>
               <button type="button" className="chip text-xs" onClick={() => setHiddenEventIds(new Set(eventItems.map(event => event.event_sk)))}>Ẩn tất cả</button>
@@ -269,14 +276,13 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
                 <button type="button" aria-pressed={!hiddenEventIds.has(event.event_sk)} onClick={() => toggleEvent(event.event_sk)}
                   className={`flex w-full items-start gap-2 rounded-lg border border-line p-2 text-left text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${hiddenEventIds.has(event.event_sk) ? 'opacity-50' : 'bg-slate-50'}`}>
                 <span className="mt-0.5 h-3 w-3 shrink-0 rounded" style={{ backgroundColor: eventColor(event) }} />
-                <span><span className={hiddenEventIds.has(event.event_sk) ? 'line-through' : ''}>{event.event_name}</span><span className="mt-1 block text-muted">{event.start_date} → {event.end_date} · {hiddenEventIds.has(event.event_sk) ? 'Đang ẩn' : 'Đang hiện'}</span></span>
+                <span><span className={hiddenEventIds.has(event.event_sk) ? 'line-through' : ''}>{event.event_name}</span><span className="mt-1 block text-muted">{event.start_date} → {event.end_date}</span></span>
                 </button>
               </li>)}
             </ul>
             {events.isPending ? <p role="status" className="mt-2 text-sm">Đang tải sự kiện…</p>
               : events.isError ? <div role="alert" className="mt-2 text-sm">Không tải được sự kiện. <button className="chip" onClick={() => void events.refetch()}>Thử lại</button></div>
                 : monthly.isSuccess && points.length > 0 && <>
-                  <p className="mt-2 text-sm">{visibleEvents.length} sự kiện giao với khoảng biểu đồ tại {current.geo_name}.</p>
                   {visibleEvents.length > 0 && <details className="mt-3">
                     <summary className="cursor-pointer text-sm font-medium">Xem tên và thời gian sự kiện</summary>
                     <ul className="mt-3 space-y-3 text-sm">
@@ -290,17 +296,6 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
                 </>}
           </section>}
 
-          <DataNotes>
-            {withEvents && <p>Dải màu phân biệt các sự kiện trùng tháng, không biểu thị mức tác động. Bật/tắt sự kiện giữ nguyên đường Trends và khoảng thời gian. Trùng thời gian không chứng minh quan hệ nhân quả.</p>}
-            <p>
-            Chỉ số tương đối 0–100, không phải số lượt tìm kiếm.
-            Mỗi từ khóa được chuẩn hóa riêng trên toàn cửa sổ truy vấn
-            {' '}{current.request_start} đến {current.request_end}.
-            Không dùng điểm để xếp hạng độ phổ biến giữa các địa danh.
-          </p></DataNotes>
-          <p className="mt-2 text-xs text-muted">
-            Nguồn Google Trends · Đã loại tháng đang mở tại thời điểm thu thập.
-          </p>
         </>
       )}
     </article>

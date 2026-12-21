@@ -1,5 +1,4 @@
 import { AlertCircle, Database, LoaderCircle } from 'lucide-react'
-import type { ReactNode } from 'react'
 import type { LoadState } from '../../types/domain'
 
 export function PanelTitle({ title, subtitle }: { title: string; subtitle?: string }) {
@@ -26,11 +25,4 @@ export function PageIntro({ title, subtitle }: { title: string; subtitle?: strin
   return <div><h1 className="text-2xl font-semibold leading-tight sm:text-3xl">{title}</h1>
     {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
   </div>
-}
-
-export function DataNotes({ children }: { children: ReactNode }) {
-  return <details className="mt-4 text-xs leading-relaxed text-muted">
-    <summary className="w-fit cursor-pointer text-brand">Thông tin dữ liệu</summary>
-    <div className="mt-2 space-y-2">{children}</div>
-  </details>
 }

@@ -33,6 +33,7 @@ def test_full_median_and_kpis_do_not_depend_on_detail_page():
     assert first["groups"] == last["groups"]
     assert first["summary"]["video_count"] == 201
     assert first["summary"]["like_count"] == sum(range(201))
+    assert first["groups"][0]["total_interactions"] == 6 * sum(range(201))
     assert first["groups"][0]["median_likes"] == 100
     assert first["groups"][0]["median_comments"] == 200
     assert len(first["details"]) == 20 and len(last["details"]) == 1
@@ -67,6 +68,11 @@ def test_median_uses_complete_video_cohort_and_exact_even_middle():
     assert group["median_shares"] == 8
     assert group["median_comments"] == 35
     assert group["total_video_count"] == 5
+    assert group["like_count"] == 1114
+    assert group["comment_count_reported"] == 140
+    assert group["comment_count_reported_known_videos"] == 4
+    assert group["share_count"] == 140
+    assert group["total_interactions"] == 1394
 
 
 def test_province_keyword_cross_filter_keeps_all_bubbles_and_dedups_total():

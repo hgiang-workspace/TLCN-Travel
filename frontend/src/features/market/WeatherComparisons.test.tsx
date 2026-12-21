@@ -56,13 +56,12 @@ it('uses backend monthly associations and changes metric without another request
   expect(requests).not.toContain('/api/v1/weather/monthly')
 })
 
-it('requires explicit weather-point selection rather than an unrelated fallback', async () => {
+it('rejects unrelated stations without a manual override', async () => {
   pointLabel = 'Another source label'
   show(<WeatherTrendsChart />)
-  await screen.findByText('Chọn điểm thời tiết để đối chiếu với địa danh tìm kiếm đã chọn.')
+  await screen.findByText('Chưa có điểm đo phù hợp cho địa phương này.')
   expect(requests).not.toContain('/api/v1/analytics/search-monthly')
-  fireEvent.change(screen.getByRole('combobox', { name: 'Điểm thời tiết dùng đối chiếu tìm kiếm' }), { target: { value: point } })
-  await screen.findByText('2 tháng có cả hai nguồn')
+  expect(screen.queryByRole('combobox', { name: /Điểm thời tiết/ })).toBeNull()
 })
 
 it('only lists event geographies and supports independent overlapping-event toggles', async () => {

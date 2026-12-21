@@ -1,4 +1,3 @@
-import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts'
@@ -31,12 +30,11 @@ export function WeatherTrendsChart() {
   return <article className="panel min-w-0 p-5 sm:p-7" aria-label="Thời tiết và Google Trends">
     <p className="text-xs font-semibold uppercase tracking-widest text-brand">THỜI TIẾT × GOOGLE TRENDS</p>
     <h2 className="mt-2 text-xl font-semibold sm:text-2xl">Thời tiết và mức quan tâm tìm kiếm</h2>
-    <p className="mt-2 text-sm text-muted">Mỗi chấm là một tháng có đủ cả hai nguồn. Sang phải: {measure.label.toLowerCase()} cao hơn; lên trên: mức quan tâm tìm kiếm cao hơn.</p>
     {selection.pending ? <p role="status" className="py-10">Đang tải các nguồn dữ liệu…</p>
       : selection.error ? <div role="alert" className="py-8">Không tải được danh sách địa danh. <button className="chip" onClick={selection.retry}>Thử lại nguồn đối chiếu</button></div>
         : !selection.current ? <p className="py-10">Chưa có chuỗi Google Trends.</p> : <>
           <WeatherComparisonControls selection={selection} scope="tìm kiếm" />
-          {!id ? <p className="mt-4 text-sm text-muted">Chọn điểm thời tiết để đối chiếu với địa danh tìm kiếm đã chọn.</p>
+          {!id ? <p className="mt-4 text-sm text-muted">Chưa có điểm đo phù hợp cho địa phương này.</p>
             : comparison.isError ? <div role="alert" className="py-8">Không tải được số liệu đối chiếu. <button className="chip" onClick={() => void comparison.refetch()}>Thử lại đối chiếu</button></div>
               : comparison.isPending ? <p role="status" className="py-10">Đang tải các tháng đối chiếu…</p>
                 : <>
@@ -71,6 +69,6 @@ export function WeatherTrendsChart() {
                     </div>}
                 </>}
         </>}
-    <DataNotes><p>Trends giữ nguyên thang 0–100 của một từ khóa trong cửa sổ thu thập; không chuẩn hóa lại khi đổi năm. Điểm thời tiết do bạn chọn, không phải trung bình toàn tỉnh. Đối chiếu theo tháng chưa chứng minh quan hệ nhân quả.</p></DataNotes>
+
   </article>
 }

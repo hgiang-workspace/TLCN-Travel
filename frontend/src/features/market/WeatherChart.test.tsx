@@ -31,10 +31,12 @@ function show() {
   render(<QueryClientProvider client={client}><WeatherChart /></QueryClientProvider>)
 }
 
-it('filters by the selected year and explicitly labels months with no data', async () => {
+it('filters by the selected year without repeating the chart in a monthly table', async () => {
   show()
-  await screen.findByText('Fixture point · 2026 · 1/12 tháng có dữ liệu')
-  expect(screen.getByText(/Chưa có dữ liệu: T2, T3/)).toBeTruthy()
+  await screen.findByRole('img', { name: 'Nhiệt độ và lượng mưa tại Fixture point, năm 2026' })
+  expect(screen.queryByText(/Chưa có dữ liệu: T2, T3/)).toBeNull()
+  expect(screen.queryByText('Xem số liệu theo tháng')).toBeNull()
+  expect(screen.queryByRole('table', { hidden: true })).toBeNull()
   fireEvent.change(screen.getByRole('combobox', { name: 'Năm thời tiết' }), { target: { value: '2025' } })
   await waitFor(() => expect(vi.mocked(getWeatherMonthly).mock.calls.some(
     ([id, year]) => id === point && year === 2025,
@@ -43,7 +45,7 @@ it('filters by the selected year and explicitly labels months with no data', asy
 
 it('lets users switch off both metrics without fetching another series', async () => {
   show()
-  await screen.findByText('Fixture point · 2026 · 1/12 tháng có dữ liệu')
+  await screen.findByRole('img', { name: 'Nhiệt độ và lượng mưa tại Fixture point, năm 2026' })
   const calls = vi.mocked(getWeatherMonthly).mock.calls.length
   fireEvent.click(screen.getByRole('button', { name: 'Lượng mưa (mm)' }))
   fireEvent.click(screen.getByRole('button', { name: 'Nhiệt độ (°C)' }))

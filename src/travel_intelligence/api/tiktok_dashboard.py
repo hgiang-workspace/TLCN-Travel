@@ -33,6 +33,15 @@ def _known(value):
     )
 
 
+def _counter_totals(rows: list[dict]) -> dict:
+    totals = {}
+    for field in COUNTERS:
+        values = [r[field] for r in rows if _known(r.get(field))]
+        totals[field] = sum(values) if values else None
+        totals[field + "_known_videos"] = len(values)
+    return totals
+
+
 def aggregate_videos(
     rows: list[dict], province: str, keyword: str, offset: int, limit: int
 ) -> dict:
@@ -58,11 +67,7 @@ def aggregate_videos(
     cohort = set(videos) if not province else set().union(*memberships.values())
     selected = cohort if not keyword else memberships.get(keyword, set())
     selected_rows = [videos[key] for key in selected]
-    totals = {}
-    for field in COUNTERS:
-        values = [r[field] for r in selected_rows if _known(r.get(field))]
-        totals[field] = sum(values) if values else None
-        totals[field + "_known_videos"] = len(values)
+    totals = _counter_totals(selected_rows)
     groups = []
     for name, ids in sorted(memberships.items()):
         complete = [
@@ -71,9 +76,13 @@ def aggregate_videos(
             if all(_known(videos[key].get(field)) for field in COUNTERS)
         ]
         if len(complete) >= 3:
+            # The eligibility threshold ensures every counter has known values.
+            counts = _counter_totals([videos[key] for key in ids])
             groups.append(
                 {
                     "keyword": name,
+                    **counts,
+                    "total_interactions": sum(counts[field] for field in COUNTERS),
                     "valid_video_count": len(complete),
                     "total_video_count": len(ids),
                     "median_likes": median(r["like_count"] for r in complete),

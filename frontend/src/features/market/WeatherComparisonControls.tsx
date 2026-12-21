@@ -13,15 +13,5 @@ export function WeatherComparisonControls({ selection, scope }: {
         </option>)}
       </select>
     </label>
-    <label className="flex min-w-0 flex-col gap-2 text-sm">
-      Điểm thời tiết dùng đối chiếu {scope}
-      <select className="max-w-full rounded-xl border border-line bg-white px-3 py-2.5"
-        value={selection.weatherPoint?.source_point_sk ?? ''} onChange={event => selection.choosePoint(event.target.value)}>
-        <option value="" disabled>Chọn điểm thời tiết tương ứng…</option>
-        {selection.weatherPoints.map(row => <option key={row.source_point_sk} value={row.source_point_sk}>
-          {row.location_label_raw}
-        </option>)}
-      </select>
-    </label>
   </div>
 }

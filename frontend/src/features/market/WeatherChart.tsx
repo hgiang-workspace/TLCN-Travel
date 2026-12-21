@@ -1,4 +1,3 @@
-import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -35,16 +34,12 @@ export function WeatherChart() {
   })
   const items = monthly.data?.items ?? []
   const calendar = weatherCalendar(items, year)
-  const missing = calendar.filter(item => item.temperature_mean_c === null)
 
   return <article className="panel min-w-0 p-5 sm:p-7" aria-label="Thời tiết theo tháng">
     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">
       THỜI TIẾT · OPEN-METEO
     </p>
     <h2 className="mt-2 text-xl font-semibold sm:text-2xl">Nhiệt độ và lượng mưa theo tháng</h2>
-    <p className="mt-2 text-sm text-muted">
-      Theo dõi những tháng nóng hơn hoặc mưa nhiều hơn tại từng địa điểm.
-    </p>
 
     {points.isPending ? <p role="status" className="py-10">Đang tải địa điểm thời tiết…</p>
       : points.isError ? <div role="alert" className="py-8">
@@ -91,7 +86,6 @@ export function WeatherChart() {
               </div>
                 : !items.length ? <p className="py-12 text-muted">Chưa có tháng đầy đủ trong năm đã chọn.</p>
                   : <>
-                    <p className="mt-5 text-sm text-muted">{current.location_label_raw} · {year} · {items.length}/12 tháng có dữ liệu</p>
                     {!showRain && !showTemperature
                       ? <p className="py-16 text-center text-muted">Bật lượng mưa hoặc nhiệt độ để xem biểu đồ.</p>
                       : <div className="mt-3 h-[340px] w-full min-w-0 sm:h-[380px]" role="img"
@@ -118,26 +112,7 @@ export function WeatherChart() {
                           </ComposedChart>
                         </ResponsiveContainer>
                       </div>}
-                    {missing.length > 0 && <p className="mt-2 text-xs text-muted">
-                      Chưa có dữ liệu: {missing.map(item => `T${item.month}`).join(', ')}. Tháng thiếu để trống.
-                    </p>}
-                    <details className="mt-4 text-sm">
-                      <summary className="cursor-pointer text-brand">Xem số liệu theo tháng</summary>
-                      <table className="mt-3 w-full text-left text-xs sm:text-sm" aria-label="Số liệu thời tiết theo tháng">
-                        <thead><tr className="border-b border-line"><th className="py-2">Tháng</th><th>Nhiệt độ (°C)</th><th>Mưa (mm)</th><th>Số ngày</th></tr></thead>
-                        <tbody>{items.map(item => <tr key={item.period_start} className="border-b border-line">
-                          <td className="py-2">{Number(item.period_start.slice(5, 7))}/{year}</td>
-                          <td>{number.format(item.temperature_mean_c)}</td><td>{number.format(item.rain_sum_mm)}</td>
-                          <td>{item.available_days}/{item.expected_days}</td>
-                        </tr>)}</tbody>
-                      </table>
-                    </details>
                   </>}
           </>}
-    <DataNotes><p>
-      Cột xanh: tổng mưa ngày trong tháng · Đường cam: trung bình nhiệt độ ngày. Hai trục có đơn vị riêng.
-      {' '}Nguồn: Open-Meteo, yêu cầu ERA5. Mỗi địa điểm đại diện cho một tọa độ nguồn;
-      số liệu tái phân tích, không phải trung bình toàn tỉnh.
-    </p></DataNotes>
   </article>
 }

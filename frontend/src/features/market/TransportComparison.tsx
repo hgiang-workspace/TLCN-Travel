@@ -1,10 +1,9 @@
-import { TransportDestinationPicker } from './TransportDestinationPicker'
+﻿import { TransportDestinationPicker } from './TransportDestinationPicker'
 import { OperatorBars as RangeChart } from './OperatorBars'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bus, Plane, TrainFront, MapPin, ChevronDown } from 'lucide-react'
+import { ArrowRight, Bus, Plane, TrainFront, MapPin } from 'lucide-react'
 import { getJson } from '../../api/client'
-import { DataNotes } from '../../shared/components/UI'
 
 type Offer = { offer_sk: string; requested_destination: string; operator_name: string; transport_type: string; departure_date: string; price_vnd: number | string; duration_min: number; source_url: string | null; pickup_raw: string | null; dropoff_raw: string | null }
 type Group = { name: string; mode: string; count: number; low: number; high: number; fast: number; slow: number }
@@ -13,8 +12,6 @@ const modes = [
   { key: 'flight', label: 'Máy bay', Icon: Plane, color: '#6b7dc4' },
   { key: 'train', label: 'Tàu hỏa', Icon: TrainFront, color: '#c58b39' },
 ]
-const money = (value: number) => `${value.toLocaleString('vi-VN')} đ`
-const duration = (value: number) => `${Math.floor(value / 60)}g${value % 60 ? ` ${value % 60}p` : ''}`
 
 export function TransportComparison() {
   const [destination, setDestination] = useState('')
@@ -41,7 +38,7 @@ export function TransportComparison() {
   }
   const ordered = [...groups].sort((a,b) => a.name.localeCompare(b.name, 'vi') || a.mode.localeCompare(b.mode))
   return <section className="col-span-full min-w-0 space-y-4" aria-label="So sánh giao thông từ TP.HCM">
-    <header className="rounded-3xl border border-line bg-white p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-widest text-[#33857c]">Giao thông · Vexere</p><h3 className="mt-2 text-2xl font-semibold">Từ TP.HCM, đi đâu và đi với hãng nào?</h3><p className="mt-2 text-sm text-muted">Chọn điểm đến; rê chuột trong danh sách để xem icon phương tiện và chọn nhanh.</p><div className="mt-4"><TransportDestinationPicker items={all} selected={current} onSelect={(value, transport) => { setDestination(value); setMode(transport) }} /></div></header>
+    <header className="rounded-3xl border border-line bg-white p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-widest text-[#33857c]">Giao thông · Vexere</p><h3 className="mt-2 text-2xl font-semibold">Từ TP.HCM, đi đâu và đi với hãng nào?</h3><div className="mt-4"><TransportDestinationPicker items={all} selected={current} onSelect={(value, transport) => { setDestination(value); setMode(transport) }} /></div></header>
     <article className="rounded-3xl border border-line bg-white p-6 sm:p-8"><p className="text-xs font-semibold uppercase tracking-widest text-muted">01 · Phương tiện & hãng khai thác</p><div className="my-5 flex items-center gap-3 text-lg font-semibold"><MapPin size={20} className="text-[#33857c]" />TP.HCM <ArrowRight className="text-slate-400" /> {current}</div><div className="grid gap-4 lg:grid-cols-3">{modes.map(({key,label,Icon,color}) => {
       const observed = route.filter(r => r.transport_type === key)
       const names = [...new Set(observed.map(r => r.operator_name))]
@@ -49,9 +46,7 @@ export function TransportComparison() {
     })}</div></article>
     <div className="flex flex-wrap items-center gap-2"><span className="mr-2 text-sm text-muted">So sánh:</span><button className={`rounded-full border px-4 py-2 text-sm ${mode === 'all' ? 'bg-[#33857c] text-white' : 'border-line bg-white'}`} onClick={() => { setMode('all') }}>Tất cả phương tiện</button>{modes.filter(m => route.some(r => r.transport_type === m.key)).map(m => <button key={m.key} className={`rounded-full border px-4 py-2 text-sm ${mode === m.key ? 'bg-[#33857c] text-white' : 'border-line bg-white'}`} onClick={() => { setMode(m.key) }}>{m.label}</button>)}</div>
     {groups.length < 2 && <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Tuyến đang xem chỉ có {groups.length} hãng; chọn điểm đến khác để so sánh nhiều hãng.</p>}
-    {groups.length > 0 && <><p className="text-sm text-muted">Hiển thị đủ {groups.length} hãng hoặc đoàn tàu · Cùng thứ tự ở hai biểu đồ</p><div className="grid min-w-0 gap-4 xl:grid-cols-2"><RangeChart groups={ordered} colorGroups={ordered} metric="price" /><RangeChart groups={ordered} colorGroups={ordered} metric="time" /></div></>}
-    <p className="px-2 text-xs text-muted">Giá và thời gian thấp nhất có thể thuộc hai vé khác nhau.</p>
-    <details className="rounded-2xl border border-line bg-white p-5"><summary className="flex cursor-pointer items-center justify-between font-semibold">Xem {rows.length} vé và điểm đón/trả <ChevronDown size={18} /></summary><div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Hãng','Giá vé','Thời lượng','Điểm đón','Điểm trả','Nguồn'].map(v => <th className="p-3" key={v}>{v}</th>)}</tr></thead><tbody>{[...rows].sort((a,b) => Number(a.price_vnd)-Number(b.price_vnd)).map(r => <tr key={r.offer_sk} className="border-t border-line"><td className="p-3 font-medium">{r.operator_name}</td><td className="whitespace-nowrap p-3">{money(Number(r.price_vnd))}</td><td className="whitespace-nowrap p-3">{duration(r.duration_min)}</td><td className="p-3">{r.pickup_raw ?? 'Chưa rõ'}</td><td className="p-3">{r.dropoff_raw ?? 'Chưa rõ'}</td><td className="p-3">{r.source_url && /^https?:\/\//.test(r.source_url) && <a href={r.source_url} target="_blank" rel="noreferrer" className="text-[#33857c] underline">Xem vé</a>}</td></tr>)}</tbody></table></div></details>
-    <DataNotes><p>Nguồn Vexere · Giá tại thời điểm thu thập; điểm đón/trả và loại ghế có thể khác nhau. Chỉ hiển thị dữ liệu đạt sàng lọc, không phải toàn bộ thị trường. Tàu SE là mã đoàn tàu, không phải hãng riêng.</p></DataNotes>
+    {groups.length > 0 && <div className="grid min-w-0 gap-4 xl:grid-cols-2"><RangeChart groups={ordered} colorGroups={ordered} metric="price" /><RangeChart groups={ordered} colorGroups={ordered} metric="time" /></div>}
+
   </section>
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getGeographies, getTripAdvisorAspects } from '../../api/tripadvisor'
-import { DataNotes } from '../../shared/components/UI'
 import { formatCount } from '../../shared/format'
 
 const aspects = [
@@ -35,7 +34,6 @@ export function TripAdvisorAspectBars() {
   return <article className="col-span-full min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-7" aria-label="Số review theo khía cạnh">
     <p className="text-xs font-semibold uppercase tracking-widest text-muted">TripAdvisor · Khía cạnh đánh giá</p>
     <h3 className="mt-2 text-xl font-semibold">Review thường nhắc đến điều gì?</h3>
-    <p className="mt-2 text-sm text-muted">Mỗi thanh là số review đề cập một khía cạnh.</p>
 
     <label className="mt-5 flex flex-wrap items-center gap-3 text-sm">Địa phương
       <select className="max-w-full rounded-xl border border-line bg-white px-3 py-2.5" value={geoId}
@@ -78,6 +76,6 @@ export function TripAdvisorAspectBars() {
             </div>
             {rows.some(row => row.invalid) && <p role="alert" className="mt-3 text-xs text-amber-800">Số liệu đánh dấu “!” cần kiểm tra, chưa vẽ thanh.</p>}
           </figure>}
-    <DataNotes><p>Nguồn TripAdvisor · Một review có thể nhắc nhiều khía cạnh; không cộng các thanh thành tổng review. “—” là thiếu dữ liệu, không phải 0. Đây là số lượt đề cập trong tập thu thập, không phải điểm hài lòng.</p></DataNotes>
+
   </article>
 }

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowUpRight, BarChart3, Cloud, MessageSquare, Pin, Search, X } from 'lucide-react'
-import { DataNotes } from '../../shared/components/UI'
 import { formatCount } from '../../shared/format'
 import { explorerParams, getCommentExplorer, getCommentGroups, getTermVideos, metricLabels, metricValue } from '../../api/commentExplorer'
 import type { CommentGroup, ExplorerMetric, ExplorerTerm, TermSide } from '../../api/commentExplorer'
@@ -115,7 +114,7 @@ export function CommentWordCloud() {
         </div>
       </>}
     </>}
-    <DataNotes><p>Tỉnh và từ khóa là mục tiêu thu thập, không xác minh nơi ở của người bình luận hoặc vị trí từng video. Một bình luận có thể nhắc nhiều từ; các tỷ lệ không cộng thành 100%. Tần suất không phải mức hài lòng hay mức phổ biến của toàn bộ du khách.</p></DataNotes>
+
   </article>
 }
 

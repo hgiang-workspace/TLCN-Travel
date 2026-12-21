@@ -1,4 +1,3 @@
-import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getJson } from '../../api/client'
@@ -52,12 +51,11 @@ export function TrendsSeasonalityHeatmap({ normalizationGroup, onSeriesChange }:
   return <article className="min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-7" aria-label="Mùa vụ tìm kiếm theo tháng">
     <p className="text-xs font-semibold uppercase tracking-widest text-muted">Google Trends · Mùa vụ tìm kiếm</p>
     <h3 className="mt-2 text-xl font-semibold">Những tháng nào thường được tìm kiếm nhiều?</h3>
-    <p className="mt-3 text-sm text-muted">Mỗi hàng là một năm. Ô đậm hơn: mức quan tâm cao hơn trong cùng từ khóa.</p>
     {series.isPending ? <p role="status" className="py-10 text-sm">Đang tải từ khóa…</p>
       : series.isError ? <div role="alert" className="py-10 text-sm">Không tải được từ khóa. <button className="chip" onClick={() => void series.refetch()}>Thử lại</button></div>
         : !current ? <p role="status" className="py-10 text-sm">Chưa có chuỗi tìm kiếm.</p>
           : <>
-            <label className="mt-4 grid gap-2 text-sm">Từ khóa đang xem (đồng bộ với biểu đồ đường)
+            <label className="mt-4 grid gap-2 text-sm">Từ khóa đang xem
               <select className="min-w-0 w-full rounded-xl border border-line bg-slate-50 px-3 py-2" value={group} onChange={event => onSeriesChange(event.target.value)}>
                 {series.data.items.map(item => <option key={item.normalization_group} value={item.normalization_group}>{item.geo_name} - {item.keyword}</option>)}
               </select>
@@ -89,9 +87,8 @@ export function TrendsSeasonalityHeatmap({ normalizationGroup, onSeriesChange }:
                       <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded" style={{ backgroundColor: color(null) }} />Chưa có dữ liệu</span>
                     </div>
                     {activeMonth && <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm" aria-live="polite"><p className="font-semibold">{current.keyword} · {activeMonth}</p><p className="mt-1">{activeScore === null || activeScore === undefined ? 'Tháng này chưa có dữ liệu hợp lệ trong bản đang phục vụ.' : `Mức quan tâm: ${activeScore}/100.`}</p></div>}
-                    <p className="mt-3 text-xs text-muted">{values.size} tháng có bản ghi · Ô xám không phải điểm 0. Tháng chưa thu thập hoặc bị loại vì đang mở tại thời điểm thu thập để trống.</p>
                   </>}
-            <DataNotes><p>Nguồn Google Trends · Giữ nguyên chuẩn hóa trên cửa sổ {current.request_start} → {current.request_end}, không chuẩn hóa lại từng năm. Chỉ so sánh trong cùng từ khóa/nhóm chuẩn hóa; không xếp hạng địa phương. Điểm không phải số lượt tìm kiếm hoặc lượng khách. Mẫu lặp theo tháng chỉ gợi ý mùa vụ, không phải dự báo.</p></DataNotes>
+
           </>}
   </article>
 }

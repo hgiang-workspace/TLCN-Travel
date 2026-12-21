@@ -17,6 +17,7 @@ vi.mock('./RectangularWordCloud', () => ({
 
 const groups: KeywordBubble[] = ['biển', 'ẩm thực', 'chùa', 'núi', 'văn hóa'].map((keyword, i) => ({
   keyword, valid_video_count: 3, total_video_count: 4,
+  like_count: i * 100, share_count: i * 10, comment_count_reported: i * 5, total_interactions: i * 115,
   median_likes: i * 100, median_shares: i * 10, median_comments: i * 5,
 }))
 const result = (params: URLSearchParams): TikTokDashboardResult => ({
@@ -45,38 +46,40 @@ function show() {
   render(<QueryClientProvider client={queryClient}><TikTokDashboard /></QueryClientProvider>)
 }
 
-it('defaults to national scope, has four KPIs, 25 words and collapsed details', async () => {
+it('defaults to national scope, has four KPIs, 25 words and no video table', async () => {
   show()
   await screen.findByText('15,3K')
   expect(screen.getByTitle('15.300')).toBeTruthy()
   expect((screen.getByLabelText('Tỉnh thành TikTok') as HTMLSelectElement).value).toBe('')
   expect((screen.getByLabelText('Từ khóa TikTok') as HTMLSelectElement).value).toBe('')
-  expect(screen.getByText('Dữ liệu chi tiết').closest('details')?.open).toBe(false)
+  expect(screen.getByRole('heading', { name: 'Mạng xã hội' })).toBeTruthy()
+  expect(screen.queryByText('Dữ liệu chi tiết')).toBeNull()
+  expect(screen.queryByText('Cảnh quay tại biển')).toBeNull()
   const params = vi.mocked(getTikTokDashboardTerms).mock.calls[0][0]
   expect(params.get('limit')).toBe('25')
   expect(params.get('province')).toBe('')
   expect(params.get('keyword')).toBe('')
-  expect(screen.getByTestId('keyword-bubbles')).toBeTruthy()
+  expect(screen.getByLabelText('Xếp hạng từ khóa')).toBeTruthy()
   expect(screen.queryByText('Video 1')).toBeNull()
 })
 
-it('cross-filters province, keyword and term without removing the other bubbles', async () => {
+it('cross-filters province, keyword and term without removing the other bars', async () => {
   show()
   await screen.findByText('15,3K')
   fireEvent.change(screen.getByLabelText('Tỉnh thành TikTok'), { target: { value: 'Huế' } })
   await waitFor(() => expect(vi.mocked(getTikTokDashboard).mock.calls.at(-1)![0].get('province')).toBe('Huế'))
-  await screen.findByTestId('keyword-bubbles')
-  const choices = screen.getByLabelText('Chọn nhóm từ khóa bằng bàn phím')
-  fireEvent.click(within(choices).getByRole('button', { name: 'biển' }))
+  await screen.findByLabelText('Xếp hạng từ khóa')
+  const choices = screen.getByLabelText('Xếp hạng từ khóa')
+  fireEvent.click(within(choices).getByRole('button', { name: /^biển / }))
   await waitFor(() => expect(vi.mocked(getTikTokDashboardTerms).mock.calls.at(-1)![0].get('keyword')).toBe('biển'))
-  await screen.findByTestId('keyword-bubbles')
-  expect(within(screen.getByLabelText('Chọn nhóm từ khóa bằng bàn phím')).getAllByRole('button')).toHaveLength(5)
+  await screen.findByLabelText('Xếp hạng từ khóa')
+  expect(within(screen.getByLabelText('Xếp hạng từ khóa')).getAllByRole('button')).toHaveLength(5)
   fireEvent.click(await screen.findByRole('button', { name: 'cảnh đẹp' }))
   const comments = screen.getByLabelText('Bình luận liên quan')
   expect(within(comments).getByText('20%')).toBeTruthy()
   expect(within(comments).getByText('Cảnh đẹp quá, muốn quay lại!')).toBeTruthy()
   expect(within(comments).getByRole('link', { name: 'Mở video nguồn' }).getAttribute('href')).toBe('https://www.tiktok.com/@sample/video/123')
-  fireEvent.click(within(screen.getByLabelText('Chọn nhóm từ khóa bằng bàn phím')).getByRole('button', { name: 'biển' }))
+  fireEvent.click(within(screen.getByLabelText('Xếp hạng từ khóa')).getByRole('button', { name: /^biển / }))
   await waitFor(() => expect(vi.mocked(getTikTokDashboardTerms).mock.calls.at(-1)![0].get('keyword')).toBe(''))
   expect(screen.queryByText('Cảnh đẹp quá, muốn quay lại!')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Đặt lại bộ lọc TikTok' }))
@@ -96,15 +99,15 @@ it('puts advanced filters in Settings and retains ranking selection', async () =
   expect(screen.getByText('Cảnh đẹp quá, muốn quay lại!')).toBeTruthy()
 })
 
-it('keeps every bubble visible while a selected keyword request is in flight', async () => {
+it('keeps every bar visible while a selected keyword request is in flight', async () => {
   show()
   await screen.findByText('15,3K')
   let release!: (value: TikTokDashboardResult) => void
   vi.mocked(getTikTokDashboard).mockImplementation(() => new Promise(resolve => { release = resolve }))
-  fireEvent.click(within(screen.getByLabelText('Chọn nhóm từ khóa bằng bàn phím')).getByRole('button', { name: 'biển' }))
+  fireEvent.click(within(screen.getByLabelText('Xếp hạng từ khóa')).getByRole('button', { name: /^biển / }))
   await waitFor(() => expect(release).toBeTypeOf('function'))
-  expect(screen.getByTestId('keyword-bubbles')).toBeTruthy()
-  expect(within(screen.getByLabelText('Chọn nhóm từ khóa bằng bàn phím')).getAllByRole('button')).toHaveLength(5)
+  expect(screen.getByLabelText('Xếp hạng từ khóa')).toBeTruthy()
+  expect(within(screen.getByLabelText('Xếp hạng từ khóa')).getAllByRole('button')).toHaveLength(5)
   expect(screen.queryByText('15,3K')).toBeNull()
   release(result(new URLSearchParams({ keyword: 'biển' })))
   await screen.findByText('15,3K')
@@ -120,7 +123,7 @@ it('has loading, empty and retry states without fabricated zeros', async () => {
   vi.mocked(getTikTokDashboard).mockRejectedValue(new Error('offline'))
   vi.mocked(getTikTokDashboardTerms).mockRejectedValue(new Error('offline'))
   show()
-  expect(await screen.findAllByRole('alert')).toHaveLength(3)
+  expect(await screen.findAllByRole('alert')).toHaveLength(2)
   cleanup()
   vi.mocked(getTikTokDashboard).mockImplementation(async params => ({ ...result(params), groups: [], details: [], detail_total: 0 }))
   vi.mocked(getTikTokDashboardTerms).mockResolvedValue({ items: [], total_comment_count: 0, province: '', keyword: '' })
@@ -129,35 +132,30 @@ it('has loading, empty and retry states without fabricated zeros', async () => {
   expect(await screen.findByText('Chưa có chủ đề phù hợp.')).toBeTruthy()
 })
 
-it('uses horizontal bars below five groups, including zero medians', () => {
+it('shows fewer than five groups and preserves zero totals', () => {
   render(<KeywordInteractionChart groups={groups.slice(0, 4)} selected="" onSelect={vi.fn()} />)
-  expect(screen.getByTestId('keyword-bars')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'biển' })).toBeTruthy()
+  expect(screen.getByLabelText('Xếp hạng từ khóa')).toBeTruthy()
+  expect(screen.getByRole('button', { name: /^biển / })).toBeTruthy()
 })
 
-it('selects and deselects the actual zero-valued scatter symbol', async () => {
+it('ranks by total across all three counters and filters on click', () => {
   const select = vi.fn()
-  const { container, rerender } = render(<KeywordInteractionChart groups={groups} selected="" onSelect={select} />)
-  await waitFor(() => expect(container.querySelectorAll('.recharts-scatter-symbol')).toHaveLength(5))
-  const symbol = container.querySelector('.recharts-scatter-symbol')!
-  fireEvent.click(symbol)
-  expect(select).toHaveBeenLastCalledWith('biển')
-  expect(symbol.querySelector('path')?.getAttribute('d')).toBeTruthy()
-  rerender(<KeywordInteractionChart groups={groups} selected="biển" onSelect={select} />)
-  expect(container.querySelectorAll('.recharts-scatter-symbol')).toHaveLength(5)
-  fireEvent.click(container.querySelector('.recharts-scatter-symbol')!)
-  expect(select).toHaveBeenCalledTimes(2)
-})
-
-it('shows no more than five labels and median reference lines only at ten groups', async () => {
-  const ten = Array.from({ length: 10 }, (_, i) => ({ ...groups[i % 5], keyword: `nhóm ${i}` }))
-  const { container, rerender } = render(<KeywordInteractionChart groups={ten} selected="" onSelect={vi.fn()} />)
-  await waitFor(() => expect(container.querySelectorAll('.recharts-scatter-symbol')).toHaveLength(10))
-  expect(container.querySelectorAll('.recharts-reference-line')).toHaveLength(2)
-  const labels = Array.from(container.querySelectorAll('.recharts-label-list .recharts-label')).filter(el => /^nhóm/.test(el.textContent ?? ''))
-  expect(labels).toHaveLength(5)
-  rerender(<KeywordInteractionChart groups={ten.slice(0, 9)} selected="" onSelect={vi.fn()} />)
-  expect(container.querySelectorAll('.recharts-reference-line')).toHaveLength(0)
+  const extra = { ...groups[0], keyword: 'cà phê', comment_count_reported: 999, like_count: 1, total_interactions: 1000 }
+  render(<KeywordInteractionChart groups={[...groups, extra]} selected="" onSelect={select} />)
+  const rows = () => within(screen.getByLabelText('Xếp hạng từ khóa')).getAllByRole('button')
+  expect(rows()).toHaveLength(5)
+  const bars = rows()[0].querySelectorAll<HTMLElement>('[data-metric]')
+  expect(Array.from(bars, bar => bar.dataset.metric)).toEqual(['like_count', 'comment_count_reported', 'share_count'])
+  expect(bars[1].style.height).toBe('100%')
+  expect(bars[2].style.height).toBe('0%')
+  expect(parseFloat(rows()[1].querySelector<HTMLElement>('[data-metric="like_count"]')!.style.height)).toBeCloseTo(400 / 999 * 100)
+  expect(rows()[0].getAttribute('aria-label')).toBe('cà phê · 1.000 lượt tương tác')
+  expect(rows()[1].getAttribute('aria-label')).toBe('văn hóa · 460 lượt tương tác')
+  const tooltip = within(rows()[0]).getByRole('tooltip', { hidden: true })
+  expect(tooltip.textContent).toContain('4 video')
+  expect(tooltip.textContent).toContain('Bình luận999')
+  fireEvent.click(rows()[0])
+  expect(select).toHaveBeenCalledWith('cà phê')
 })
 
 it('formats compact values and computes even and odd group reference medians', () => {

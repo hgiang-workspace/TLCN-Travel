@@ -1,4 +1,3 @@
-import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -48,7 +47,7 @@ export function WeatherEventsChart() {
         : !selection.current ? <p className="py-10 text-muted">Chưa có địa danh sự kiện khớp danh sách đang phục vụ.</p>
           : <>
             <WeatherComparisonControls selection={selection} scope="sự kiện" />
-            {!id ? <p className="mt-4 text-sm text-muted">Chọn điểm thời tiết để đối chiếu với địa danh sự kiện đã chọn.</p>
+            {!id ? <p className="mt-4 text-sm text-muted">Chưa có điểm đo phù hợp cho địa phương này.</p>
               : weather.isError ? <div role="alert" className="py-8">Không tải được thời tiết. <button className="chip" onClick={() => void weather.refetch()}>Thử lại thời tiết sự kiện</button></div>
                 : weather.isPending ? <p role="status" className="py-10">Đang tải thời tiết quanh sự kiện…</p>
                   : <>
@@ -108,6 +107,6 @@ export function WeatherEventsChart() {
                     </details>
                   </>}
           </>}
-    <DataNotes><p>Vùng màu là tháng có sự kiện theo ngày nguồn; các sự kiện trùng thời gian được chồng lên nhau. Độ chính xác ngày sự kiện chưa được xác minh. Thời tiết là số liệu tháng tại điểm nguồn, không suy ra mưa đúng ngày tổ chức hoặc nguyên nhân thay đổi lượng khách.</p></DataNotes>
+
   </article>
 }

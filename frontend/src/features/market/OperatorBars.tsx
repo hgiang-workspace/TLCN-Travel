@@ -46,8 +46,7 @@ export function OperatorBars({ groups, colorGroups = groups, metric }: { groups:
   const labelHeight = Math.max(112, Math.ceil((labelWidth + lineCount * 13) / Math.SQRT2) + 16)
   const leftMargin = Math.max(12, Math.ceil(labelWidth / Math.SQRT2) - 44)
   return <article className="min-w-0 rounded-3xl border border-line bg-white p-4 sm:p-5">
-    <h4 className="text-xl font-semibold">{price ? 'Giá vé của từng hãng' : 'Thời gian di chuyển của từng hãng'}</h4>
-    <p className="mb-2 mt-2 text-sm text-muted">{price ? 'Giá thấp nhất của từng hãng.' : 'Thời lượng ngắn nhất của từng hãng.'} Hiển thị tất cả hãng trong bộ lọc.</p>
+    <h4 className="text-xl font-semibold">{price ? 'Giá vé thấp nhất theo hãng' : 'Thời gian ngắn nhất theo hãng'}</h4>
     <div className="w-full min-w-0">
       <div className="w-full min-w-0" style={{ height: 260 + labelHeight }} role="img" aria-label={price ? 'So sánh giá vé giữa các hãng, mỗi hãng một cột' : 'So sánh thời lượng giữa các hãng, mỗi hãng một cột'}>
         <ResponsiveContainer width="100%" height="100%">

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { getJson } from '../../api/client'
 import { FoodyProvinceMap } from './FoodyProvinceMap'
@@ -23,11 +23,27 @@ it('shows price, zooms to a province and only plots screened coordinates', async
   }) }))
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const { container } = render(<QueryClientProvider client={client}><FoodyProvinceMap /></QueryClientProvider>)
-  await screen.findByText('Khoảng giá trung bình và cơ sở theo tỉnh')
+  await screen.findByText('Ẩm thực theo địa phương')
   expect((screen.getByLabelText('Chỉ số') as HTMLSelectElement).value).toBe('price')
   expect(container.textContent).toContain('100.000 đ – 200.000 đ')
   expect(container.querySelectorAll('circle')).toHaveLength(0)
-  fireEvent.change(screen.getByLabelText('Tỉnh'), { target: { value: 'vn63:ho-chi-minh' } })
+  expect(screen.getByText('So sánh các tỉnh thành')).toBeTruthy()
+  const table = within(screen.getByRole('table'))
+  expect(table.getByText('100.000 đ')).toBeTruthy()
+  expect(table.getByText('200.000 đ')).toBeTruthy()
+  const low = table.getByRole('button', { name: 'Giá thấp TB' })
+  fireEvent.click(low)
+  expect(low.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
+  fireEvent.click(low)
+  expect(low.closest('th')?.getAttribute('aria-sort')).toBe('descending')
+  fireEvent.click(table.getByRole('button', { name: 'Hồ Chí Minh' }))
+  expect(within(screen.getByRole('table')).getByText('Giá cao')).toBeTruthy()
+  expect(screen.queryByText('150.000 đ')).toBeNull()
+  expect((screen.getByLabelText('Tỉnh') as HTMLSelectElement).value).toBe('vn63:ho-chi-minh')
+  expect(screen.queryByText(/Danh sách cơ sở tại/)).toBeNull()
+  expect(screen.queryByText('Thông tin dữ liệu')).toBeNull()
+  fireEvent.change(screen.getByLabelText('Chỉ số'), { target: { value: 'rating' } })
+  expect(screen.getByText('Chưa có dữ liệu để so sánh.')).toBeTruthy()
   expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('-8 -8 116 116')
   expect(container.querySelectorAll('circle')).toHaveLength(1)
   const initialRadius = Number(container.querySelector('circle')?.getAttribute('r'))

@@ -42,7 +42,7 @@ it('keeps one aspect count chart with Foody and transport in the service tab', (
 it('keeps weather events and the collected social charts in their tab', () => {
   show()
   fireEvent.click(screen.getByRole('tab', { name: 'Sự kiện & mạng xã hội' }))
-  expect(screen.getByText('Weather event comparison')).toBeTruthy()
+  expect(screen.queryByText('Weather event comparison')).toBeNull()
   expect(screen.getByText('TikTok dashboard')).toBeTruthy()
   expect(screen.queryByText('Video charts')).toBeNull()
   expect(screen.queryByText('Grouped word cloud')).toBeNull()

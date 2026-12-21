@@ -1,4 +1,3 @@
-import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatCount } from '../../shared/format'
@@ -154,6 +153,6 @@ export function TikTokVideoCharts({ spotlight = false, keyword, onKeywordChange 
                 </section>}
               </>}
         </>}
-    <DataNotes><p>Các bộ đếm ghi nhận tại thời điểm thu thập, có thể khác thời gian đăng và tuổi video. Không có lượt xem nên không tính engagement rate. Tỷ trọng chia sẻ/bình luận không khẳng định ý định du lịch hay cảm xúc. Không dùng nhãn suy từ mô tả; từ khóa không xác minh chủ đề/địa lý video. Các nhóm từ khóa có thể trùng video.</p></DataNotes>
+
   </article>
 }

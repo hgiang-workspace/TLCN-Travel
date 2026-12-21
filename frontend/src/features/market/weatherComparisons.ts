@@ -67,3 +67,10 @@ export function eventWeatherWindow(events: WeatherEvent[], weather: WeatherMonth
 export function eventsInMonth(events: WeatherEvent[], index: number) {
   return events.filter(event => monthIndex(event.start_date) <= index && monthIndex(event.end_date) >= index)
 }
+
+export function matchingStation<T extends { location_label_raw: string }>(points: T[], location?: string) {
+  const label = sourceLabel(location ?? '')
+  if (!label) return undefined
+  const matches = points.filter(point => sourceLabel(point.location_label_raw) === label)
+  return matches.length === 1 ? matches[0] : undefined
+}

@@ -1,4 +1,3 @@
-import { DataNotes } from '../../shared/components/UI'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getJson } from '../../api/client'
@@ -67,6 +66,6 @@ export function VideoCommentExplorer({ keyword, onKeywordChange, selectedVideoId
                     </>}
               </>}
         </>}
-    <DataNotes><p>Phạm vi: các bình luận mẫu đã được lưu trong Gold từ khóa, có thể thiếu nhiều bình luận gốc. Nội dung bình luận không mặc nhiên là đánh giá địa điểm; hãy đọc trong ngữ cảnh video.</p></DataNotes>
+
   </article>
 }

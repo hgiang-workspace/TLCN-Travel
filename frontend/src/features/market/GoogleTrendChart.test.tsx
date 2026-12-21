@@ -21,10 +21,14 @@ it('uses the backend calendar and event lists, with local legend toggles only', 
     if (url.pathname.endsWith('/trends/series')) return { ok: true, json: async () => ({ items: [{
       normalization_group: group, geo_id: 'fixture', geo_name: 'Fixture',
       keyword: 'Fixture tourism', request_start: '2020-01-01', request_end: '2026-11-01',
-    }] }) }
-    if (url.pathname.endsWith('/analytics/events')) return { ok: true, json: async () => ({ items: [event] }) }
+    }, { geo_id: 'second', geo_name: 'Bình Định', keyword: 'du lịch Bình Định', normalization_group: 'b'.repeat(64) }] }) }
+    if (url.pathname.endsWith('/weather/points')) return { ok: true, json: async () => ({ items: [{ location_label_raw: 'Bình Định', source_point_sk: 'station2' }, { location_label_raw: 'Fixture', source_point_sk: 'station1' }] }) }
+    const second = url.searchParams.get('normalization_group') === 'b'.repeat(64)
+    if (url.pathname.endsWith('/search-monthly')) expect(url.searchParams.get('source_point_sk')).toBe(second ? 'station2' : 'station1')
+    if (url.pathname.endsWith('/analytics/events')) return { ok: true, json: async () => ({ items: [event, { ...event, geo_id: 'second' }] }) }
     return { ok: true, json: async () => ({
       items: months.map(month => ({ month, period_start: `${month}-01`,
+        rain_sum_mm: month === '2025-05' ? (second ? 23 : 0) : null,
         interest_score: month === '2025-05' ? 0 : null,
         events: month === '2025-05' ? [event] : [],
       })), events: [event], event_count: 1,
@@ -32,13 +36,21 @@ it('uses the backend calendar and event lists, with local legend toggles only', 
   }))
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<QueryClientProvider client={client}><GoogleTrendsChart withEvents /></QueryClientProvider>)
-  await screen.findByText('1 sự kiện tại Fixture')
-  await screen.findByText(/7 tháng · 2025-02/)
+  await screen.findByText('2025-05 · 0 mm')
+  expect(screen.queryByText(/Đã loại tháng đang mở/)).toBeNull()
+  expect(screen.queryByText(/7 tháng · 2025-02/)).toBeNull()
+  expect(screen.getByText('2025-05 · 0 mm')).toBeTruthy()
+  expect(screen.getByText('2025-05 · 0/100')).toBeTruthy()
   expect(calls).toContain('/api/v1/analytics/search-monthly')
   expect(calls).not.toContain('/api/v1/events')
   expect(calls).not.toContain('/api/v1/trends/monthly')
   const count = calls.length
   fireEvent.click(screen.getByRole('button', { name: 'Ẩn tất cả' }))
-  expect(await screen.findByText('0 sự kiện giao với khoảng biểu đồ tại Fixture.')).toBeTruthy()
+  expect(screen.queryByText(/sự kiện giao với khoảng biểu đồ/)).toBeNull()
+  expect(screen.queryByText('Xem tên và thời gian sự kiện')).toBeNull()
   expect(calls).toHaveLength(count)
+  expect(screen.queryByRole('combobox', { name: /Điểm đo mưa/ })).toBeNull()
+  fireEvent.change(screen.getByRole('combobox', { name: 'Địa danh' }), { target: { value: 'b'.repeat(64) } })
+  await screen.findByText('2025-05 · 23 mm')
+  expect(screen.queryByText('2025-05 · 0 mm')).toBeNull()
 })
