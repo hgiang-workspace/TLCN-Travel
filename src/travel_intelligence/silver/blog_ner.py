@@ -1,5 +1,6 @@
 """Validate complete NER exports against the original Unicode chunk fields."""
 
+import hashlib
 import json
 import logging
 import re
@@ -136,6 +137,67 @@ def from_annotation(record, chunk):
             continue
         entities.extend(inline_entities(markup, original, source, record["chunk_id"]))
     return dict(label_source="annotation", model_version=None, entities=entities)
+
+
+def mia_signature(chunk):
+    fields = [chunk["article_id"], chunk["section_title"] or "", chunk["content"]]
+    return hashlib.sha256(json.dumps(fields, ensure_ascii=False).encode()).digest()
+
+
+def mia_batches(lines, signatures, annotated, batch_size=10000):
+    """Validate the embedded text against Silver before interpreting offsets."""
+    if not signatures:
+        raise ValueError("Empty mia_articles_chunk")
+    remaining = set(signatures)
+    batch = []
+    for number, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+            key = record["chunk_id"]
+            if key not in remaining or key in annotated:
+                raise ValueError(f"Unknown, duplicate or protected MIA chunk {key}")
+            if mia_signature(record) != signatures[key]:
+                raise ValueError(f"Stale MIA text for {key}")
+            remaining.remove(key)
+            spans = {}
+            if not isinstance(record["entities"], list):
+                raise ValueError("Expected entities array")
+            for item in record["entities"]:
+                if item.get("chunk_id", key) != key:
+                    raise ValueError("Mismatched entity chunk_id")
+                if item.get("source") == "heading":
+                    item["source"] = "section_title"
+                entity = mention(item, record)
+                span = tuple(
+                    entity[k]
+                    for k in ("source", "start_offset", "end_offset", "entity_type")
+                )
+                if span in spans:
+                    LOG.warning(
+                        "Duplicate MIA span %s %s, keeping highest confidence",
+                        key,
+                        span,
+                    )
+                    old = spans[span]["confidence"]
+                    new = entity["confidence"]
+                    if new is None or (old is not None and old >= new):
+                        continue
+                spans[span] = entity
+            batch.extend(
+                dict(entity, chunk_id=key, label_source="inference", model_version=None)
+                for entity in spans.values()
+            )
+            if len(batch) >= batch_size:
+                yield batch
+                batch = []
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            raise ValueError(f"MIA JSONL line {number}: {exc}") from exc
+    if remaining:
+        raise ValueError(f"Missing {len(remaining)} MIA chunks")
+    if batch:
+        yield batch
 
 
 def validate(lines, chunks, annotated=()):

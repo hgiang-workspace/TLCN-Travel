@@ -30,7 +30,11 @@ def links(chunks, contexts, mentions, registry, places):
         for r in registry
         if r.entity_type == "ATTRACTION"
     }
-    by_chunk = {c.chunk_id: c for c in chunks}
+    by_chunk = {}
+    for chunk in chunks:
+        if chunk.chunk_id in by_chunk:
+            raise ValueError(f"Ambiguous blog chunk {chunk.chunk_id}")
+        by_chunk[chunk.chunk_id] = chunk
     candidates = defaultdict(list)
     for place in places:
         for alias in place.source_entity_ids:
@@ -42,7 +46,7 @@ def links(chunks, contexts, mentions, registry, places):
         c = by_chunk[m.chunk_id]
         eid = by_name[normalized(m.entity_text)]
         for pid, did in by_article[c.article_id]:
-            for p in candidates[eid, pid, did]:
+            for p in candidates.get((eid, pid, did), ()):
                 key = (m.chunk_id, eid, p.google_place_id, pid, did)
                 rank = priority(c.section_title, c.content, [m.entity_text, p.name])
                 found[key] = min(found.get(key, 4), rank)

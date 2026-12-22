@@ -296,3 +296,36 @@ def test_photo_credits_and_symbol_lines_keep_useful_text_and_headings():
     ]
     assert counts["removed_photo_credits"] == 11
     assert counts["removed_symbol_lines"] == 3
+
+
+def test_remove_rating_and_taxonomy_but_keep_booking_advice():
+    sections, _ = clean_sections(
+        "<p>Giá vé: 50.000 đồng</p><p>Nên đặt khách sạn trước vào mùa cao điểm.</p>"
+        "<p>Đặt khách sạn giá rẻ</p><p>Book phòng khách sạn trực tuyến</p>"
+        "<a href='/map'>Bản đồ</a><strong>Theo iVIVU.com</strong>"
+        "<img src='/plugins/wp-postratings/stars.gif'/><strong>2</strong>"
+        "<strong>3,00</strong><a rel='category tag'>Nổi Bật 2</a>"
+        "<a rel='tag'>ivivu.com</a>",
+        "Kinh nghiệm du lịch",
+    )
+    assert sections == [
+        (
+            None,
+            "Giá vé: 50.000 đồng\n\nNên đặt khách sạn trước vào mùa cao điểm."
+            "\n\nBản đồ",
+        )
+    ]
+
+
+def test_credit_does_not_consume_surrounding_prose():
+    sections, _ = clean_sections(
+        "<p>Biển xanh (Ảnh: Báo A) vào mùa hè.</p>"
+        "<p>Chợ đêm. Ảnh: @abcNhững món ăn nào được yêu thích?</p>"
+        "<p>Trong ảnh: du khách tham quan.</p>",
+        "Bài viết",
+    )
+    assert sections[0][1].splitlines()[::2] == [
+        "Biển xanh vào mùa hè.",
+        "Chợ đêm. Những món ăn nào được yêu thích?",
+        "Trong ảnh: du khách tham quan.",
+    ]

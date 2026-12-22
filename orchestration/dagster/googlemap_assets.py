@@ -56,8 +56,8 @@ def maps_bronze(context: dg.AssetExecutionContext):
     )
 
 
-def materialize(context, command, cutoff):
-    completed = _run_gold_plan(context, command, 3600)
+def materialize(context, command, cutoff, *, timeout=3600):
+    completed = _run_gold_plan(context, command, timeout)
     if completed.returncode or not completed.stdout.strip():
         raise dg.Failure(f"{context.asset_key} failed. Inspect driver logs.")
     report = json.loads(completed.stdout.strip().splitlines()[-1])

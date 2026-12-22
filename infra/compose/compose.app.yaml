@@ -12,6 +12,7 @@ services:
       BOOKING_MEDIA_ROOT: /data/booking
       OSM_MEDIA_ROOT: /data/osm-images
       GOOGLEMAP_ROOT: /data/googlemap
+      MIA_MEDIA_ROOT: /data/mia
       WEATHER_DATABASE_URL: ${WEATHER_DATABASE_URL:-}
       FOODY_MAP_BUILD_ID: ${FOODY_MAP_BUILD_ID:-}
       FOODY_MAP_SNAPSHOT_ID: ${FOODY_MAP_SNAPSHOT_ID:-}
@@ -58,6 +59,7 @@ services:
       - ../../data/raw/tripadvisor:/data/tripadvisor:ro
       - ../../data/raw/booking:/data/booking:ro
       - ${OSM_IMAGES_LOCAL_DIR:-../../output/attraction_images_merged}:/data/osm-images:ro
+      - ${MIA_IMAGES_DIR:-../../data/images-001/images}:/data/mia/images:ro
       - ${GOOGLEMAP_DIR:-../../data/raw/googlemap}/images:/data/googlemap/images:ro
     healthcheck:
       test:

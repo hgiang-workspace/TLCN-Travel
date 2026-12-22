@@ -16,7 +16,7 @@ vi.mock('./StreetMap', () => ({
 
 vi.mock('../../api/explore', async original => ({
   ...await original<typeof import('../../api/explore')>(),
-  blog: { detail: vi.fn(), options: vi.fn(), search: vi.fn(), photo: (path: string) => path },
+  blog: { detail: vi.fn(), similar: vi.fn(), options: vi.fn(), search: vi.fn(), photo: (path: string) => path },
 }))
 const context = { province_id: 'p', province_name: 'Kiên Giang', destination_name: 'Phú Quốc', destination_id: 17 }
 const place = { google_place_id: 'g', name: 'Hòn Móng Tay', images: ['/photo'], source_url: '', rating: 4.5, address: null }
@@ -35,12 +35,13 @@ function page() {
 }
 
 beforeEach(() => {
+  vi.mocked(blog.similar).mockResolvedValue({ items: [], total: 0 })
   vi.mocked(blog.options).mockResolvedValue({ destinations: [context], types: ['ACTIVITY'] })
   vi.mocked(blog.search).mockResolvedValue({ items: [{ place, primary: 'c' }], total: 1 })
 })
 async function search() {
-  fireEvent.change(await screen.findByLabelText('Tỉnh thành'), { target: { value: 'p' } })
-  fireEvent.change(screen.getByLabelText('Điểm đến'), { target: { value: '17' } })
+  fireEvent.change(await screen.findByLabelText('Điểm đến'), { target: { value: 'phu quoc' } })
+  fireEvent.click(screen.getByRole('option', { name: 'Phú Quốc' }))
   fireEvent.change(screen.getByLabelText('Câu tìm kiếm'), { target: { value: 'Lặn biển Phú Quốc' } })
   fireEvent.click(screen.getByRole('button', { name: 'Tìm kiếm' }))
 }
@@ -51,8 +52,9 @@ it('starts without a preset or a search and accepts a typed query', async () => 
   const input = await screen.findByLabelText('Câu tìm kiếm')
   expect((input as HTMLInputElement).value).toBe('')
   expect(document.querySelector('.explore-preferences .is-selected')).toBeNull()
-  for (const label of ['Tỉnh thành', 'Điểm đến']) {
-    expect((screen.getByLabelText(label) as HTMLSelectElement).value).toBe('')
+  expect(screen.queryByLabelText('Tỉnh thành')).toBeNull()
+  for (const label of ['Điểm đến', 'Phân loại']) {
+    expect((screen.getByLabelText(label) as HTMLSelectElement | HTMLInputElement).value).toBe('')
   }
   fireEvent.change(input, { target: { value: 'Dạo hồ' } })
   expect(blog.search).not.toHaveBeenCalled()
@@ -81,19 +83,25 @@ it('opens grouped results, highlights the full chunk and restores the search', a
   expect(document.querySelectorAll('.blog-card')).toHaveLength(1)
   expect(screen.queryByText('Thời điểm phù hợp')).toBeNull()
   expect(screen.queryByText('Cẩm nang')).toBeNull()
-  expect(screen.getByText('★ 4.5')).toBeTruthy()
+  const thumbnail = screen.getByText('★ 4.5').closest('.blog-thumbnail')
+  expect(thumbnail?.querySelector('img')).toBeTruthy()
   const marker = await screen.findByText('Mở marker')
   fireEvent.mouseEnter(link)
   expect(screen.getByTestId('pins').dataset.active).toBe('g')
   fireEvent.click(marker)
   expect(link.closest('a')?.getAttribute('aria-current')).toBe('true')
-  fireEvent.click(link)
+  fireEvent.click(thumbnail!.querySelector('img')!)
   await screen.findByText('Cẩm nang')
+  const photo = screen.getByAltText('Hòn Móng Tay · ảnh 1')
+  expect(photo.closest('button')).toBeNull()
+  fireEvent.click(photo)
+  expect(document.querySelector('.blog-photos dialog')).toBeNull()
   expect(document.querySelector('.blog-excerpt strong')).toBeNull()
   expect(screen.queryByText('Cảm nhận theo khía cạnh')).toBeNull()
   expect(screen.getByText('Biển rất trong')).toBeTruthy()
   expect(screen.getByLabelText('4 trên 5 sao')).toBeTruthy()
-  expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(['Gỏi cá', 'Lặn biển', 'thuê tàu'])
+  expect(screen.queryByLabelText('Thông tin được nhắc đến trong bài viết')).toBeNull()
+  expect(document.querySelector('.blog-detail > section + aside')).toBe(screen.getByLabelText('Đánh giá Google Maps'))
   expect(document.querySelectorAll('.blog-excerpt p mark')).toHaveLength(3)
   expect(blog.detail).toHaveBeenCalledWith('g', 'p', '17', expect.anything())
   for (const [color, text] of [['activity', 'Lặn biển'], ['food', 'Gỏi cá'], ['service', 'thuê tàu']]) {
@@ -103,7 +111,27 @@ it('opens grouped results, highlights the full chunk and restores the search', a
   expect(screen.getByRole('button', { name: 'Bỏ lưu Hòn Móng Tay' })).toBeTruthy()
   fireEvent.click(screen.getByText('← Quay lại danh sách'))
   await screen.findByText(place.name)
-  expect((screen.getByLabelText('Điểm đến') as HTMLSelectElement).value).toBe('17')
+  expect((screen.getByLabelText('Điểm đến') as HTMLInputElement).value).toBe('Phú Quốc')
+})
+
+it('opens a similar place and returns to the previous detail with the same filters', async () => {
+  const next = { ...place, google_place_id: 'mia-next', name: 'Bãi Sao' }
+  vi.mocked(blog.detail).mockImplementation(async id => ({
+    place: id === 'g' ? place : next, chunks: [{ ...hit, aliases: [] }], reviews: [],
+  }))
+  vi.mocked(blog.similar).mockResolvedValueOnce({ items: [{ place: next, primary: 'next' }], total: 1 })
+  page()
+  await search()
+  fireEvent.click(await screen.findByText(place.name))
+  const card = await screen.findByText(next.name)
+  expect(blog.similar).toHaveBeenCalledWith('g', 'p', '17', 'c', expect.anything())
+  expect(card.closest('a')?.getAttribute('href')).toContain('chunk=next')
+  fireEvent.click(card)
+  await screen.findByRole('heading', { name: next.name })
+  expect(blog.detail).toHaveBeenCalledWith('mia-next', 'p', '17', expect.anything())
+  await waitFor(() => expect(screen.queryByText('Địa điểm tương tự')).toBeNull())
+  fireEvent.click(screen.getByText('← Quay lại địa điểm trước'))
+  await screen.findByRole('heading', { name: place.name })
 })
 
 it('uses destination IDs from the API and clears filters', async () => {
@@ -112,8 +140,39 @@ it('uses destination IDs from the API and clears filters', async () => {
   await screen.findByText(place.name)
   expect(blog.search).toHaveBeenCalledWith(expect.objectContaining({ destination: '17', limit: 20 }), expect.anything())
   expect(screen.getAllByRole('combobox')).toHaveLength(2)
+  for (const kind of ['ATTRACTION', 'SERVICE', 'OTHER']) {
+    fireEvent.change(screen.getByLabelText('Phân loại'), { target: { value: kind } })
+    await waitFor(() => expect(blog.search).toHaveBeenLastCalledWith(
+      expect.objectContaining({ destination: '17', province: 'p', kind, offset: 0 }), expect.anything(),
+    ))
+  }
   fireEvent.click(screen.getByText('Xóa bộ lọc'))
-  await waitFor(() => expect(blog.search).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 20, province: '', destination: '', offset: 0 }), expect.anything()))
+  await waitFor(() => expect(blog.search).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 20, province: '', destination: '', kind: '', offset: 0 }), expect.anything()))
+})
+
+it('selects a destination by keyboard without requiring Vietnamese diacritics', async () => {
+  vi.mocked(blog.options).mockResolvedValue({ destinations: [
+    context, { ...context, destination_id: 78, destination_name: 'Đà Lạt', province_id: 'lam-dong' },
+  ], types: [] })
+  page()
+  const input = await screen.findByLabelText('Điểm đến') as HTMLInputElement
+  fireEvent.change(input, { target: { value: 'da lat' } })
+  expect(screen.queryByRole('option', { name: 'Phú Quốc' })).toBeNull()
+  fireEvent.keyDown(input, { key: 'Enter' })
+  expect(input.value).toBe('Đà Lạt')
+  fireEvent.change(input, { target: { value: 'zzz' } })
+  expect(screen.getByText('Không tìm thấy điểm đến')).toBeTruthy()
+  fireEvent.keyDown(input, { key: 'Escape' })
+  expect(input.value).toBe('Đà Lạt')
+})
+
+it('keeps the rating below the name when all thumbnails fail', async () => {
+  page()
+  await search()
+  await screen.findByText(place.name)
+  fireEvent.error(document.querySelector('.blog-thumbnail img')!)
+  expect(document.querySelector('.blog-thumbnail')).toBeNull()
+  expect(document.querySelector('.blog-info h3 + .blog-rating')?.textContent).toBe('★ 4.5')
 })
 
 it('renders a text card when images and rating are missing', async () => {
@@ -146,12 +205,12 @@ it('sorts by distinct reviews while counting all sentiment mentions', async () =
     const review = { text: 'Biển đẹp', rating: 5, time_text: null }
     vi.mocked(blog.detail).mockResolvedValue({ place, chunks: [], reviews: [
       { ...review, aspects: [
-        ...Array.from({ length: 4 }, () => ({ aspect: 'price', sentiment: 'negative' as const })),
-        { aspect: 'ambiance', sentiment: 'positive' },
+        ...Array.from({ length: 4 }, () => ({ text: 'Biển đẹp', start: 0, end: 8, aspect: 'price', sentiment: 'negative' as const })),
+        { text: 'Biển đẹp', start: 0, end: 8, aspect: 'ambiance', sentiment: 'positive' },
       ] },
       { ...review, aspects: [
-        { aspect: 'ambiance', sentiment: 'neutral' },
-        { aspect: 'ambiance', sentiment: 'negative' },
+        { text: 'Biển đẹp', start: 0, end: 8, aspect: 'ambiance', sentiment: 'neutral' },
+        { text: 'Biển đẹp', start: 0, end: 8, aspect: 'ambiance', sentiment: 'negative' },
       ] },
     ] })
     page()
@@ -164,6 +223,40 @@ it('sorts by distinct reviews while counting all sentiment mentions', async () =
       'Giá cả · 1 đánh giá · 4 lượt đề cập · Tích cực 0, Trung lập 0, Tiêu cực 4',
     ])
   } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('navigates distinct reviews and highlights only the selected sentiment spans after emoji', async () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  const scroll = vi.fn()
+  const original = Element.prototype.scrollIntoView
+  Element.prototype.scrollIntoView = scroll
+  try {
+    const price = { aspect: 'price', sentiment: 'negative' as const, text: 'đắt', start: 2, end: 5 }
+    const review = { text: '🙂 đắt, đắt', rating: 2, time_text: null }
+    vi.mocked(blog.detail).mockResolvedValue({ place, chunks: [], reviews: [
+      { ...review, aspects: [price, { ...price, start: 7, end: 10 }] },
+      { ...review, aspects: [{ ...price, sentiment: 'neutral' }] },
+      { ...review, aspects: [price] },
+    ] })
+    page()
+    await search()
+    fireEvent.click(await screen.findByText(place.name))
+    fireEvent.click(await screen.findByRole('button', { name: 'Giá cả · Tiêu cực' }))
+    const articles = document.querySelectorAll('.blog-review')
+    expect(articles[0].querySelectorAll('mark.negative')).toHaveLength(2)
+    expect(articles[0].querySelector('mark')?.textContent).toBe('đắt')
+    expect(articles[1].querySelector('mark')).toBeNull()
+    expect(screen.getByText('1/2')).toBeTruthy()
+    fireEvent.click(screen.getByLabelText('Đánh giá tiếp theo'))
+    expect(scroll.mock.instances.at(-1)).toBe(articles[2].querySelector('mark'))
+    fireEvent.click(screen.getByLabelText('Đánh giá trước'))
+    expect(scroll.mock.instances.at(-1)).toBe(articles[0].querySelector('mark'))
+    fireEvent.click(screen.getByLabelText('Bỏ tô sáng'))
+    expect(document.querySelector('.blog-review mark')).toBeNull()
+  } finally {
+    Element.prototype.scrollIntoView = original
     vi.unstubAllGlobals()
   }
 })

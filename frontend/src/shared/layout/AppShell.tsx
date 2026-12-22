@@ -18,7 +18,7 @@ export function AppShell() {
   return <>
     <ExploreSidebar />
     {exploring ? <div className="explore-layout">
-      <main className="explore-main"><p className="explore-breadcrumb">TRAVEL INTELLIGENCE</p><Outlet /></main>
+      <main className="explore-main"><Outlet /></main>
     </div> : <div className={`premium-shell min-h-screen bg-canvas font-sans text-ink ${!motion ? 'shell-motion-paused' : ''}`}>
       <TravelAtmosphere />
       <div className="md:pl-56">

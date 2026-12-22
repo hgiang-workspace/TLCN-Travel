@@ -28,20 +28,25 @@ function rememberScroll(key: string) {
   } catch { /* Storage disabled */ }
 }
 
-function PlaceCard({ card, selected, onHighlight }: Highlight & { card: BlogCard }) {
+export function PlaceCard({ card, selected, onHighlight, similar = false }: Highlight & { card: BlogCard; similar?: boolean }) {
   const location = useLocation()
   const { place } = card
   const [index, setIndex] = useState(0)
   const photo = place.images[index]
+  const rating = place.rating != null && <span className="blog-rating">★ {place.rating}</span>
   return <Link className="blog-card" data-place={place.google_place_id}
     aria-current={selected === place.google_place_id ? "true" : undefined} to={detailUrl(card, location.search)}
     onMouseEnter={() => onHighlight?.(place.google_place_id)} onMouseLeave={() => onHighlight?.('')}
     onFocus={() => onHighlight?.(place.google_place_id)} onBlur={() => onHighlight?.('')}
-    state={{ fromList: true }} onClick={() => rememberScroll(location.key)}>
-    {photo && <img loading="lazy" alt="" src={blog.photo(photo)} onError={() => setIndex(i => i + 1)} />}
+    state={similar ? { fromDetail: true } : { fromList: true }}
+    onClick={similar ? undefined : () => rememberScroll(location.key)}>
+    {photo && <div className="blog-thumbnail">
+      <img loading="lazy" alt="" src={blog.photo(photo)} onError={() => setIndex(i => i + 1)} />
+      {rating}
+    </div>}
     <div className="blog-info">
       {place.name && <h3>{place.name}</h3>}
-      {place.rating != null && <span className="blog-rating">★ {place.rating}</span>}
+      {!photo && rating}
       {place.address && <p>{place.address}</p>}
     </div>
   </Link>
@@ -66,13 +71,72 @@ function Grid({ cards, selected, onHighlight }: Highlight & { cards: BlogCard[] 
     <PlaceCard key={card.place.google_place_id} card={card} selected={selected} onHighlight={onHighlight} />)}</div>
 }
 
+function foldName(name: string) {
+  return name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd')
+}
+
+function DestinationPicker({ destinations, value, onSelect }: {
+  destinations: BlogOptions['destinations']; value: string; onSelect: (id: string) => void
+}) {
+  const [term, setTerm] = useState<string | null>(null)
+  const [active, setActive] = useState(0)
+  const open = term !== null
+  const selected = destinations.find(d => String(d.destination_id) === value)
+  const needle = foldName(term ?? '')
+  const choices = destinations
+    .filter(d => foldName(d.destination_name).includes(needle))
+    .map(d => ({ id: String(d.destination_id), name: d.destination_name }))
+  if (!needle) choices.unshift({ id: '', name: 'Mọi điểm đến' })
+
+  function choose(id: string) {
+    setTerm(null)
+    onSelect(id)
+  }
+
+  useLayoutEffect(() => {
+    if (open) document.getElementById('destination-' + active)?.scrollIntoView?.({ block: 'nearest' })
+  }, [active, open])
+
+  return <div className="blog-destination">
+    <input className="explore-scope" role="combobox" aria-label="Điểm đến"
+      aria-expanded={open} aria-controls="destination-list" aria-autocomplete="list"
+      aria-activedescendant={open && choices[active] ? 'destination-' + active : undefined}
+      autoComplete="off" placeholder={selected?.destination_name || 'Mọi điểm đến'}
+      value={term ?? selected?.destination_name ?? ''}
+      onFocus={() => { setTerm(''); setActive(0) }}
+      onClick={() => { if (!open) { setTerm(''); setActive(0) } }}
+      onBlur={() => setTerm(null)}
+      onChange={e => { setTerm(e.target.value); setActive(0) }}
+      onKeyDown={e => {
+        if (e.nativeEvent.isComposing) return
+        if (e.key === 'Escape') setTerm(null)
+        if (e.key === 'Enter' && open && choices[active]) choose(choices[active].id)
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault()
+          if (!open) { setTerm(''); setActive(0) }
+          else if (choices.length) setActive((active + (e.key === 'ArrowDown' ? 1 : -1) + choices.length) % choices.length)
+        }
+      }} />
+    {open && <div id="destination-list" role="listbox" aria-label="Danh sách điểm đến">
+      {choices.map((choice, index) => <div key={choice.id} id={'destination-' + index}
+        role="option" aria-selected={choice.id === value} className={index === active ? 'is-active' : ''}
+        onMouseDown={e => e.preventDefault()} onClick={() => choose(choice.id)}>
+        {choice.name}
+      </div>)}
+      {!choices.length && <div role="status">Không tìm thấy điểm đến</div>}
+    </div>}
+  </div>
+}
+
 function SearchPage({ options }: { options: BlogOptions }) {
-  const destinations = [...options.destinations].sort((a, b) => a.destination_name.localeCompare(b.destination_name, 'vi'))
-  const provinces = [...new Map(destinations.map(d => [d.province_id, d.province_name]))].sort((a, b) => a[1].localeCompare(b[1], 'vi'))
+  const destinations = useMemo(() => [...options.destinations].sort(
+    (a, b) => a.destination_name.localeCompare(b.destination_name, 'vi')
+  ), [options.destinations])
   const [params, setParams] = useSearchParams()
+  const destination = params.get('destination') ?? ''
   const filters = {
-    q: params.get('q') ?? '', province: params.get('province') ?? '',
-    destination: params.get('destination') ?? '',
+    q: params.get('q') ?? '', destination, kind: params.get('kind') ?? '',
+    province: destinations.find(d => String(d.destination_id) === destination)?.province_id ?? '',
   }
   const [query, setQuery] = useState(filters.q)
   const [active, setActive] = useState('')
@@ -83,7 +147,9 @@ function SearchPage({ options }: { options: BlogOptions }) {
 
   function setFilters(changes: Partial<typeof filters>) {
     const next = new URLSearchParams()
-    for (const [key, value] of Object.entries({ ...filters, ...changes })) {
+    const updated = { ...filters, ...changes }
+    updated.province = destinations.find(d => String(d.destination_id) === updated.destination)?.province_id ?? ''
+    for (const [key, value] of Object.entries(updated)) {
       if (value) next.set(key, value)
     }
     setActive('')
@@ -132,10 +198,11 @@ function SearchPage({ options }: { options: BlogOptions }) {
     </aside>
     <div className="blog-search-content">
       <section className="explore-filters" aria-label="Tìm trong blog">
-        <div className="explore-filter-heading"><ExploreIcon name="spark" /><h2>Tìm theo sở thích</h2>
-          <button className="explore-reset" onClick={() => setFilters({ province: '', destination: '' })}>Xóa bộ lọc</button>
+        <div className="explore-filter-heading">
+          <ExploreIcon name="spark" /><h2>Tìm theo sở thích</h2>
+          <button className="explore-reset" onClick={() => setFilters({ destination: '', kind: '' })}>Xóa bộ lọc</button>
         </div>
-        <form className="explore-search-row" onSubmit={e => {
+        <form className="blog-search-form" role="search" aria-label="Tìm trong blog" onSubmit={e => {
           e.preventDefault()
           const q = query.trim()
           if (!q) return
@@ -147,14 +214,14 @@ function SearchPage({ options }: { options: BlogOptions }) {
           </label>
           <button className="explore-search-button" disabled={!query.trim()}>Tìm kiếm</button>
         </form>
-        <div className="explore-sort-row blog-filters">
-          <select className="explore-scope" aria-label="Tỉnh thành" value={filters.province} onChange={e => setFilters({ ...filters, province: e.target.value, destination: '' })}>
-            <option value="">Tất cả tỉnh thành</option>
-            {provinces.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>
-          <select className="explore-scope" aria-label="Điểm đến" value={filters.destination} onChange={e => setFilters({ ...filters, destination: e.target.value })}>
-            <option value="">Mọi điểm đến</option>
-            {destinations.filter(d => !filters.province || d.province_id === filters.province).map(d => <option key={d.destination_id} value={d.destination_id}>{d.destination_name}</option>)}
+        <div className="blog-filters">
+          <DestinationPicker destinations={destinations} value={destination}
+            onSelect={id => setFilters({ destination: id })} />
+          <select className="explore-scope" aria-label="Phân loại" value={filters.kind} onChange={e => setFilters({ kind: e.target.value })}>
+            <option value="">Tất cả phân loại</option>
+            <option value="ATTRACTION">Địa điểm tham quan</option>
+            <option value="SERVICE">Dịch vụ du lịch</option>
+            <option value="OTHER">Khác</option>
           </select>
         </div>
       </section>
@@ -185,7 +252,6 @@ export function ExplorerPage() {
   const options = useQuery({ queryKey: ['blog-options'], queryFn: ({ signal }) => blog.options(signal), enabled: !savedOnly && !osm, staleTime: 300000 })
   if (osm) return <OsmPreview />
   return <div className="national-explorer">
-    <header className="explore-hero"><p>VIETNAM - TRAVEL EXPLORER</p><h1>Khám phá Du Lịch Việt Nam.</h1></header>
     {savedOnly ? <section className="explore-results"><h2>Địa điểm đã lưu</h2>
       {saved.length ? <Grid cards={saved.map(place => ({ place }))} /> : <p>Mở một địa điểm và bấm trái tim để lưu.</p>}
     </section> : options.data ? <SearchPage options={options.data} />

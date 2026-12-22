@@ -31,17 +31,31 @@ def load(spark, args):
             "blog_chunk_entities",
             "entity_registry",
             "googlemap_attractions",
+            "mia_articles_chunk",
         )
     ]
     with table_write_lock(spark, target):
         ids = snapshot_ids(spark, sources)
         inputs = dict(snapshots=ids, logic=file_versions(files))
         version = digest(inputs)
+        chunks, contexts, mentions, registry, places, mia = (
+            spark.read.option("snapshot-id", ids[t]).table(t) for t in sources
+        )
+        fields = ["chunk_id", "article_id", "section_title", "content"]
+        geo = ["article_id", "province_id", "destination_id"]
         rows = blog_search.links(
-            *(
-                spark.read.option("snapshot-id", ids[t]).table(t).collect()
-                for t in sources
-            )
+            chunks.select(*fields)
+            .unionByName(mia.select(*fields))
+            .repartition(12)
+            .toLocalIterator(),
+            contexts.select(*geo)
+            .unionByName(mia.select(*geo).distinct())
+            .toLocalIterator(),
+            mentions.where("entity_type='ATTRACTION'")
+            .select("chunk_id", "entity_type", "entity_text")
+            .toLocalIterator(),
+            registry.where("entity_type='ATTRACTION'").toLocalIterator(),
+            places.toLocalIterator(),
         )
         if not rows:
             raise ValueError("No matching blog attractions, check NER and alias export")

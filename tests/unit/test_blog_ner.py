@@ -2,7 +2,12 @@ import json
 
 import pytest
 
-from travel_intelligence.silver.blog_ner import registry, validate
+from travel_intelligence.silver.blog_ner import (
+    mia_batches,
+    mia_signature,
+    registry,
+    validate,
+)
 
 CHUNKS = {"c": {"content": "leo núi, leo núi", "section_title": "Núi Cấm"}}
 ITEM = dict(
@@ -16,6 +21,32 @@ ITEM = dict(
 
 def line(entities, label="annotation"):
     return json.dumps(dict(chunk_id="c", entities=entities, label_source=label))
+
+
+def test_mia_heading_duplicate_and_stale_chunk():
+    heading = dict(ITEM, source="heading", entity_text="Núi Cấm", confidence=0.9)
+    record = dict(
+        CHUNKS["c"],
+        article_id="a",
+        chunk_id="c",
+        entities=[heading, dict(heading, confidence=0.5)],
+    )
+    signatures = {"c": mia_signature(record)}
+    batches = list(mia_batches([json.dumps(record)], signatures, set()))
+    assert batches == [
+        [
+            dict(
+                heading,
+                source="section_title",
+                chunk_id="c",
+                label_source="inference",
+                model_version=None,
+            )
+        ]
+    ]
+    record["content"] = "changed"
+    with pytest.raises(ValueError, match="Stale"):
+        list(mia_batches([json.dumps(record)], signatures, set()))
 
 
 def test_fields_offsets_and_empty():
@@ -85,6 +116,7 @@ def test_dagster_defaults(monkeypatch):
     from orchestration.dagster.blog_assets import SILVER_KEYS
     from orchestration.dagster.blog_ner_assets import NER_KEYS
     from orchestration.dagster.definitions import defs
+    from orchestration.dagster.mia_assets import SILVER_KEYS as MIA_KEYS
     from orchestration.dagster.resources import ObservationResource
 
     monkeypatch.setattr(
@@ -99,7 +131,10 @@ def test_dagster_defaults(monkeypatch):
     assert job.asset_layer.executable_asset_keys == set(NER_KEYS.values())
     graph = loaded.resolve_asset_graph()
     mentions = NER_KEYS["blog_chunk_entities"]
-    assert graph.get(mentions).parent_keys == {SILVER_KEYS["blog_articles_chunk"]}
+    assert graph.get(mentions).parent_keys == {
+        SILVER_KEYS["blog_articles_chunk"],
+        MIA_KEYS["mia_articles_chunk"],
+    }
     assert graph.get(NER_KEYS["entity_registry"]).parent_keys == {mentions}
 
 

@@ -4,9 +4,11 @@ import argparse
 import hashlib
 import json
 import os
+import pickle
 import sys
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryFile
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +21,7 @@ from travel_intelligence.silver import blog_ner as ner  # noqa: E402
 
 DDL = ROOT / "infra/spark/sql/silver_blog_ner.sql"
 SILVER = "travel.silver_v2."
+MIA = SILVER + "mia_articles_chunk"
 EMPTY = "blog.empty-annotations"
 
 
@@ -34,7 +37,30 @@ def snapshot(spark, table):
     return ref.snapshot_id if ref else None
 
 
-def input_pins(spark, parent, path):
+class MentionRows:
+    """Replay validated batches for schema checking and Spark parallelize."""
+
+    def __init__(self, stream):
+        self.stream = stream
+        self.count = 0
+
+    def add(self, batch):
+        pickle.dump(batch, self.stream, protocol=pickle.HIGHEST_PROTOCOL)
+        self.count += len(batch)
+
+    def __len__(self):
+        return self.count
+
+    def __iter__(self):
+        self.stream.seek(0)
+        remaining = self.count
+        while remaining:
+            batch = pickle.load(self.stream)
+            yield from batch
+            remaining -= len(batch)
+
+
+def input_pins(spark, parent, args):
     files = (
         Path(__file__),
         DDL,
@@ -49,8 +75,13 @@ def input_pins(spark, parent, path):
         },
         "snapshots": {parent: snapshot(spark, parent)},
     }
-    if path:
-        pins["jsonl"] = digest(path.read_bytes())
+    if args.input:
+        pins["snapshots"][MIA] = snapshot(spark, MIA)
+        for key, path in (("jsonl", args.input), ("mia_jsonl", args.mia_input)):
+            with path.open("rb") as stream:
+                pins[key] = (
+                    "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+                )
     return pins
 
 
@@ -58,11 +89,13 @@ def load(spark, args):
     name = args.table
     target = SILVER + name
     parent = PARENT if name == ner.MENTIONS else SILVER + ner.MENTIONS
-    with table_write_lock(spark, GROUP_LOCK):
-        pins = input_pins(spark, parent, args.input)
+    with table_write_lock(spark, GROUP_LOCK), TemporaryFile() as spool:
+        pins = input_pins(spark, parent, args)
         sid = pins["snapshots"][parent]
         if sid is None:
             raise ValueError(f"Materialize {parent} first")
+        if args.input and pins["snapshots"][MIA] is None:
+            raise ValueError(f"Materialize {MIA} first")
         source = spark.read.option("snapshot-id", sid).table(parent)
         prior = snapshot(spark, target)
         existing = (
@@ -95,12 +128,23 @@ def load(spark, args):
                 )
                 prior_empty = json.loads(summary[EMPTY])
                 annotated.update(prior_empty)
-            raw = args.input.read_bytes()
-            if digest(raw) != pins["jsonl"]:
-                raise ValueError("NER JSONL changed during read")
-            rows, empty = ner.validate(
-                raw.decode("utf-8-sig").split("\n"), chunks, annotated
-            )
+            with args.input.open(encoding="utf-8-sig") as stream:
+                blog_rows, empty = ner.validate(stream, chunks, annotated)
+            rows = MentionRows(spool)
+            rows.add(blog_rows)
+            mia = spark.read.option("snapshot-id", pins["snapshots"][MIA]).table(MIA)
+            signatures = {}
+            for row in (
+                mia.select("chunk_id", "article_id", "section_title", "content")
+                .repartition(12)
+                .toLocalIterator()
+            ):
+                if row.chunk_id in chunks or row.chunk_id in signatures:
+                    raise ValueError(f"Ambiguous chunk_id {row.chunk_id}")
+                signatures[row.chunk_id] = ner.mia_signature(row)
+            with args.mia_input.open(encoding="utf-8-sig") as stream:
+                for batch in ner.mia_batches(stream, signatures, annotated):
+                    rows.add(batch)
             properties[EMPTY] = json.dumps(empty)
         else:
             previous = (
@@ -109,7 +153,7 @@ def load(spark, args):
                 else []
             )
             rows = ner.registry(
-                source.select("entity_text", "entity_type").collect(), previous
+                source.select("entity_text", "entity_type").toLocalIterator(), previous
             )
             # Only confirmed links are inputs from the previous registry.
             linked = sorted(
@@ -119,9 +163,9 @@ def load(spark, args):
             )
             pins["confirmed_links"] = digest(json.dumps(linked).encode())
 
-        if snapshot(spark, target) != prior or input_pins(
-            spark, parent, args.input
-        ) != {k: v for k, v in pins.items() if k != "confirmed_links"}:
+        if snapshot(spark, target) != prior or input_pins(spark, parent, args) != {
+            k: v for k, v in pins.items() if k != "confirmed_links"
+        }:
             raise ValueError("NER inputs or target changed before commit, retry")
         serialized = json.dumps(pins, sort_keys=True)
         version = digest(serialized.encode())
@@ -138,6 +182,7 @@ def load(spark, args):
             rows,
             args.execute_writes,
             ddl_path=DDL,
+            partitions=max(2, (len(rows) + 19999) // 20000),
             snapshot_properties=properties,
         )
         # Empty chunks can become annotated without changing any mention rows.
@@ -181,14 +226,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--table", choices=(ner.MENTIONS, ner.REGISTRY), required=True)
     parser.add_argument("--input", type=Path)
+    parser.add_argument("--mia-input", type=Path)
     parser.add_argument("--as-of", type=datetime.fromisoformat)
     parser.add_argument("--execute-writes", action="store_true")
     args = parser.parse_args()
     args.as_of = args.as_of or datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     if args.as_of.utcoffset() is None:
         parser.error("as_of must include a timezone")
-    if (args.table == ner.MENTIONS) != bool(args.input):
-        parser.error("Supply --input only for blog_chunk_entities")
+    if any(
+        (args.table == ner.MENTIONS) != bool(path)
+        for path in (args.input, args.mia_input)
+    ):
+        parser.error("Supply both --input and --mia-input only for blog_chunk_entities")
     os.environ.update(
         SPARK_DRIVER_PORT="0",
         SPARK_BLOCK_MANAGER_PORT="0",

@@ -82,6 +82,9 @@ export type BlogChunk = Pick<BlogHit, 'chunk_id' | 'title' | 'section_title' | '
   aliases: string[]
 }
 export type BlogAspect = {
+  text: string
+  start: number
+  end: number
   aspect: string
   sentiment: 'positive' | 'neutral' | 'negative'
 }
@@ -92,6 +95,8 @@ export type BlogReview = {
 export type BlogDetail = { place: BlogPlace; chunks: BlogChunk[]; reviews: BlogReview[] }
 
 export const blog = {
+  similar: (id: string, province: string, destination: string, chunk: string, signal: AbortSignal) =>
+    getJson<BlogResults>(`/api/explore/blog/places/${encodeURIComponent(id)}/similar`, parameters({ province, destination, chunk }), signal),
   detail: (id: string, province: string, destination: string, signal: AbortSignal) =>
     getJson<BlogDetail>(`/api/explore/blog/places/${encodeURIComponent(id)}`, parameters({ province, destination }), signal),
   options: (signal: AbortSignal) => getJson<BlogOptions>('/api/explore/blog/options', undefined, signal),

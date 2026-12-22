@@ -70,10 +70,31 @@ FOOTER = re.compile(
 )
 
 
+INVISIBLE = str.maketrans("", "", "\ufeff\u200b\u2060\u00ad")
+BOOKING_TAG = re.compile(
+    r"^\W*(?:book|đặt)\s+(?:phòng\s+)?khách sạn"
+    r"(?:\s+(?:giá rẻ|trực tuyến|online))?[.!…]*$",
+    re.I,
+)
+# Some snapshots flatten the rating widget into image and numeric siblings.
+RATING_WIDGET = re.compile(
+    r"<img\b[^>]*?/wp-postratings/[^>]*>\s*"
+    r"(?:<strong>\s*\d+(?:[.,]\d+)?\s*</strong>\s*){1,2}",
+    re.I,
+)
 PHOTO_CREDIT = re.compile(
-    r"(?:^|(?<=[.!?…])\s*|\s+[-–—|]\s*|\s+(?=\(|ảnh\s*[:：]\s*@))"
-    r"(?:📷|📸)?\s*\(?\s*(?:(?:nguồn\s+|hình\s+)?ảnh|photo(?:s| credit)?)\s*[:：]"
-    r"\s*(?:[^.!?\n]|\.(?!\s)|(?<=\bTP)\.|(?<=\b[A-Z])\.){0,120}$",
+    r"(?:^|(?<=[.!?…])\s*|\s*[-–—|/,(]\s*|(?<=\w)(?=(?-i:Ảnh))"
+    r"|\s+(?=(?-i:Ảnh)|@|nguồn ảnh|ảnh minh họa|ảnh\s*[:：]\s*@))"
+    r"(?:📷|📸|@)?\s*\(?\s*(?:(?:nguồn\s+|hình\s+)?ảnh(?: minh họa)?"
+    r"|photo(?:s| credit)?)\s*[:：]",
+    re.I,
+)
+CAPTION = re.compile(r"^\[?chú thích ảnh\s*[:：]", re.I)
+PHOTO_CONTEXT = re.compile(r"\b(?:chụp|máy|săn|trong|hình)\s*$", re.I)
+END_CREDIT = re.compile(
+    r"(?:theo\s+(?:ivivu\.com|(?-i:[A-ZĐÀ-Ý])[^,!?]{0,58}[^.,!?])"
+    r"|(?:nguồn|tham khảo(?: nguồn)?)\s*:\s*"
+    r"cẩm nang du lịch ivivu(?:\.com)?.*|từ khóa\s*:.*)",
     re.I,
 )
 PHOTO_HANDLE = re.compile(r"\(?\s*@[\w.-]+\s*\)?")
@@ -82,13 +103,37 @@ PHOTO_HANDLE = re.compile(r"\(?\s*@[\w.-]+\s*\)?")
 def clean_lines(value, counts):
     kept = []
     for line in value.splitlines():
-        line = line.strip()
+        line = line.translate(INVISIBLE).strip()
         if not line:
             continue
-        credit = PHOTO_CREDIT.search(line)
+        if BOOKING_TAG.fullmatch(line):
+            counts["removed_ad_blocks"] += 1
+            continue
+        credit = PHOTO_CREDIT.search(line) if ":" in line or "：" in line else None
+        if credit and PHOTO_CONTEXT.search(line[: credit.start()]):
+            credit = None
+        if CAPTION.match(line):
+            counts["removed_photo_credits"] += 1
+            continue
         if credit or PHOTO_HANDLE.fullmatch(line):
             counts["removed_photo_credits"] += 1
-            line = line[: credit.start()].rstrip() if credit else ""
+            if not credit:
+                continue
+            prefix = line[: credit.start()].rstrip()
+            source = line[credit.end() :].strip()
+            # Keep prose after a parenthesized credit or a separate sentence.
+            suffix = ""
+            if "(" in credit[0] and ")" in source:
+                suffix = source.partition(")")[2].strip()
+            else:
+                # A handle may be glued to the next sentence in the source.
+                sentence = re.search(
+                    r"(?:^@[a-z0-9_.-]+|[.!?]\s+)(?=[A-ZĐÀ-Ỹ][^.!?]{15,}[.!?])",
+                    source,
+                )
+                if sentence:
+                    suffix = source[sentence.end() :]
+            line = " ".join(filter(None, (prefix, suffix)))
             if not line:
                 continue
         if not any(c.isalnum() for c in line):
@@ -112,6 +157,10 @@ class ArticleParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         node = Element(tag)
+        # Parse taxonomy anchors into a detached subtree, leaving other links intact.
+        if tag == "a" and "tag" in (dict(attrs).get("rel") or "").lower().split():
+            self.stack.append(node)
+            return
         self.stack[-1].children.append(node)
         if tag not in VOID:
             self.stack.append(node)
@@ -132,7 +181,7 @@ class ArticleParser(HTMLParser):
 
 
 def normalized(value):
-    value = unicodedata.normalize("NFC", value)
+    value = unicodedata.normalize("NFC", value.translate(INVISIBLE))
     return re.sub(r"\s+", " ", value).strip()
 
 
@@ -235,7 +284,7 @@ def descendants(node):
 
 def clean_sections(html, title):
     parser = ArticleParser()
-    parser.feed(html)
+    parser.feed(RATING_WIDGET.sub("", html))
     cleaned, sections, paragraphs = [], [], []
     headings, bold_headings = [], []
     related = False
@@ -274,6 +323,10 @@ def clean_sections(html, title):
             continue
         previous = None if is_heading else (tag, value)
         cleaned.append((tag, value))
+
+    while cleaned and len(cleaned) > 1 and END_CREDIT.fullmatch(cleaned[-1][1]):
+        cleaned.pop()
+        counts["removed_footer_blocks"] += 1
 
     def flush():
         if paragraphs:

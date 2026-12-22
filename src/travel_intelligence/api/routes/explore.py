@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 from collections import defaultdict
 from functools import lru_cache
@@ -504,13 +505,41 @@ def blog_photo(token: str):
     )
 
 
+@router.get("/blog/images/mia/{folder}/{filename}")
+def mia_photo(folder: str, filename: str):
+    root = os.getenv("MIA_MEDIA_ROOT")
+    if (
+        not root
+        or not re.fullmatch(r"[0-9]+", folder)
+        or not re.fullmatch(r"[0-9]+\.(?:jpe?g|png|mpo)", filename)
+    ):
+        raise HTTPException(404, "Không tìm thấy ảnh")
+    directory = (FilePath(root) / "images").resolve()
+    path = (directory / folder / filename).resolve()
+    if not path.is_relative_to(directory) or not path.is_file():
+        raise HTTPException(404, "Không tìm thấy ảnh")
+    return FileResponse(
+        path,
+        media_type="image/jpeg" if path.suffix == ".mpo" else None,
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private,max-age=300",
+        },
+    )
+
+
 @lru_cache(maxsize=2)
 def cached_place_aliases(database, interval):
     return blog.place_aliases(database)
 
 
 def photo_urls(place):
-    return [f"/api/explore/blog/images/{photo_token(path)}" for path in place["images"]]
+    return [
+        "/api/explore/blog/images/mia/" + path.removeprefix("mia/images/")
+        if path.startswith("mia/images/")
+        else f"/api/explore/blog/images/{photo_token(path)}"
+        for path in place["images"]
+    ]
 
 
 def place_reviews(database, google_place_id):
@@ -560,10 +589,38 @@ def place_reviews(database, google_place_id):
     return list(reviews.values())
 
 
+BlogPlaceId = Annotated[
+    str, Path(max_length=128, pattern=r"^(0x[0-9a-f]+:0x[0-9a-f]+|mia-[0-9a-f-]{36})$")
+]
+
+
+@router.get("/blog/places/{google_place_id}/similar")
+def blog_similar(
+    request: Request,
+    google_place_id: BlogPlaceId,
+    province: Province = None,
+    destination: int | None = Query(None, gt=0),
+    chunk: str | None = Query(None, max_length=128),
+):
+    try:
+        client, _, _ = blog_runtime(request)
+        items = blog.similar_places(
+            client, google_place_id, province, destination, chunk
+        )
+        for item in items:
+            item["place"] = {**item["place"], "images": photo_urls(item["place"])}
+        return {"items": items, "total": len(items)}
+    except HTTPException:
+        raise
+    except Exception as error:
+        logging.exception("Similar places unavailable")
+        raise HTTPException(503, "Chưa tải được địa điểm tương tự") from error
+
+
 @router.get("/blog/places/{google_place_id}")
 def blog_place_detail(
     request: Request,
-    google_place_id: str = Path(max_length=128, pattern=r"^0x[0-9a-f]+:0x[0-9a-f]+$"),
+    google_place_id: BlogPlaceId,
     province: Province = None,
     destination: int | None = Query(None, gt=0),
 ):
@@ -589,7 +646,9 @@ def blog_place_detail(
         return {
             "place": {**primary, "images": photo_urls(primary)},
             "chunks": chunks,
-            "reviews": place_reviews(request.app.state.database, google_place_id),
+            "reviews": []
+            if google_place_id.startswith("mia-")
+            else place_reviews(request.app.state.database, google_place_id),
         }
     except HTTPException:
         raise
@@ -598,13 +657,22 @@ def blog_place_detail(
         raise HTTPException(503, "Chưa tải được thông tin địa điểm") from error
 
 
+@lru_cache(maxsize=2)
+def cached_geography_names(database, interval):
+    return blog.geography_names(database)
+
+
 @router.get("/blog/search")
 def blog_lookup(
     request: Request,
     q: str = Query(min_length=1, max_length=350, pattern=r"\S"),
     province: Province = None,
     destination: int | None = Query(None, gt=0),
-    kind: str | None = Query(None, max_length=64),
+    kind: str | None = Query(
+        None,
+        max_length=64,
+        description="Chunk tag. OTHER matches FOOD, ACTIVITY, TRANSPORT or FACILITY.",
+    ),
     limit: int = Query(20, ge=1, le=50),
     compare: bool = False,
     offset: int | None = Query(None, ge=0),
@@ -612,10 +680,20 @@ def blog_lookup(
     start = time.perf_counter()
     try:
         client, model, lock = blog_runtime(request)
+        text = q.strip()
+        if not province and destination is None:
+            try:
+                names = cached_geography_names(
+                    request.app.state.database, int(time.monotonic() // 300)
+                )
+                text, province, destination = blog.geographic_query(q, names)
+            except GoldReadinessError:
+                logging.warning("Gold geography unavailable, searching the full query")
         with lock:
-            vectors = model.encode(model.chunks(q.strip()))
+            vectors = model.encode(model.chunks(text))
         # Keep the candidate pool independent of the page size and offset.
         paged = offset is not None
+        kind = (kind or "").strip().upper() or None
         hits = blog.lookup(
             client,
             vectors,

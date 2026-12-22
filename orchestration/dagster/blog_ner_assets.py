@@ -7,6 +7,7 @@ import dagster as dg
 
 from orchestration.dagster.blog_assets import ROOT, SILVER_KEYS
 from orchestration.dagster.jobs import _run_gold_plan
+from orchestration.dagster.mia_assets import SILVER_KEYS as MIA_KEYS
 from orchestration.dagster.vexere_assets import run_cutoff
 from travel_intelligence.silver.blog_ner import MENTIONS, REGISTRY
 
@@ -18,14 +19,17 @@ INPUT = Path("/opt/dagster/ner")
 
 def ner_asset(name):
     schema = {"as_of": dg.Field(str, default_value="")}
-    parent = NER_KEYS[MENTIONS]
+    parents = [NER_KEYS[MENTIONS]]
     if name == MENTIONS:
-        parent = SILVER_KEYS["blog_articles_chunk"]
+        parents = [SILVER_KEYS["blog_articles_chunk"], MIA_KEYS["mia_articles_chunk"]]
         schema["snapshot"] = dg.Field(str, default_value="")
+        schema["mia_snapshot"] = dg.Field(
+            str, default_value="annotated/mia_articles_ner_v4.jsonl"
+        )
 
     @dg.asset(
         key=NER_KEYS[name],
-        deps=[parent],
+        deps=parents,
         group_name="blog_ner",
         config_schema=schema,
         metadata={"table_name": f"travel.silver_v2.{name}"},
@@ -49,15 +53,19 @@ def ner_asset(name):
                 selected = "output/blog_chunk_entities.jsonl"
                 if not (INPUT / selected).exists():
                     selected = "annotated/blog_articles_chunk_all.jsonl"
-            path = (INPUT / selected).resolve()
-            context.log.info("NER input: %s", path)
-            if (
-                not path.is_relative_to(INPUT)
-                or not path.is_file()
-                or path.suffix != ".jsonl"
+            for flag, relative in (
+                ("--input", selected),
+                ("--mia-input", context.op_config["mia_snapshot"]),
             ):
-                raise dg.Failure(f"Missing or invalid NER JSONL: {path}")
-            command.extend(["--input", str(path)])
+                path = (INPUT / relative).resolve()
+                context.log.info("NER input: %s", path)
+                if (
+                    not path.is_relative_to(INPUT)
+                    or not path.is_file()
+                    or path.suffix != ".jsonl"
+                ):
+                    raise dg.Failure(f"Missing or invalid NER JSONL: {path}")
+                command.extend([flag, str(path)])
         completed = _run_gold_plan(context, command, 3600)
         if completed.returncode or not completed.stdout.strip():
             raise dg.Failure(

@@ -2,6 +2,8 @@
 
 import dagster as dg
 
+from orchestration.dagster.mia_assets import MIA_ASSETS, mia_raw_to_silver
+from orchestration.dagster.mia_assets import SILVER_KEYS as MIA_KEYS
 from orchestration.dagster.blog_assets import (
     BLOG_ASSETS,
     blog_raw_to_silver,
@@ -158,6 +160,7 @@ def table_assets(tables: tuple[tuple[str, str], ...]) -> list[dg.AssetSpec]:
     assets = []
     for schema, table in sorted(available):
         if dg.AssetKey(["iceberg", schema, table]) in (
+            *MIA_KEYS.values(),
             *BLOG_KEYS.values(), *NER_KEYS.values(), MAPS_SILVER, MAPPING,
             googlemap_reviews.key, googlemap_review_aspects.key,
         ):
@@ -295,6 +298,7 @@ def defs():
     return dg.Definitions(
         assets=[
             *BLOG_ASSETS,
+            *MIA_ASSETS,
             *NER_ASSETS,
             maps_bronze, maps_silver, blog_mapping, blog_index,
             googlemap_reviews, googlemap_review_aspects,
@@ -322,6 +326,7 @@ def defs():
             load_blog_silver,
             load_blog_ner_silver,
             blog_raw_to_silver,
+            mia_raw_to_silver,
             build_dashboard_current,
             dashboard_current_pipeline,
             weather_history_pipeline,

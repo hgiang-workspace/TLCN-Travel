@@ -2,24 +2,18 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { blog, savedPlaces, toggleSaved, type BlogChunk, type BlogPlace, type BlogReview } from '../../api/explore'
+import { blog, savedPlaces, toggleSaved, type BlogAspect, type BlogChunk, type BlogPlace, type BlogReview } from '../../api/explore'
 import { ExploreIcon } from './ExploreSidebar'
+import { PlaceCard } from './ExplorerPage'
 
 function Gallery({ place }: { place: BlogPlace }) {
   const [broken, setBroken] = useState<string[]>([])
   const photos = place.images.filter(p => !broken.includes(p)).slice(0, 3)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [full, setFull] = useState('')
   if (!photos.length) return null
   return <div className="blog-photos">
-    {photos.map((path, i) => <button key={path} onClick={() => {
-      setFull(blog.photo(path)); dialog.current?.showModal()
-    }}><img src={blog.photo(path)} loading="lazy" alt={`${place.name || 'Địa điểm'} · ảnh ${i + 1}`}
-      onError={() => setBroken(prev => [...prev, path])} /></button>)}
-    <dialog ref={dialog} onClick={() => dialog.current?.close()} aria-label="Ảnh địa điểm">
-      {full && <img src={full} alt={place.name ?? ''} />}
-      <button aria-label="Đóng ảnh">×</button>
-    </dialog>
+    {photos.map((path, i) => <img key={path} src={blog.photo(path)} loading="lazy"
+      alt={`${place.name || 'Địa điểm'} · ảnh ${i + 1}`}
+      onError={() => setBroken(prev => [...prev, path])} />)}
   </div>
 }
 
@@ -91,7 +85,9 @@ const sentiments = [
   ['negative', 'Tiêu cực', '#ce5048'],
 ] as const
 
-function AspectChart({ reviews }: { reviews: BlogReview[] }) {
+type Selection = Pick<BlogAspect, 'aspect' | 'sentiment'>
+
+function AspectChart({ reviews, onSelect }: { reviews: BlogReview[]; onSelect: (value: Selection) => void }) {
   const counts = new Map<string, { positive: number; neutral: number; negative: number; mentions: number; reviewCount: number }>()
   for (const review of reviews) {
     const seen = new Set<string>()
@@ -108,7 +104,7 @@ function AspectChart({ reviews }: { reviews: BlogReview[] }) {
   if (!counts.size) return null
   // Each bar spans the review count, with colors proportional to individual mentions.
   const rows = Array.from(counts, ([aspect, values]) => ({
-    name: aspectNames[aspect] ?? aspect,
+    aspect, name: aspectNames[aspect] ?? aspect,
     ...values,
     widths: Object.fromEntries(sentiments.map(([key]) => [
       key, values.reviewCount * values[key] / values.mentions,
@@ -140,67 +136,100 @@ function AspectChart({ reviews }: { reviews: BlogReview[] }) {
           </div>
         }} />
         {sentiments.map(([key, label, color]) => <Bar key={key} dataKey={`widths.${key}`} name={label}
-          stackId="sentiment" fill={color} barSize={18} isAnimationActive={false} />)}
+          onClick={(_, index) => onSelect({ aspect: rows[index].aspect, sentiment: key })}
+          cursor="pointer" stackId="sentiment" fill={color} barSize={18} isAnimationActive={false} />)}
       </BarChart>
     </ResponsiveContainer>
     <div className="sr-only">{rows.map(row => <p key={row.name}>{row.name} · {row.reviewCount} đánh giá · {row.mentions} lượt đề cập · {sentiments.map(
       ([key, label]) => label + ' ' + row[key],
     ).join(', ')}</p>)}</div>
+    {rows.flatMap(row => sentiments.map(([key, label]) => row[key] > 0 &&
+      <button className="sr-only focus:not-sr-only" key={row.aspect + key}
+        onClick={() => onSelect({ aspect: row.aspect, sentiment: key })}>{row.name} · {label}</button>))}
   </figure>
 }
 
+function reviewText(text: string, spans: BlogAspect[]) {
+  if (!spans.length) return text
+  // Silver offsets count Unicode code points, including emoji as one character.
+  const chars = Array.from(text)
+  const parts = []
+  let cursor = 0
+  for (const { start, end, sentiment, text: phrase } of spans) {
+    if (start < 0 || end <= cursor || end > chars.length || chars.slice(start, end).join('') !== phrase) continue
+    if (start > cursor) parts.push(chars.slice(cursor, start).join(''))
+    parts.push(<mark key={end} className={sentiment}>{chars.slice(Math.max(start, cursor), end).join('')}</mark>)
+    cursor = end
+  }
+  return [...parts, chars.slice(cursor).join('')]
+}
+
 function Reviews({ reviews, rating }: { reviews: BlogReview[]; rating: number | null }) {
+  const [selection, setSelection] = useState<Selection | null>(null)
+  const [index, setIndex] = useState(0)
+  const current = useRef<HTMLElement>(null)
+  const spans = reviews.map(review => review.aspects?.filter(a =>
+    a.aspect === selection?.aspect && a.sentiment === selection.sentiment,
+  ).sort((a, b) => a.start - b.start) ?? [])
+  const matches = spans.flatMap((items, i) => items.length ? [i] : [])
+  const active = matches[index]
+  useLayoutEffect(() => {
+    const target = current.current
+    if (target) (target.querySelector('mark') ?? target).scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [selection, active])
   if (!reviews.length) return null
   return <aside className="explore-results blog-reviews" aria-label="Đánh giá Google Maps">
     <div className="blog-detail-row">
       <h2>Đánh giá Google Maps</h2>
       {rating != null && <span className="blog-rating">★ {rating}</span>}
     </div>
-    <AspectChart reviews={reviews} />
-    {reviews.map((review, index) => <article key={index} className="blog-review">
+    <AspectChart reviews={reviews} onSelect={next => {
+      setIndex(0)
+      setSelection(selection?.aspect === next.aspect && selection.sentiment === next.sentiment ? null : next)
+    }} />
+    {selection && matches.length > 0 && <div className="review-navigation">
+      <span>{aspectNames[selection.aspect] ?? selection.aspect} · {sentiments.find(([key]) => key === selection.sentiment)?.[1]}</span>
+      <button aria-label="Đánh giá trước" disabled={!index} onClick={() => setIndex(index - 1)}>‹</button>
+      <b aria-live="polite">{index + 1}/{matches.length}</b>
+      <button aria-label="Đánh giá tiếp theo" disabled={index >= matches.length - 1} onClick={() => setIndex(index + 1)}>›</button>
+      <button aria-label="Bỏ tô sáng" onClick={() => setSelection(null)}>×</button>
+    </div>}
+    {reviews.map((review, i) => <article key={i} className="blog-review"
+      ref={i === active ? current : null} aria-current={i === active ? 'true' : undefined}>
       <div className="blog-detail-row">
         {review.rating != null && <span className="blog-stars" aria-label={review.rating + ' trên 5 sao'}>
           {'★★★★★'.slice(0, review.rating)}{'☆☆☆☆☆'.slice(review.rating)}
         </span>}
         {review.time_text && <span className="explore-results-note">{review.time_text}</span>}
       </div>
-      {review.text && <p>{review.text}</p>}
+      {review.text && <p>{reviewText(review.text, spans[i])}</p>}
     </article>)}
   </aside>
 }
 
 const categories = [['FOOD', 'Ẩm thực'], ['ACTIVITY', 'Hoạt động'], ['SERVICE', 'Dịch vụ']]
 
-function Mentions({ chunks }: { chunks: BlogChunk[] }) {
-  const groups = categories.map(([type, title]) => {
-    const items = new Map<string, { name: string; count: number }>()
-    for (const chunk of chunks) {
-      for (const entity of chunk.entities) {
-        if (entity.entity_type !== type) continue
-        const name = entity.entity_text.trim().replace(/\s+/g, ' ')
-        if (!name) continue
-        const key = name.normalize('NFC').toLocaleLowerCase('vi')
-        const item = items.get(key)
-        if (item) item.count++
-        else items.set(key, { name, count: 1 })
-      }
-    }
-    return { title, items: [...items.values()].sort((a, b) => b.count - a.count) }
-  }).filter(group => group.items.length)
-  if (!groups.length) return null
-  return <section aria-label="Thông tin được nhắc đến trong bài viết">
-    <p className="explore-results-note">Được nhắc đến trong các đoạn liên quan</p>
-    <div className="blog-mentions">
-      {groups.map(group => <section className="explore-results" key={group.title}>
-        <h2>{group.title}</h2>
-        <ul>{group.items.map(item => <li key={item.name}>{item.name}</li>)}</ul>
-      </section>)}
-    </div>
+function SimilarPlaces({ id, province, destination, chunk }: {
+  id: string; province: string; destination: string; chunk: string
+}) {
+  const { data, isError, refetch } = useQuery({
+    queryKey: ['blog-similar', id, province, destination, chunk],
+    queryFn: ({ signal }) => blog.similar(id, province, destination, chunk, signal),
+    staleTime: 60000, retry: false,
+  })
+  if (!isError && data && !data.items.length) return null
+  return <section className="blog-similar" aria-labelledby="similar-title">
+    <h2 id="similar-title">Địa điểm tương tự</h2>
+    {isError ? <div role="alert">Chưa tải được gợi ý. <button onClick={() => refetch()}>Thử lại</button></div>
+      : !data ? <div role="status">Đang tìm địa điểm tương tự…</div>
+      : <div className="blog-grid">{data.items.map(card =>
+        <PlaceCard key={card.place.google_place_id} card={card} similar />)}</div>}
   </section>
 }
 
 export function PlaceDetailPage() {
   const { placeId = '' } = useParams()
+  const { state } = useLocation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const primary = params.get('chunk')
@@ -218,24 +247,24 @@ export function PlaceDetailPage() {
   useLayoutEffect(() => { document.documentElement.scrollTop = 0 }, [placeId])
   const chunks = data?.chunks.slice().sort((a, b) => Number(b.chunk_id === primary) - Number(a.chunk_id === primary)) ?? []
   return <div className="national-explorer blog-detail">
-    {useLocation().state?.fromList
-      ? <button className="explore-source-link" onClick={() => navigate(-1)}>← Quay lại danh sách</button>
+    {state?.fromList || state?.fromDetail
+      ? <button className="explore-source-link" onClick={() => navigate(-1)}>
+        {state.fromDetail ? '← Quay lại địa điểm trước' : '← Quay lại danh sách'}
+      </button>
       : <Link className="explore-source-link" to={{ pathname: '/explore', search: back.toString() }}>← Quay lại danh sách</Link>}
     {isError ? <div role="alert">Chưa tải được địa điểm. <button onClick={() => refetch()}>Thử lại</button></div>
       : !data ? <div role="status">Đang tải địa điểm…</div> : <>
         <Heading key={placeId} place={data.place} />
-        <Gallery place={data.place} />
-        <div className="blog-detail-columns">
-          <section className="explore-results">
-            <h2>{chunks.length} đoạn liên quan</h2>
-            <div className="blog-detail-row">
-              {categories.map(([type, title]) => <mark key={type} className={type.toLowerCase()}>{title}</mark>)}
-            </div>
-            {chunks.map(chunk => <Excerpt key={chunk.chunk_id} chunk={chunk} />)}
-          </section>
-          <Reviews reviews={data.reviews ?? []} rating={data.place.rating} />
-        </div>
-        <Mentions chunks={chunks} />
+        <Gallery key={placeId} place={data.place} />
+        <section className="explore-results">
+          <h2>{chunks.length} đoạn liên quan</h2>
+          <div className="blog-detail-row">
+            {categories.map(([type, title]) => <mark key={type} className={type.toLowerCase()}>{title}</mark>)}
+          </div>
+          {chunks.map(chunk => <Excerpt key={chunk.chunk_id} chunk={chunk} />)}
+        </section>
+        <Reviews key={placeId} reviews={data.reviews ?? []} rating={data.place.rating} />
+        <SimilarPlaces id={placeId} province={province} destination={destination} chunk={primary ?? ''} />
       </>}
   </div>
 }

@@ -13,11 +13,18 @@ from orchestration.dagster.googlemap_assets import (
     materialize,
     spark_command,
 )
+from orchestration.dagster.mia_assets import BRONZE_KEY as MIA_BRONZE
+from orchestration.dagster.mia_assets import SILVER_KEYS as MIA_KEYS
 from orchestration.dagster.vexere_assets import GEOGRAPHY_KEYS, run_cutoff
 
 MAPPING = dg.AssetKey(["iceberg", "gold_v2", "blog_chunk_attractions"])
 INDEX = dg.AssetKey(["qdrant", "travel_blog_chunks_v1"])
-INPUTS = [*SILVER_KEYS.values(), *NER_KEYS.values(), SILVER]
+INPUTS = [
+    *SILVER_KEYS.values(),
+    *NER_KEYS.values(),
+    SILVER,
+    MIA_KEYS["mia_articles_chunk"],
+]
 
 
 @dg.asset(key=MAPPING, deps=INPUTS, group_name="blog_search", config_schema=CONFIG)
@@ -30,9 +37,9 @@ def blog_mapping(context: dg.AssetExecutionContext):
 
 @dg.asset(
     key=INDEX,
-    deps=[*INPUTS, MAPPING, *GEOGRAPHY_KEYS],
+    deps=[*INPUTS, MIA_KEYS["mia_images"], MAPPING, *GEOGRAPHY_KEYS],
     group_name="blog_search",
-    config_schema=CONFIG,
+    config_schema={**CONFIG, "timeout_seconds": dg.Field(int, default_value=86400)},
 )
 def blog_index(context: dg.AssetExecutionContext):
     return materialize(
@@ -43,6 +50,7 @@ def blog_index(context: dg.AssetExecutionContext):
             "index",
         ],
         run_cutoff(context),
+        timeout=context.op_config["timeout_seconds"],
     )
 
 
@@ -53,6 +61,8 @@ build_blog_search = dg.define_asset_job(
 )
 blog_search_full_pipeline = dg.define_asset_job(
     "blog_search_full_pipeline",
-    selection=dg.AssetSelection.assets(BRONZE_KEY, BRONZE, *INPUTS, MAPPING, INDEX),
+    selection=dg.AssetSelection.assets(
+        BRONZE_KEY, BRONZE, MIA_BRONZE, MIA_KEYS["mia_images"], *INPUTS, MAPPING, INDEX
+    ),
     executor_def=dg.in_process_executor,
 )

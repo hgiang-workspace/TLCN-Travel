@@ -4,10 +4,11 @@ import os
 import re
 import unicodedata
 from collections import defaultdict
+from difflib import get_close_matches
 from pathlib import Path
 
 from travel_intelligence.gold.blog_search import normalized
-from travel_intelligence.qdrant.indexing import MiniLMEmbedder
+from travel_intelligence.qdrant.indexing import MiniLMEmbedder, point_id
 from travel_intelligence.qdrant.provisioning import (
     build_http_client,
     load_provisioning_configs,
@@ -59,19 +60,30 @@ def lookup(
     entity_type=None,
     *,
     places_only=False,
+    exclude_chunks=None,
 ):
     filters = [
         {"key": field, "match": {"value": value}}
         for field, value in [
             ("contexts[].province_id", province),
             ("contexts[].destination_id", destination),
-            ("entities[].entity_type", entity_type),
         ]
         if value is not None
     ]
+    if entity_type:
+        match = (
+            {"any": ["FOOD", "ACTIVITY", "TRANSPORT", "FACILITY"]}
+            if entity_type == "OTHER"
+            else {"value": entity_type}
+        )
+        filters.append({"key": "entities[].entity_type", "match": match})
     query_filter = {"must": filters} if filters else {}
     if places_only:
         query_filter["must_not"] = [{"is_empty": {"key": "places"}}]
+    if exclude_chunks:
+        query_filter.setdefault("must_not", []).append(
+            {"key": "chunk_id", "match": {"any": exclude_chunks}}
+        )
     best = {}
     for vec in vectors:
         hits = client.search_points(
@@ -119,11 +131,16 @@ def lookup(
     return sorted(best.values(), key=lambda x: -x["score"])[:limit]
 
 
-def connect():
-    config, embedding, fingerprint = load_provisioning_configs()
+def blog_client(config):
     env = {"QDRANT_URL": "http://localhost:6333", **os.environ}
     client = build_http_client(config, environ=env, timeout=30)
     client.health()
+    return client
+
+
+def connect():
+    config, embedding, fingerprint = load_provisioning_configs()
+    client = blog_client(config)
     os.environ.setdefault("OMP_NUM_THREADS", "5")
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     return (
@@ -158,6 +175,65 @@ def search_name(value):
 def without_accents(value):
     decomposed = unicodedata.normalize("NFD", value.replace("đ", "d"))
     return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def geography_names(database):
+    """Index Gold names, keeping province-wide searches open to all destinations."""
+    names = defaultdict(set)
+    for row in database.fetch_all("""
+        SELECT p.province_id, p.name AS province_name,
+               d.destination_id, d.name AS destination_name, d.destination_type
+        FROM travel.gold_v2.province p
+        LEFT JOIN travel.gold_v2.destination d ON d.province_id = p.province_id
+        WHERE p.valid_to IS NULL
+    """):
+        pid = row["province_id"]
+        names[without_accents(search_name(row["province_name"]))].add((pid, None))
+        if row["destination_name"] and row["destination_type"] != "province":
+            name = without_accents(search_name(row["destination_name"]))
+            names[name].add((pid, row["destination_id"]))
+    return names
+
+
+def geographic_query(query, names):
+    """Resolve whole words, preferring longer names and declining ambiguous matches."""
+    original = query.strip()
+    words = search_name(original).split()
+    folded = [without_accents(word) for word in words]
+    matches = []
+    width = max((len(name.split()) for name in names), default=0)
+    start = 0
+    while start < len(words):
+        for end in range(min(start + width, len(words)), start, -1):
+            name = " ".join(folded[start:end])
+            if name in names:
+                matches.append((start, end, name))
+                start = end
+                break
+        else:
+            start += 1
+    if not matches:
+        # Only a unique, near-exact multiword suffix may supply a typo correction.
+        for size in range(min(width, len(words)), 1, -1):
+            suffix = " ".join(folded[-size:])
+            if len(suffix) < 8:
+                continue
+            close = get_close_matches(suffix, names, n=2, cutoff=0.93)
+            if len(close) == 1 and len(close[0].split()) == size:
+                matches.append((len(words) - size, len(words), close[0]))
+                break
+    if not matches:
+        return original, None, None
+    locations = set().union(*(names[name] for _, _, name in matches))
+    provinces = {pid for pid, _ in locations}
+    destinations = {did for _, did in locations if did is not None}
+    if len(provinces) != 1 or len(destinations) > 1:
+        return original, None, None
+    for start, end, _ in reversed(matches):
+        if start and words[start - 1] in {"ở", "tại", "tỉnh"}:
+            start -= 1
+        del words[start:end]
+    return " ".join(words) or original, provinces.pop(), next(iter(destinations), None)
 
 
 def name_priority(query, folded_query, primary, names):
@@ -275,6 +351,70 @@ def place_page(hits, ranking, offset, limit):
     return {"items": items, "total": len(ranking)}
 
 
+def _interest_ids(doc):
+    return {
+        entity["entity_id"]
+        for entity in doc["entities"]
+        if entity["entity_type"] in {"FOOD", "ACTIVITY", "SERVICE"}
+    }
+
+
+def similar_places(client, feature, province=None, destination=None, primary=None):
+    """Compare the strongest chunks within one verified geographic context."""
+    matches = place_detail(client, feature, province, destination)
+    if not matches:
+        return []
+    if primary:
+        matches.sort(key=lambda item: item[1]["chunk_id"] != primary)
+    _, pid, did = place_key(matches[0][0])
+    if not pid or did is None:
+        return []
+    chunks = [
+        doc["chunk_id"]
+        for place, doc in matches
+        if place_key(place) == (feature, pid, did)
+    ]
+    seeds = client.retrieve_points(
+        NAME, [point_id(NAME, "blog", key, 0) for key in chunks[:3]]
+    )
+    best = {}
+    for seed in seeds:
+        if not any(
+            place_key(p) == (feature, pid, did) for p in seed["payload"]["places"]
+        ):
+            continue
+        interests = _interest_ids(seed["payload"])
+        hits = lookup(
+            client,
+            [seed["vector"]],
+            100,
+            pid,
+            did,
+            places_only=True,
+            exclude_chunks=chunks,
+        )
+        for hit in hits:
+            # Another place mentioned in the very same passage is not a new match.
+            if hit["chunk_id"] in chunks:
+                continue
+            other = _interest_ids(hit)
+            overlap = len(interests & other) / max(1, len(interests | other))
+            score = 0.7 * max(0, min(1, hit["score"])) + 0.3 * overlap
+            for place in hit["places"]:
+                key = place["google_place_id"]
+                if key == feature or not place["name"] or score <= 0:
+                    continue
+                rank = (
+                    -score,
+                    place["match_priority"],
+                    not place["images"],
+                    hit["chunk_id"],
+                )
+                if key not in best or rank < best[key][0]:
+                    best[key] = (rank, {"place": place, "primary": hit["chunk_id"]})
+    return [best[k][1] for k in sorted(best, key=lambda k: (best[k][0], k))[:6]]
+
+
 def place_detail(client, feature, province=None, destination=None):
     """Read full chunks for a feature, collapsing multiple indexed passages."""
     body = {
@@ -326,5 +466,9 @@ def place_detail(client, feature, province=None, destination=None):
         body["offset"] = page["next_page_offset"]
     return sorted(
         chunks.values(),
-        key=lambda item: (item[0]["match_priority"], item[1]["chunk_id"]),
+        key=lambda item: (
+            item[0]["match_priority"],
+            not item[0]["images"],
+            item[1]["chunk_id"],
+        ),
     )
