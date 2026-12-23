@@ -1,7 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { blog, savedPlaces, type BlogCard, type BlogOptions } from '../../api/explore'
+import { blog, entityLabels, savedPlaces, type BlogCard, type BlogOptions } from '../../api/explore'
 import { ExploreIcon } from './ExploreSidebar'
 import { OsmPreview } from './OsmPreview'
 import './osm-preview.css'
@@ -46,6 +46,7 @@ export function PlaceCard({ card, selected, onHighlight, similar = false }: High
     </div>}
     <div className="blog-info">
       {place.name && <h3>{place.name}</h3>}
+      {place.entity_type && <p>{[entityLabels[place.entity_type], place.destination_name].filter(Boolean).join(' · ')}</p>}
       {!photo && rating}
       {place.address && <p>{place.address}</p>}
     </div>
@@ -176,7 +177,7 @@ function SearchPage({ options }: { options: BlogOptions }) {
       for (const card of page.items) unique.set(card.place.google_place_id, card)
     }
     const cards = [...unique.values()]
-    return { cards, places: cards.map(card => card.place) }
+    return { cards, places: cards.map(card => card.place).filter(place => !place.entity_type) }
   }, [result.data])
   function selectPlace(id: string) {
     setSelected(id)
@@ -220,21 +221,20 @@ function SearchPage({ options }: { options: BlogOptions }) {
           <select className="explore-scope" aria-label="Phân loại" value={filters.kind} onChange={e => setFilters({ kind: e.target.value })}>
             <option value="">Tất cả phân loại</option>
             <option value="ATTRACTION">Địa điểm tham quan</option>
-            <option value="SERVICE">Dịch vụ du lịch</option>
-            <option value="OTHER">Khác</option>
+            {Object.entries(entityLabels).map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
           </select>
         </div>
       </section>
       <div className="blog-scroll" ref={list}>
-        {result.isLoading && <div role="status" className="explore-state">Đang tìm địa điểm…</div>}
+        {result.isLoading && <div role="status" className="explore-state">Đang tìm kiếm…</div>}
         {result.isError && !result.isFetchNextPageError && <div role="alert" className="explore-state">
           Chưa tải được kết quả. <button onClick={() => result.refetch()}>Thử lại</button>
         </div>}
         {result.data && <section className="explore-results">
           <div className="explore-results-heading"><h2>Kết quả tìm kiếm</h2>
-            <span>{cards.length} / {result.data.pages[0].total} địa điểm</span>
+            <span>{cards.length} / {result.data.pages[0].total} kết quả</span>
           </div>
-          {cards.length ? <Grid cards={cards} selected={selected} onHighlight={setActive} /> : <p>Chưa tìm thấy địa điểm phù hợp.</p>}
+          {cards.length ? <Grid cards={cards} selected={selected} onHighlight={setActive} /> : <p>Chưa tìm thấy kết quả phù hợp.</p>}
           {result.isFetchNextPageError && <p role="alert">Chưa tải được trang tiếp theo.</p>}
           {result.hasNextPage && <button className="blog-more" disabled={result.isFetching}
             onClick={() => result.fetchNextPage()}>{result.isFetchingNextPage ? 'Đang tải…' : 'Xem thêm'}</button>}

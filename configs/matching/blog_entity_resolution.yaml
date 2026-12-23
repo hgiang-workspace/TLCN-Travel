@@ -1,0 +1,53 @@
+minimum_similarity: 0.90
+minimum_letters: 9
+prefixes:
+  kdl sinh thái: khu du lịch sinh thái
+  kdl: khu du lịch
+  khu du lịch sinh thái: khu du lịch sinh thái
+  khu du lịch: khu du lịch
+  chùa: chùa
+  bãi biển: bãi biển
+  vườn trái cây: vườn trái cây
+  thác: thác
+  núi: núi
+  đảo: đảo
+  hồ: hồ
+  nhà thờ: nhà thờ
+  bảo tàng: bảo tàng
+  đình: đình
+  đền: đền
+generic:
+  - biển
+  - vườn
+  - trái cây
+  - khu sinh thái
+  - khu vui chơi
+  - trung tâm
+  - điểm tham quan
+  - công viên
+  - du lịch
+  - sinh thái
+  - thành phố
+  - tự
+  - thờ
+  - đền thờ
+  - đình làng
+  - đỉnh
+  - ngôi chùa
+  - ngôi đền
+  - khu vực
+  - địa điểm
+  - danh lam thắng cảnh
+  - điểm đến
+  - địa điểm du lịch
+  - du khách
+  - khu nghỉ dưỡng
+  - đồi núi
+  - núi đồi
+  - nhà hàng
+  - khách sạn
+  - nhà nghỉ
+  - làng chài
+  - chợ đêm
+  - phố đi bộ
+  - trung tâm thành phố

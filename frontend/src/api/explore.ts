@@ -64,7 +64,10 @@ export type BlogContext = {
   destination_id: number; destination_name: string
   province_id: string; province_name: string
 }
+export const entityLabels = { FOOD: 'Ăn uống', ACTIVITY: 'Trải nghiệm', SERVICE: 'Dịch vụ' } as const
 export type BlogPlace = {
+  entity_type?: keyof typeof entityLabels
+  destination_name?: string
   latitude?: number | null; longitude?: number | null
   google_place_id: string; name: string | null; address: string | null
   rating: number | null; images: string[]; source_url: string

@@ -16,6 +16,7 @@ from travel_intelligence.qdrant.provisioning import (
 
 ROOT = Path(__file__).resolve().parents[3]
 NAME = "travel_blog_chunks_v1"
+CARD_TYPES = ("FOOD", "ACTIVITY", "SERVICE")
 
 
 def options(client):
@@ -51,6 +52,35 @@ def search(
     return lookup(client, vectors, limit, province, destination, entity_type)
 
 
+def entity_cards(doc, kinds, province=None, destination=None):
+    """Reuse the card contract, keeping each registry ID scoped to its destination."""
+    for entity in doc["entities"]:
+        if entity["entity_type"] not in kinds:
+            continue
+        images = [p for p in entity.get("images") or [] if p and p.strip()]
+        if not images or not entity["entity_text"].strip():
+            continue
+        for ctx in doc["contexts"]:
+            if province and ctx["province_id"] != province:
+                continue
+            did = ctx["destination_id"]
+            if destination is not None and did != destination:
+                continue
+            key = entity["entity_id"].removeprefix("sha256:")
+            yield {
+                **ctx,
+                "google_place_id": f"entity-{did}-{key}",
+                "entity_id": entity["entity_id"],
+                "entity_type": entity["entity_type"],
+                "name": entity["entity_text"],
+                "images": images,
+                "source_url": doc["source_url"],
+                "rating": None,
+                "address": None,
+                "match_priority": 1,
+            }
+
+
 def lookup(
     client,
     vectors,
@@ -61,6 +91,8 @@ def lookup(
     *,
     places_only=False,
     exclude_chunks=None,
+    card_types=(),
+    exact_ids=(),
 ):
     filters = [
         {"key": field, "match": {"value": value}}
@@ -70,7 +102,12 @@ def lookup(
         ]
         if value is not None
     ]
-    if entity_type:
+    if card_types:
+        # Use the indexed tag, then check images on the same entity in entity_cards.
+        filters.append(
+            {"key": "entities[].entity_type", "match": {"any": list(card_types)}}
+        )
+    elif entity_type:
         match = (
             {"any": ["FOOD", "ACTIVITY", "TRANSPORT", "FACILITY"]}
             if entity_type == "OTHER"
@@ -89,9 +126,22 @@ def lookup(
         hits = client.search_points(
             NAME,
             vec,
-            limit=limit if places_only else limit * 6,
+            limit=limit if places_only or card_types else limit * 6,
             query_filter=query_filter or None,
         )
+        if exact_ids:
+            exact_filter = {
+                "must": [
+                    *filters,
+                    {"key": "entities[].entity_id", "match": {"any": list(exact_ids)}},
+                ]
+            }
+            hits = [
+                *hits,
+                *client.search_points(
+                    NAME, vec, limit=limit, query_filter=exact_filter
+                ),
+            ]
         for hit in hits:
             doc = hit["payload"]
             if (
@@ -106,6 +156,11 @@ def lookup(
                 continue
             key = doc["chunk_id"]
             if key not in best or hit["score"] > best[key]["score"]:
+                if card_types:
+                    cards = list(entity_cards(doc, card_types, province, destination))
+                    if cards:
+                        best[key] = {**doc, "score": hit["score"], "places": cards}
+                    continue
                 places = {}
                 for place in sorted(
                     doc.get("places", []),
@@ -273,6 +328,7 @@ def place_ranking(rows, query, aliases, *, prefer_names=False):
         semantic = 65 * max(0, min(1, hit["score"]))
         for place in hit["places"]:
             names = {normalized(place["name"])}
+            names.update(normalized(alias) for alias in place.get("aliases", ()))
             names.update(
                 entities[e] for e in aliases.get(place_key(place), ()) if e in entities
             )
@@ -417,10 +473,20 @@ def similar_places(client, feature, province=None, destination=None, primary=Non
 
 def place_detail(client, feature, province=None, destination=None):
     """Read full chunks for a feature, collapsing multiple indexed passages."""
+    entity = feature.startswith("entity-")
+    if entity:
+        _, did, key = feature.split("-", 2)
+        if destination is not None and int(did) != destination:
+            return []
+        destination = int(did)
+        filters = [
+            {"key": "entities[].entity_id", "match": {"value": "sha256:" + key}},
+            {"key": "contexts[].destination_id", "match": {"value": destination}},
+        ]
+    else:
+        filters = [{"key": "places[].google_place_id", "match": {"value": feature}}]
     body = {
-        "filter": {
-            "must": [{"key": "places[].google_place_id", "match": {"value": feature}}]
-        },
+        "filter": {"must": filters},
         "limit": 64,
         "with_payload": [
             "chunk_id",
@@ -444,9 +510,12 @@ def place_detail(client, feature, province=None, destination=None):
             if doc["chunk_id"] in chunks:
                 continue
             # All three constraints must hold on the same place in a multi-place chunk.
+            candidates = doc.pop("places", [])
+            if entity:
+                candidates = entity_cards(doc, CARD_TYPES, province, destination)
             places = [
                 p
-                for p in doc.pop("places", [])
+                for p in candidates
                 if p["google_place_id"] == feature
                 and (not province or p["province_id"] == province)
                 and (destination is None or p["destination_id"] == destination)

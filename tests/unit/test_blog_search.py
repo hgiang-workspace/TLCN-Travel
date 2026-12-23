@@ -125,9 +125,11 @@ def test_blog_search_job_selection():
     from orchestration.dagster.blog_assets import BRONZE_KEY
     from orchestration.dagster.blog_search_assets import (
         BRONZE,
+        ENTITY_MAPPING,
         INDEX,
         INPUTS,
         MAPPING,
+        blog_entity_mapping,
         blog_index,
         blog_mapping,
         blog_search_full_pipeline,
@@ -142,6 +144,7 @@ def test_blog_search_job_selection():
         *NER_ASSETS,
         maps_bronze,
         maps_silver,
+        blog_entity_mapping,
         blog_mapping,
         blog_index,
     ]
@@ -150,6 +153,7 @@ def test_blog_search_job_selection():
         *(asset.key for asset in MIA_ASSETS),
         BRONZE,
         *INPUTS,
+        ENTITY_MAPPING,
         MAPPING,
         INDEX,
     }
@@ -284,6 +288,8 @@ def test_name_priority_before_paging_keeps_semantic_order_within_tiers():
     def rank(query):
         return place_ranking(hits, query, aliases, prefer_names=True)
 
+    hits[3]["places"][0]["aliases"] = ["Đảo ngọc phương Nam"]
+    assert rank("Đảo ngọc phương Nam")[0]["google_place_id"] == "alias"
     ranked = rank("  ĐẢO - Ngọc! ")
     assert [r["google_place_id"] for r in ranked] == [
         "exact",
@@ -336,6 +342,14 @@ def test_mia_places_use_section_evidence_and_keep_maps_links():
         keys.append(place["google_place_id"])
     assert keys[0] != keys[1]
     assert mapped["images"] == ["images/maps.jpg"]
+    doc = document(1)
+    mia_places(doc, {"Thác Datanla": [mapped]}, photos, resolved_only=True)
+    assert mapped["images"] == ["images/maps.jpg", "mia/images/1/1.jpg"]
+    assert not doc["places"]
+    doc = document(1)
+    mia_places(doc, {}, photos, resolved_only=True)
+    assert not doc["places"]
+    assert doc["entities"][1]["images"] == ["mia/images/1/1.jpg"]
 
 
 def test_image_names_match_non_attraction_tags_within_article():
@@ -397,3 +411,77 @@ def test_heading_does_not_claim_photo_matched_to_food():
     assert doc["entities"][1]["images"] == ["food.jpg"]
     assert "images" not in doc["entities"][0]
     assert not doc["places"]
+
+
+def test_entity_cards_filter_images_and_scope_detail_by_destination():
+    from travel_intelligence.qdrant.blog import entity_cards, place_detail
+
+    food = dict(
+        entity_id="sha256:" + "a" * 64,
+        entity_type="FOOD",
+        entity_text="Xôi cadé",
+        images=["mia/images/1/1.jpg"],
+    )
+    doc = dict(
+        chunk_id="c",
+        source_url="https://mia.vn/",
+        places=[],
+        entities=[food, dict(food, images=[]), dict(food, entity_type="SERVICE")],
+        contexts=[dict(destination_id=i, province_id="p") for i in (1, 2)],
+    )
+    first, second = entity_cards(doc, ("FOOD",))
+    key = first["google_place_id"]
+    assert first["name"] == "Xôi cadé" and key != second["google_place_id"]
+    assert not list(entity_cards(doc, ("FOOD",), province="other"))
+    client = Row(
+        _request=lambda *_: {
+            "result": {
+                "points": [{"payload": dict(doc, entities=[food])}] * 2,
+                "next_page_offset": None,
+            }
+        }
+    )
+    assert place_detail(client, key, destination=2) == []
+    ((place, chunk),) = place_detail(client, key)
+    assert place == first
+    assert chunk["contexts"] == doc["contexts"][:1]
+
+
+def test_entity_lookup_includes_exact_match_and_requires_own_image():
+    from travel_intelligence.qdrant.blog import lookup
+
+    def search(name, vec, *, limit, query_filter):
+        filters = {v["key"]: v["match"] for v in query_filter["must"]}
+        assert filters["entities[].entity_type"] == {"any": ["FOOD"]}
+        exact = "entities[].entity_id" in filters
+        return [
+            dict(
+                score=0.5,
+                payload=dict(
+                    chunk_id="food" if exact else "other",
+                    source_url="https://mia.vn/",
+                    contexts=[dict(destination_id=29, province_id="p")],
+                    places=[],
+                    entities=[
+                        dict(
+                            entity_id="f",
+                            entity_text="Xôi cadé",
+                            entity_type="FOOD",
+                            images=["cake.jpg"] if exact else [],
+                        ),
+                        dict(
+                            entity_id="s",
+                            entity_text="Cafe",
+                            entity_type="SERVICE",
+                            images=["service.jpg"],
+                        ),
+                    ],
+                ),
+            )
+        ]
+
+    results = lookup(
+        Row(search_points=search), [[1]], 20, card_types=("FOOD",), exact_ids=("f",)
+    )
+    assert len(results) == 1
+    assert [p["name"] for p in results[0]["places"]] == ["Xôi cadé"]

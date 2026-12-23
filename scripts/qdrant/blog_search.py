@@ -69,6 +69,7 @@ def snapshots(db):
         "silver_v2.entity_registry",
         "silver_v2.googlemap_attractions",
         "gold_v2.blog_chunk_attractions",
+        "gold_v2.blog_entity_mapping",
         "gold_v2.province",
         "gold_v2.destination",
     )
@@ -95,7 +96,7 @@ def image_names(url):
     return {name, base, re.sub(r" \d{1,3}$", "", base)} - {""}
 
 
-def mia_places(doc, linked, photos):
+def mia_places(doc, linked, photos, *, resolved_only=False):
     """Scope synthetic MIA keys to the destination."""
     (geo,) = doc["contexts"]
     section = doc["section_index"]
@@ -141,8 +142,11 @@ def mia_places(doc, linked, photos):
         eid = entity["entity_id"]
         if eid in linked:
             for place in linked[eid]:
-                if not has_images(place):
-                    place["images"] = paths
+                place["images"] = list(
+                    dict.fromkeys([*(place.get("images") or ()), *paths])
+                )
+            continue
+        if resolved_only:
             continue
         identity = point_id("mia", geo["province_id"], eid, geo["destination_id"])
         doc["places"].append(
@@ -187,22 +191,19 @@ def documents(db):
             )
     if not photos:
         raise ValueError("Missing MIA images")
-    places = defaultdict(list)
-    for place in db.fetch_all("""
-        SELECT DISTINCT b.chunk_id,b.entity_id,b.google_place_id,b.province_id,
-               b.destination_id,
-               b.match_priority,g.name,g.address,g.latitude,g.longitude,g.rating,
-               g.images,g.source_url
-        FROM travel.gold_v2.blog_chunk_attractions b
-        JOIN travel.silver_v2.googlemap_attractions g
-          ON b.google_place_id=g.google_place_id AND b.province_id=g.province_id
-          AND b.destination_id=g.destination_id
-          AND contains(g.source_entity_ids,b.entity_id)
-        ORDER BY b.chunk_id,b.match_priority,b.google_place_id,
-            b.province_id,b.destination_id,g.source_url
+    aliases = {}
+    for row in db.fetch_all("""
+        SELECT b.canonical_entity_id,
+               array_sort(array_agg(DISTINCT r.entity_name)) AS names
+        FROM travel.gold_v2.blog_entity_mapping b
+        JOIN travel.silver_v2.entity_registry r ON b.entity_id=r.entity_id
+        WHERE b.match_score>0
+        GROUP BY 1
     """):
-        places[place.pop("chunk_id")].append((place.pop("entity_id"), place))
-    if not places or not registry:
+        aliases[row["canonical_entity_id"]] = [
+            name for name in row["names"] if len(name.split()) > 1
+        ]
+    if not aliases or not registry:
         raise ValueError("Materialize NER and Gold mapping before indexing")
     total = db.fetch_all("""
         SELECT (SELECT count(*) FROM travel.silver_v2.mia_articles_chunk) +
@@ -267,6 +268,33 @@ def documents(db):
             eid = registry[row["entity_type"], normalized(row["entity_text"])]
             if not any(e["entity_id"] == eid for e in doc["entities"]):
                 doc["entities"].append(dict(row, entity_id=eid))
+        places = defaultdict(list)
+        for place in db.fetch_all(
+            """
+            SELECT b.chunk_id,b.entity_id,b.canonical_entity_id,b.google_place_id,
+                   b.province_id,b.destination_id,b.canonical_name AS name,
+                   g.address,g.latitude,g.longitude,g.rating,g.images,g.source_url
+            FROM travel.gold_v2.blog_entity_mapping b
+            LEFT JOIN travel.silver_v2.googlemap_attractions g
+              ON b.google_place_id=g.google_place_id AND b.province_id=g.province_id
+              AND b.destination_id=g.destination_id
+            WHERE b.chunk_id LIKE ? AND b.match_score>0
+            ORDER BY b.chunk_id,b.canonical_entity_id,b.entity_id,g.source_url
+        """,
+            prefix,
+        ):
+            key = place.pop("chunk_id")
+            doc = records[key]
+            cid = place["canonical_entity_id"]
+            place["aliases"] = aliases[cid]
+            if not place["google_place_id"]:
+                place["google_place_id"] = "mia-" + cid
+                place["source_url"] = doc["source_url"]
+            place["images"] = place["images"] or []
+            place["match_priority"] = priority(
+                doc["section_title"], doc["content"], [place["name"], *place["aliases"]]
+            )
+            places[key].append((place["entity_id"], place))
         for key, doc in records.items():
             unique, linked = {}, defaultdict(list)
             for eid, place in places.pop(key, ()):
@@ -275,16 +303,20 @@ def documents(db):
                     place["province_id"],
                     place["destination_id"],
                 )
-                linked[eid].append(unique.setdefault(identity, place))
+                primary = unique.setdefault(identity, place)
+                primary["images"] = list(
+                    dict.fromkeys(primary["images"] + place["images"])
+                )
+                linked[eid].append(primary)
             doc["places"] = list(unique.values())
             if doc["source"] == "mia":
-                mia_places(doc, linked, photos.get(doc["article_id"], ()))
+                mia_places(
+                    doc, linked, photos.get(doc["article_id"], ()), resolved_only=True
+                )
         seen += len(records)
         yield records
     if seen != total:
         raise ValueError(f"Indexed {seen} of {total} chunks")
-    if places:
-        raise ValueError("Gold references missing chunks")
 
 
 def has_images(item):

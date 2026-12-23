@@ -140,7 +140,7 @@ it('uses destination IDs from the API and clears filters', async () => {
   await screen.findByText(place.name)
   expect(blog.search).toHaveBeenCalledWith(expect.objectContaining({ destination: '17', limit: 20 }), expect.anything())
   expect(screen.getAllByRole('combobox')).toHaveLength(2)
-  for (const kind of ['ATTRACTION', 'SERVICE', 'OTHER']) {
+  for (const kind of ['ATTRACTION', 'FOOD', 'ACTIVITY', 'SERVICE']) {
     fireEvent.change(screen.getByLabelText('Phân loại'), { target: { value: kind } })
     await waitFor(() => expect(blog.search).toHaveBeenLastCalledWith(
       expect.objectContaining({ destination: '17', province: 'p', kind, offset: 0 }), expect.anything(),
@@ -199,12 +199,15 @@ it('appends ranked pages, updates pins and hides the last page button', async ()
   expect(blog.search).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 20, limit: 20 }), expect.anything())
 })
 
-it('sorts by distinct reviews while counting all sentiment mentions', async () => {
+it('sorts by distinct reviews and excludes neutral reviews and mentions', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
   try {
     const review = { text: 'Biển đẹp', rating: 5, time_text: null }
+    const neutral = { ...review, text: 'Bình thường', sentiment: 'neutral' }
     vi.mocked(blog.detail).mockResolvedValue({ place, chunks: [], reviews: [
+      neutral,
       { ...review, aspects: [
+        { text: 'Biển đẹp', start: 0, end: 8, aspect: 'service', sentiment: 'neutral' },
         ...Array.from({ length: 4 }, () => ({ text: 'Biển đẹp', start: 0, end: 8, aspect: 'price', sentiment: 'negative' as const })),
         { text: 'Biển đẹp', start: 0, end: 8, aspect: 'ambiance', sentiment: 'positive' },
       ] },
@@ -217,10 +220,12 @@ it('sorts by distinct reviews while counting all sentiment mentions', async () =
     await search()
     fireEvent.click(await screen.findByText(place.name))
     await screen.findByText('Cảm nhận theo khía cạnh')
+    expect(screen.queryByText('Bình thường')).toBeNull()
+    expect(screen.queryByText('Trung lập')).toBeNull()
     expect(screen.queryByText('Số bên phải là lượt đề cập trong các đánh giá.')).toBeNull()
     expect(Array.from(document.querySelectorAll('.aspect-chart .sr-only p'), p => p.textContent)).toEqual([
-      'Cảnh quan · 2 đánh giá · 3 lượt đề cập · Tích cực 1, Trung lập 1, Tiêu cực 1',
-      'Giá cả · 1 đánh giá · 4 lượt đề cập · Tích cực 0, Trung lập 0, Tiêu cực 4',
+      'Cảnh quan · 2 đánh giá · 2 lượt đề cập · Tích cực 1, Tiêu cực 1',
+      'Giá cả · 1 đánh giá · 4 lượt đề cập · Tích cực 0, Tiêu cực 4',
     ])
   } finally {
     vi.unstubAllGlobals()
@@ -245,12 +250,13 @@ it('navigates distinct reviews and highlights only the selected sentiment spans 
     fireEvent.click(await screen.findByText(place.name))
     fireEvent.click(await screen.findByRole('button', { name: 'Giá cả · Tiêu cực' }))
     const articles = document.querySelectorAll('.blog-review')
+    expect(articles).toHaveLength(2)
     expect(articles[0].querySelectorAll('mark.negative')).toHaveLength(2)
     expect(articles[0].querySelector('mark')?.textContent).toBe('đắt')
-    expect(articles[1].querySelector('mark')).toBeNull()
+    expect(articles[1].querySelectorAll('mark.negative')).toHaveLength(1)
     expect(screen.getByText('1/2')).toBeTruthy()
     fireEvent.click(screen.getByLabelText('Đánh giá tiếp theo'))
-    expect(scroll.mock.instances.at(-1)).toBe(articles[2].querySelector('mark'))
+    expect(scroll.mock.instances.at(-1)).toBe(articles[1].querySelector('mark'))
     fireEvent.click(screen.getByLabelText('Đánh giá trước'))
     expect(scroll.mock.instances.at(-1)).toBe(articles[0].querySelector('mark'))
     fireEvent.click(screen.getByLabelText('Bỏ tô sáng'))
@@ -259,4 +265,21 @@ it('navigates distinct reviews and highlights only the selected sentiment spans 
     Element.prototype.scrollIntoView = original
     vi.unstubAllGlobals()
   }
+})
+
+it('shows a food card and its chunks without a marker, Maps review or similar places', async () => {
+  const food = { ...place, google_place_id: 'entity-17-food', name: 'Gỏi cá', entity_type: 'FOOD' as const,
+    destination_name: 'Phú Quốc', address: null, rating: null }
+  vi.mocked(blog.search).mockResolvedValue({ items: [{ place: food, primary: 'c' }], total: 1 })
+  vi.mocked(blog.detail).mockResolvedValue({ place: food, reviews: [], chunks: [{ ...hit, aliases: [] }] })
+  page()
+  await search()
+  const card = await screen.findByText('Ăn uống · Phú Quốc')
+  expect(card.closest('a')?.querySelector('img')).toBeTruthy()
+  expect(screen.queryByText('Mở marker')).toBeNull()
+  fireEvent.click(card)
+  await screen.findByText('Đoạn gốc')
+  expect(screen.queryByLabelText('Đánh giá Google Maps')).toBeNull()
+  expect(screen.queryByText('Google Maps ↗')).toBeNull()
+  expect(blog.similar).not.toHaveBeenCalled()
 })

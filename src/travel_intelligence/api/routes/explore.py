@@ -590,7 +590,11 @@ def place_reviews(database, google_place_id):
 
 
 BlogPlaceId = Annotated[
-    str, Path(max_length=128, pattern=r"^(0x[0-9a-f]+:0x[0-9a-f]+|mia-[0-9a-f-]{36})$")
+    str,
+    Path(
+        max_length=128,
+        pattern=r"^(0x[0-9a-f]+:0x[0-9a-f]+|mia-[0-9a-f-]{36}|entity-[1-9][0-9]{0,18}-[0-9a-f]{64})$",
+    ),
 ]
 
 
@@ -602,6 +606,8 @@ def blog_similar(
     destination: int | None = Query(None, gt=0),
     chunk: str | None = Query(None, max_length=128),
 ):
+    if google_place_id.startswith("entity-"):
+        return {"items": [], "total": 0}
     try:
         client, _, _ = blog_runtime(request)
         items = blog.similar_places(
@@ -641,13 +647,17 @@ def blog_place_detail(
             doc["aliases"] = [
                 e["entity_text"] for e in doc["entities"] if e["entity_id"] in ids
             ]
+            doc["aliases"] = sorted(set(doc["aliases"]).union(place.get("aliases", ())))
             chunks.append(doc)
-        primary = matches[0][0]
+        primary = dict(matches[0][0])
+        primary["images"] = list(
+            dict.fromkeys(path for place, _ in matches for path in place["images"])
+        )
         return {
             "place": {**primary, "images": photo_urls(primary)},
             "chunks": chunks,
             "reviews": []
-            if google_place_id.startswith("mia-")
+            if google_place_id.startswith(("mia-", "entity-"))
             else place_reviews(request.app.state.database, google_place_id),
         }
     except HTTPException:
@@ -662,6 +672,16 @@ def cached_geography_names(database, interval):
     return blog.geography_names(database)
 
 
+@lru_cache(maxsize=256)
+def cached_entity_ids(database, name, kinds, interval):
+    rows = database.fetch_all(
+        """SELECT entity_id, entity_type FROM travel.silver_v2.entity_registry
+           WHERE normalized_name = ?""",
+        (name,),
+    )
+    return tuple(row["entity_id"] for row in rows if row["entity_type"] in kinds)
+
+
 @router.get("/blog/search")
 def blog_lookup(
     request: Request,
@@ -671,7 +691,7 @@ def blog_lookup(
     kind: str | None = Query(
         None,
         max_length=64,
-        description="Chunk tag. OTHER matches FOOD, ACTIVITY, TRANSPORT or FACILITY.",
+        description="Paged search supports ATTRACTION, FOOD, ACTIVITY and SERVICE.",
     ),
     limit: int = Query(20, ge=1, le=50),
     compare: bool = False,
@@ -694,15 +714,40 @@ def blog_lookup(
         # Keep the candidate pool independent of the page size and offset.
         paged = offset is not None
         kind = (kind or "").strip().upper() or None
-        hits = blog.lookup(
-            client,
-            vectors,
-            300 if paged else limit,
-            province,
-            destination,
-            kind,
-            places_only=paged,
-        )
+        hits = []
+        if not paged or kind not in blog.CARD_TYPES:
+            hits = blog.lookup(
+                client,
+                vectors,
+                300 if paged else limit,
+                province,
+                destination,
+                kind,
+                places_only=paged,
+            )
+        if paged and (not kind or kind in blog.CARD_TYPES):
+            kinds = (kind,) if kind else blog.CARD_TYPES
+            try:
+                exact_ids = cached_entity_ids(
+                    request.app.state.database,
+                    blog.normalized(text),
+                    kinds,
+                    int(time.monotonic() // 300),
+                )
+            except GoldReadinessError:
+                logging.warning("Registry unavailable. Using semantic candidates only.")
+                exact_ids = ()
+            hits.extend(
+                blog.lookup(
+                    client,
+                    vectors,
+                    300,
+                    province,
+                    destination,
+                    card_types=kinds,
+                    exact_ids=exact_ids,
+                )
+            )
         base = (
             blog.lookup(client, vectors, limit)
             if not paged and compare and (province or destination or kind)
@@ -721,7 +766,7 @@ def blog_lookup(
         except GoldReadinessError:
             logging.warning("Maps aliases unavailable. Ranking by indexed names only.")
             aliases = None
-        ranking = blog.place_ranking(hits, q, aliases or {}, prefer_names=True)
+        ranking = blog.place_ranking(hits, text, aliases or {}, prefer_names=True)
         if offset is not None:
             return blog.place_page(hits, ranking, offset, limit)
         return {

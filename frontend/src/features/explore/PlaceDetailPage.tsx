@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { blog, savedPlaces, toggleSaved, type BlogAspect, type BlogChunk, type BlogPlace, type BlogReview } from '../../api/explore'
+import { blog, entityLabels, savedPlaces, toggleSaved, type BlogAspect, type BlogChunk, type BlogPlace, type BlogReview } from '../../api/explore'
 import { ExploreIcon } from './ExploreSidebar'
 import { PlaceCard } from './ExplorerPage'
 
@@ -69,8 +69,9 @@ function Heading({ place }: { place: BlogPlace }) {
         }}><ExploreIcon name="favorite" /></button>
     </div>
     {error && <p role="alert">Không cập nhật được danh sách đã lưu trên trình duyệt.</p>}
+    {place.entity_type && <p>{[entityLabels[place.entity_type], place.destination_name].filter(Boolean).join(' · ')}</p>}
     {place.address && <p>{place.address}</p>}
-    {/^https:\/\//i.test(place.source_url) &&
+    {/^https:\/\//i.test(place.source_url) && !place.entity_type &&
       <a className="explore-source-link" href={place.source_url} target="_blank" rel="noreferrer">Google Maps ↗</a>}
   </header>
 }
@@ -81,19 +82,18 @@ const aspectNames: Record<string, string> = {
 }
 const sentiments = [
   ['positive', 'Tích cực', '#288259'],
-  ['neutral', 'Trung lập', '#a5adb5'],
   ['negative', 'Tiêu cực', '#ce5048'],
 ] as const
 
 type Selection = Pick<BlogAspect, 'aspect' | 'sentiment'>
 
 function AspectChart({ reviews, onSelect }: { reviews: BlogReview[]; onSelect: (value: Selection) => void }) {
-  const counts = new Map<string, { positive: number; neutral: number; negative: number; mentions: number; reviewCount: number }>()
+  const counts = new Map<string, { positive: number; negative: number; mentions: number; reviewCount: number }>()
   for (const review of reviews) {
     const seen = new Set<string>()
     for (const { aspect, sentiment } of review.aspects ?? []) {
-      if (!aspect || !sentiments.some(([key]) => key === sentiment)) continue
-      const row = counts.get(aspect) ?? { positive: 0, neutral: 0, negative: 0, mentions: 0, reviewCount: 0 }
+      if (!aspect || (sentiment !== 'positive' && sentiment !== 'negative')) continue
+      const row = counts.get(aspect) ?? { positive: 0, negative: 0, mentions: 0, reviewCount: 0 }
       row[sentiment]++
       row.mentions++
       if (!seen.has(aspect)) row.reviewCount++
@@ -162,6 +162,11 @@ function reviewText(text: string, spans: BlogAspect[]) {
     cursor = end
   }
   return [...parts, chars.slice(cursor).join('')]
+}
+
+function visibleReview({ sentiment, aspects }: BlogReview & { sentiment?: string | null }) {
+  if (sentiment) return sentiment !== 'neutral'
+  return !aspects?.length || aspects.some(a => a.sentiment !== 'neutral')
 }
 
 function Reviews({ reviews, rating }: { reviews: BlogReview[]; rating: number | null }) {
@@ -252,8 +257,8 @@ export function PlaceDetailPage() {
         {state.fromDetail ? '← Quay lại địa điểm trước' : '← Quay lại danh sách'}
       </button>
       : <Link className="explore-source-link" to={{ pathname: '/explore', search: back.toString() }}>← Quay lại danh sách</Link>}
-    {isError ? <div role="alert">Chưa tải được địa điểm. <button onClick={() => refetch()}>Thử lại</button></div>
-      : !data ? <div role="status">Đang tải địa điểm…</div> : <>
+    {isError ? <div role="alert">Chưa tải được nội dung. <button onClick={() => refetch()}>Thử lại</button></div>
+      : !data ? <div role="status">Đang tải nội dung…</div> : <>
         <Heading key={placeId} place={data.place} />
         <Gallery key={placeId} place={data.place} />
         <section className="explore-results">
@@ -263,8 +268,8 @@ export function PlaceDetailPage() {
           </div>
           {chunks.map(chunk => <Excerpt key={chunk.chunk_id} chunk={chunk} />)}
         </section>
-        <Reviews key={placeId} reviews={data.reviews ?? []} rating={data.place.rating} />
-        <SimilarPlaces id={placeId} province={province} destination={destination} chunk={primary ?? ''} />
+        {!data.place.entity_type && <Reviews key={placeId} reviews={(data.reviews ?? []).filter(visibleReview)} rating={data.place.rating} />}
+        {!data.place.entity_type && <SimilarPlaces id={placeId} province={province} destination={destination} chunk={primary ?? ''} />}
       </>}
   </div>
 }
