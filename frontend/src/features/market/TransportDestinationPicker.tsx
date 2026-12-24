@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Bus, Check, ChevronDown, Plane, TrainFront } from 'lucide-react'
 
-type Route = { requested_destination: string; transport_type: string; operator_name: string; departure_date: string }
+import { normalizeTravelText } from '../../services/travelService'
+
+type Route = { requested_destination: string; transport_type: string; operator_name: string; province?: string }
 const modes = [
   { key: 'bus', label: 'Xe khách', Icon: Bus },
   { key: 'flight', label: 'Máy bay', Icon: Plane },
@@ -25,8 +27,10 @@ export function TransportDestinationPicker({ items, selected, onSelect }: {
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
   }, [open])
-  const destinations = [...new Set(items.map(r => r.requested_destination))]
-    .filter(v => v.toLocaleLowerCase('vi-VN').includes(search.trim().toLocaleLowerCase('vi-VN')))
+  const needle = normalizeTravelText(search.trim())
+  const destinations = [...new Set(items.filter(r =>
+    [r.requested_destination, r.province ?? ''].some(value => normalizeTravelText(value).includes(needle))
+  ).map(r => r.requested_destination))]
     .sort((a, b) => a.localeCompare(b, 'vi'))
   const choose = (destination: string, mode = 'all') => {
     onSelect(destination, mode); setOpen(false); setSearch(''); trigger.current?.focus()
@@ -39,14 +43,13 @@ export function TransportDestinationPicker({ items, selected, onSelect }: {
       <span id="transport-destination-value">{selected}</span><ChevronDown size={18} className={open ? 'rotate-180' : ''} />
     </button>
     {open && <div role="dialog" aria-label="Chọn điểm đến và phương tiện" className="absolute left-0 right-0 top-full z-30 mt-2 rounded-2xl border border-line bg-white p-3 shadow-xl">
-      <input ref={searchRef} aria-label="Tìm điểm đến" placeholder="Tìm điểm đến…" className="w-full rounded-lg border border-line px-3 py-2 text-sm" value={search} onChange={e => setSearch(e.target.value)} />
+      <input ref={searchRef} aria-label="Tìm điểm đến" placeholder="Tìm tỉnh hoặc điểm đến…" className="w-full rounded-lg border border-line px-3 py-2 text-sm" value={search} onChange={e => setSearch(e.target.value)} />
       <ul className="max-h-[min(48vh,360px)] space-y-1 overflow-y-auto">
         {destinations.map(destination => {
-          const all = items.filter(r => r.requested_destination === destination)
-          const day = [...new Set(all.map(r => r.departure_date))].sort()[0]
-          const rows = all.filter(r => r.departure_date === day)
+          const rows = items.filter(r => r.requested_destination === destination)
+          const province = rows[0].province
           return <li key={destination} className={`group flex items-center gap-1 rounded-xl px-2 transition-colors hover:bg-[#edf5f1] focus-within:bg-[#edf5f1] ${selected === destination ? 'bg-[#edf5f1]' : ''}`}>
-            <button type="button" className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left text-sm" onClick={() => choose(destination)}>{selected === destination && <Check size={15} className="shrink-0 text-[#33857c]" />}<span>{destination}</span></button>
+            <button type="button" className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left text-sm" onClick={() => choose(destination)}>{selected === destination && <Check size={15} className="shrink-0 text-[#33857c]" />}<span>{destination}{province && province !== destination && <small aria-hidden="true" className="ml-2 text-muted">{province}</small>}</span></button>
             <div className={`flex shrink-0 gap-1 transition-opacity ${selected === destination ? '' : 'sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100'}`}>
               {modes.filter(m => rows.some(r => r.transport_type === m.key)).map(({ key, label, Icon }) => {
                 const names = [...new Set(rows.filter(r => r.transport_type === key).map(r => r.operator_name))]

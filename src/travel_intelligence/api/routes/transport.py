@@ -46,6 +46,7 @@ def get_dashboard(request: Request):
                 [SNAPSHOT_ID, BUILD_ID],
             )
         )
+        references = charts.reference_fares() if charts else []
     except GoldReadinessError as exc:
         raise HTTPException(
             status_code=503,
@@ -54,6 +55,11 @@ def get_dashboard(request: Request):
 
     return {
         "items": items,
+        "reference_fares": references,
+        "reference_count": len(references),
+        "transport_reference": charts.manifest.get("transport_reference")
+        if charts
+        else None,
         "record_count": len(items),
         "gold_build_id": BUILD_ID,
         "gold_snapshot_id": SNAPSHOT_ID,

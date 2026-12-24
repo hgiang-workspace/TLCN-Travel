@@ -1,12 +1,28 @@
 ﻿import { TransportDestinationPicker } from './TransportDestinationPicker'
 import { OperatorBars as RangeChart } from './OperatorBars'
+import { directKm, loadTransportDirectory, meanFare, type FareRow } from './transportFares'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Bus, Plane, TrainFront, MapPin } from 'lucide-react'
 import { getJson } from '../../api/client'
 
-type Offer = { offer_sk: string; requested_destination: string; operator_name: string; transport_type: string; departure_date: string; price_vnd: number | string; duration_min: number; source_url: string | null; pickup_raw: string | null; dropoff_raw: string | null }
-type Group = { name: string; mode: string; count: number; low: number; high: number; fast: number; slow: number }
+function operatorRanges(rows: FareRow[], metric: 'price_vnd' | 'duration_min') {
+  const groups = new Map<string, { name: string; mode: string; low: number; high: number }>()
+  for (const row of rows) {
+    const value = Number(row[metric])
+    if (!Number.isFinite(value) || value <= 0) continue
+    const key = JSON.stringify([row.transport_type, row.operator_name])
+    const existing = groups.get(key)
+    if (existing) {
+      existing.low = Math.min(existing.low, value)
+      existing.high = Math.max(existing.high, value)
+    } else {
+      groups.set(key, { name: row.operator_name, mode: row.transport_type, low: value, high: value })
+    }
+  }
+  return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'vi') || a.mode.localeCompare(b.mode))
+}
+
 const modes = [
   { key: 'bus', label: 'Xe khách', Icon: Bus, color: '#33857c' },
   { key: 'flight', label: 'Máy bay', Icon: Plane, color: '#6b7dc4' },
@@ -16,37 +32,103 @@ const modes = [
 export function TransportComparison() {
   const [destination, setDestination] = useState('')
   const [mode, setMode] = useState('all')
-  const query = useQuery({ queryKey: ['transport-dashboard'], queryFn: ({ signal }) => getJson<{ items: Offer[] }>('/api/v1/transport/dashboard', undefined, signal) })
+  const [day, setDay] = useState('')
+  const query = useQuery({ queryKey: ['transport-dashboard'], queryFn: ({ signal }) =>
+    getJson<{ items: FareRow[]; reference_fares?: (FareRow & { collected_at_utc: string })[] }>('/api/v1/transport/dashboard', undefined, signal) })
+  const directory = useQuery({ queryKey: ['transport-fare-directory'], retry: false, staleTime: 300_000,
+    queryFn: ({ signal }) => loadTransportDirectory(signal) })
   if (query.isPending) return <p role="status">Đang tải giao thông…</p>
   if (query.isError) return <div role="alert">Không tải được giao thông. <button onClick={() => { void query.refetch() }}>Thử lại</button></div>
-  const all = query.data.items
-  if (!all.length) return <p>Chưa có dữ liệu giao thông.</p>
-  const destinations = [...new Set(all.map(r => r.requested_destination))].sort((a,b) => a.localeCompare(b,'vi'))
-  // Start with the richest comparison instead of an arbitrary single-provider route.
-  const defaultDestination = [...destinations].sort((a,b) => new Set(all.filter(r => r.requested_destination === b).map(r => r.operator_name)).size - new Set(all.filter(r => r.requested_destination === a).map(r => r.operator_name)).size)[0]
-  const current = destinations.includes(destination) ? destination : defaultDestination
-  const days = [...new Set(all.filter(r => r.requested_destination === current).map(r => r.departure_date))].sort()
-  const selectedDay = days[0]
-  const route = all.filter(r => r.requested_destination === current && r.departure_date === selectedDay)
-  const rows = route.filter(r => mode === 'all' || r.transport_type === mode)
-  const groups: Group[] = []
-  for (const row of rows) {
-    const price = Number(row.price_vnd)
-    const existing = groups.find(g => g.name === row.operator_name && g.mode === row.transport_type)
-    if (existing) { existing.count++; existing.low = Math.min(existing.low,price); existing.high = Math.max(existing.high,price); existing.fast = Math.min(existing.fast,row.duration_min); existing.slow = Math.max(existing.slow,row.duration_min) }
-    else groups.push({ name: row.operator_name, mode: row.transport_type, count: 1, low: price, high: price, fast: row.duration_min, slow: row.duration_min })
+  const gold = query.data.items
+  const labels = { ...directory.data?.labels }
+  for (const listing of directory.data?.listings ?? []) {
+    if (listing.province) labels[listing.requested_destination] = listing.province
   }
-  const ordered = [...groups].sort((a,b) => a.name.localeCompare(b.name, 'vi') || a.mode.localeCompare(b.mode))
+  const routeKey = (r: FareRow) => JSON.stringify([r.requested_destination, r.transport_type])
+  const covered = new Set(gold.map(routeKey))
+  const reference = (query.data.reference_fares ?? [])
+    .filter(r => !covered.has(routeKey(r)))
+    .map(r => ({ ...r, checkedAt: r.collected_at_utc }))
+  for (const row of reference) covered.add(routeKey(row))
+  const missing = (directory.data?.listings ?? []).filter(r => !covered.has(routeKey(r)))
+  const all: FareRow[] = [...gold, ...reference, ...missing].map(r => ({
+    ...r, province: labels?.[r.requested_destination] ?? r.province,
+  }))
+  if (!all.length && directory.isPending) return <p role="status">Đang tải điểm đến…</p>
+  if (!all.length) return <p>Chưa có dữ liệu giao thông.</p>
+  const operators = new Map<string, Set<string>>()
+  for (const row of all) {
+    const names = operators.get(row.requested_destination) ?? new Set<string>()
+    names.add(row.operator_name)
+    operators.set(row.requested_destination, names)
+  }
+  const current = operators.has(destination) ? destination : [...operators].sort((a,b) =>
+    b[1].size - a[1].size || a[0].localeCompare(b[0], 'vi'))[0][0]
+  const route = all.filter(r => r.requested_destination === current)
+  const selectedMode = route.some(r => r.transport_type === mode) ? mode : 'all'
+  const selected = route.filter(r => selectedMode === 'all' || r.transport_type === selectedMode)
+  const days = [...new Set(selected.flatMap(r => r.departure_date ? [r.departure_date] : []))].sort().reverse()
+  const selectedDay = days.includes(day) ? day : days[0]
+  const isReference = !selectedDay
+  const rows = selected.filter(r => isReference ? Number(r.price_vnd) > 0 : r.departure_date === selectedDay)
+  const average = meanFare(rows)
+  const km = directKm(current)
+  const money = (price: number) => price.toLocaleString('vi-VN') + ' đ'
+  const choose = (place: string, transport: string) => {
+    setDestination(place)
+    setMode(transport)
+    setDay('')
+  }
+  const prices = operatorRanges(rows, 'price_vnd')
+  const times = operatorRanges(rows, 'duration_min')
+  const colors = prices.concat(times.filter(t => !prices.some(p => p.mode === t.mode && p.name === t.name)))
   return <section className="col-span-full min-w-0 space-y-4" aria-label="So sánh giao thông từ TP.HCM">
-    <header className="rounded-3xl border border-line bg-white p-5 sm:p-6"><p className="text-xs font-semibold uppercase tracking-widest text-[#33857c]">Giao thông · Vexere</p><h3 className="mt-2 text-2xl font-semibold">Từ TP.HCM, đi đâu và đi với hãng nào?</h3><div className="mt-4"><TransportDestinationPicker items={all} selected={current} onSelect={(value, transport) => { setDestination(value); setMode(transport) }} /></div></header>
-    <article className="rounded-3xl border border-line bg-white p-6 sm:p-8"><p className="text-xs font-semibold uppercase tracking-widest text-muted">01 · Phương tiện & hãng khai thác</p><div className="my-5 flex items-center gap-3 text-lg font-semibold"><MapPin size={20} className="text-[#33857c]" />TP.HCM <ArrowRight className="text-slate-400" /> {current}</div><div className="grid gap-4 lg:grid-cols-3">{modes.map(({key,label,Icon,color}) => {
-      const observed = route.filter(r => r.transport_type === key)
-      const names = [...new Set(observed.map(r => r.operator_name))]
-      return <div key={key} className="rounded-2xl border border-line p-5" style={{ background: observed.length ? `${color}08` : '#fafafa' }}><div className="flex items-center gap-3"><span className="rounded-xl bg-white p-3" style={{color}}><Icon size={24} /></span><div><h4 className="font-semibold">{label}</h4><p className="text-xs text-muted">{observed.length ? `${names.length} ${key === 'train' ? 'đoàn tàu' : 'hãng'}` : 'Chưa có dữ liệu'}</p></div></div><div className="mt-4 flex flex-wrap gap-2">{names.map(name => <span key={name} className="rounded-lg border border-line bg-white px-3 py-2 text-sm">{name}</span>)}</div>{!observed.length && <p className="mt-4 text-xs text-muted">Không đồng nghĩa tuyến này không có {label.toLowerCase()}.</p>}</div>
-    })}</div></article>
-    <div className="flex flex-wrap items-center gap-2"><span className="mr-2 text-sm text-muted">So sánh:</span><button className={`rounded-full border px-4 py-2 text-sm ${mode === 'all' ? 'bg-[#33857c] text-white' : 'border-line bg-white'}`} onClick={() => { setMode('all') }}>Tất cả phương tiện</button>{modes.filter(m => route.some(r => r.transport_type === m.key)).map(m => <button key={m.key} className={`rounded-full border px-4 py-2 text-sm ${mode === m.key ? 'bg-[#33857c] text-white' : 'border-line bg-white'}`} onClick={() => { setMode(m.key) }}>{m.label}</button>)}</div>
-    {groups.length < 2 && <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Tuyến đang xem chỉ có {groups.length} hãng; chọn điểm đến khác để so sánh nhiều hãng.</p>}
-    {groups.length > 0 && <div className="grid min-w-0 gap-4 xl:grid-cols-2"><RangeChart groups={ordered} colorGroups={ordered} metric="price" /><RangeChart groups={ordered} colorGroups={ordered} metric="time" /></div>}
+    <header className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-widest text-[#33857c]">Giao thông · VeXeRe</p>
+      <h3 className="mt-2 text-2xl font-semibold">Từ TP.HCM, đi đâu và đi với hãng nào?</h3>
+      <div className="mt-5 grid items-end gap-4 lg:grid-cols-[2fr_1fr_1fr]">
+        <TransportDestinationPicker items={all} selected={current} onSelect={choose} />
+        <div className="rounded-xl bg-[#edf5ef] p-4">
+          <p className="text-sm">Giá vé trung bình{isReference ? ' tham khảo' : ''}</p>
+          <strong className="text-2xl text-brand">{average.value === null ? 'Chưa có giá' : money(average.value)}</strong>
+        </div>
+        <div className="rounded-xl bg-[#f5f3e9] p-4">
+          <p className="text-sm" title="Tọa độ đại diện từ dự án và GeoNames (https://www.geonames.org/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)">Khoảng cách đường chim bay</p>
+          <strong className="text-2xl text-brand">{km === null ? 'Chưa có tọa độ' : '≈ ' + km.toLocaleString('vi-VN') + ' km'}</strong>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button className={'chip ' + (selectedMode === 'all' ? 'chip-active' : '')} aria-pressed={selectedMode === 'all'} onClick={() => choose(current, 'all')}>Tất cả phương tiện</button>
+        {modes.map(({ key, label, Icon }) => {
+          const offers = route.filter(r => r.transport_type === key)
+          if (!offers.length) return null
+          return <button key={key} className={'chip inline-flex items-center gap-2 ' + (selectedMode === key ? 'chip-active' : '')}
+            aria-pressed={selectedMode === key} onClick={() => choose(current, key)}>
+            <Icon size={16} />{label}{offers[0].checkedAt ? ' · tham khảo' : ''}
+          </button>
+        })}
+        {days.length > 1 && <select aria-label="Ngày khởi hành" value={selectedDay} onChange={e => setDay(e.target.value)}>
+          {days.map(value => <option key={value} value={value}>{value.split('-').reverse().join('/')}</option>)}
+        </select>}
+      </div>
+      {directory.isError && <button className="mt-2 text-sm underline" onClick={() => void directory.refetch()}>Thử tải lại các điểm đến bổ sung</button>}
+    </header>
+    {(prices.length > 0 || times.length > 0) && <div className={'grid min-w-0 gap-4 ' + (prices.length && times.length ? 'xl:grid-cols-2' : '')}>
+      {prices.length > 0 && <RangeChart groups={prices} colorGroups={colors} metric="price" reference={isReference} />}
+      {times.length > 0 && <RangeChart groups={times} colorGroups={colors} metric="time" />}
+    </div>}
+    <article className="rounded-3xl border border-line bg-white p-6">
+      <h4 className="flex items-center gap-2 font-semibold"><MapPin size={18} />TP.HCM <ArrowRight size={16} /> {current}</h4>
+      <div className="mt-3 flex flex-wrap gap-2">{modes.flatMap(({ key, label }) =>
+        [...new Set(rows.filter(r => r.transport_type === key).map(r => r.operator_name))].map(name => {
+          const row = rows.find(r => r.transport_type === key && r.operator_name === name)!
+          return <span key={key + name} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">{label} · {name}
+            {isReference && row.source_url && <a className="ml-2 text-brand underline" target="_blank" rel="noreferrer" href={row.source_url}>
+              {row.price_vnd ? money(Number(row.price_vnd)) : 'Xem nguồn'}</a>}
+          </span>
+        }))}</div>
+    </article>
+
 
   </section>
 }

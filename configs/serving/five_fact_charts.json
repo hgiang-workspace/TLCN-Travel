@@ -1,5 +1,11 @@
 {
   "schema_version": "five-fact-charts-v1",
+  "transport_reference": {
+    "release_id": "sha256:0a3c58b3a90c2be3be98392e4001c1b0861e3a29046f2240899fef14d4419bd3",
+    "snapshot_id": "3275420182518724775",
+    "silver_snapshot_id": "4326788431398842927",
+    "expected_rows": 146
+  },
   "namespace": "travel.gold_candidate_conformed_v5",
   "release_id": "sha256:9c006c915030b8bf2264b6fd22cbc928fb43f7f9a38945543e846b8af33ecb92",
   "snapshots": {

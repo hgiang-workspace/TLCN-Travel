@@ -1,3 +1,4 @@
+import { monthlyTrendOptions } from './marketQueries'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getJson } from '../../api/client'
@@ -6,7 +7,7 @@ type Series = {
   normalization_group: string; geo_name: string; keyword: string
   request_start: string; request_end: string
 }
-type Point = { period_start: string; interest_score: number }
+
 const months = Array.from({ length: 12 }, (_, index) => index + 1)
 
 function color(score: number | null) {
@@ -26,17 +27,13 @@ export function TrendsSeasonalityHeatmap({ normalizationGroup, onSeriesChange }:
   })
   const current = series.data?.items.find(item => item.normalization_group === normalizationGroup) ?? series.data?.items[0]
   const group = current?.normalization_group ?? ''
-  const monthly = useQuery({
-    queryKey: ['google-trends-monthly', group], enabled: Boolean(group),
-    queryFn: ({ signal }) => getJson<{ items: Point[] }>('/api/v1/trends/monthly',
-      new URLSearchParams({ normalization_group: group }), signal),
-  })
+  const monthly = useQuery(monthlyTrendOptions(group))
   const points = monthly.data?.items ?? []
   const values = new Map<string, number | null>()
   let invalidCount = 0
   for (const point of points) {
     const month = point.period_start.slice(0, 7)
-    if (values.has(month) || !Number.isFinite(point.interest_score) || point.interest_score < 0 || point.interest_score > 100) {
+    if (values.has(month) || point.interest_score == null || !Number.isFinite(point.interest_score) || point.interest_score < 0 || point.interest_score > 100) {
       values.set(month, null)
       invalidCount += 1
     } else values.set(month, point.interest_score)

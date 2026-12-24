@@ -1,3 +1,4 @@
+import { queryOptions } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { getJson } from '../../api/client'
 import { getWeatherPoints } from '../../api/weather'
@@ -28,4 +29,15 @@ export function prefetchMarket(client: QueryClient) {
       queryFn: () => getWeatherPoints(),
     }),
   ])
+}
+
+type TrendPoint = { period_start: string; interest_score: number | null }
+
+export function monthlyTrendOptions(group: string) {
+  return queryOptions({
+    queryKey: ['google-trends-monthly', group],
+    enabled: Boolean(group),
+    queryFn: ({ signal }) => getJson<{ items: TrendPoint[] }>('/api/v1/trends/monthly',
+      new URLSearchParams({ normalization_group: group }), signal),
+  })
 }

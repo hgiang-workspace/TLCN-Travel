@@ -1,6 +1,6 @@
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+﻿import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-type Group = { name: string; mode: string; count: number; low: number; high: number; fast: number; slow: number }
+type Group = { name: string; mode: string; low: number; high: number }
 const palette = ['#33857c', '#6b7dc4', '#c58b39', '#b96c83', '#658b42', '#427ca9', '#9c6eac', '#bc7247']
 
 function operatorLines(label: string) {
@@ -24,19 +24,19 @@ function OperatorTick({ x = 0, y = 0, payload }: { x?: number | string; y?: numb
   </g>
 }
 
-export function OperatorBars({ groups, colorGroups = groups, metric }: { groups: Group[]; colorGroups?: Group[]; metric: 'price' | 'time' }) {
+export function OperatorBars({ groups, colorGroups = groups, metric, reference = false }: { groups: Group[]; colorGroups?: Group[]; metric: 'price' | 'time'; reference?: boolean }) {
   const price = metric === 'price'
   // Both panels keep the same alphabetical operator order, never winner ranking.
   const data = [...groups].sort((a,b) => a.name.localeCompare(b.name, 'vi') || a.mode.localeCompare(b.mode)).map(g => ({
     ...g,
     label: `${g.name}${groups.some(other => other.name === g.name && other.mode !== g.mode) ? ` (${g.mode})` : ''}`,
-    minimum: price ? g.low : g.fast / 60,
-    maximum: price ? g.high : g.slow / 60,
+    minimum: price ? g.low : g.low / 60,
+    maximum: price ? g.high : g.high / 60,
   }))
   const format = (value: number) => price ? `${Math.round(value).toLocaleString('vi-VN')} đ` : `${Number(value.toFixed(2))} giờ`
   const colors = [...colorGroups].sort((a,b) => a.name.localeCompare(b.name, 'vi') || a.mode.localeCompare(b.mode))
   const color = (row: Group) => palette[Math.max(0, colors.findIndex(g => g.name === row.name && g.mode === row.mode)) % palette.length]
-  const maximum = Math.max(1, ...colorGroups.map(g => price ? g.low : g.fast / 60)) * 1.22
+  const maximum = Math.max(1, ...data.map(g => g.minimum)) * 1.22
   const compact = (value: number) => price
     ? value >= 1000000 ? `${Number((value / 1000000).toFixed(2)).toLocaleString('vi-VN')}tr` : `${Math.round(value / 1000)}k`
     : `${Math.floor(Math.round(value * 60) / 60)}g${Math.round(value * 60) % 60 ? `${Math.round(value * 60) % 60}p` : ''}`
@@ -46,7 +46,7 @@ export function OperatorBars({ groups, colorGroups = groups, metric }: { groups:
   const labelHeight = Math.max(112, Math.ceil((labelWidth + lineCount * 13) / Math.SQRT2) + 16)
   const leftMargin = Math.max(12, Math.ceil(labelWidth / Math.SQRT2) - 44)
   return <article className="min-w-0 rounded-3xl border border-line bg-white p-4 sm:p-5">
-    <h4 className="text-xl font-semibold">{price ? 'Giá vé thấp nhất theo hãng' : 'Thời gian ngắn nhất theo hãng'}</h4>
+    <h4 className="text-xl font-semibold">{reference ? 'Giá vé tham khảo theo hãng' : price ? 'Giá vé thấp nhất theo hãng' : 'Thời gian ngắn nhất theo hãng'}</h4>
     <div className="w-full min-w-0">
       <div className="w-full min-w-0" style={{ height: 260 + labelHeight }} role="img" aria-label={price ? 'So sánh giá vé giữa các hãng, mỗi hãng một cột' : 'So sánh thời lượng giữa các hãng, mỗi hãng một cột'}>
         <ResponsiveContainer width="100%" height="100%">
@@ -58,7 +58,7 @@ export function OperatorBars({ groups, colorGroups = groups, metric }: { groups:
               const row = payload?.[0]?.payload as typeof data[number] | undefined
               return active && row ? <div className="rounded-xl border border-line bg-white p-4 text-sm shadow-lg"><strong>{row.name}</strong><p>Thấp nhất: {format(row.minimum)}</p><p>Cao nhất: {format(row.maximum)}</p></div> : null
             }} />
-            <Bar dataKey="minimum" name={price ? 'Giá vé thấp nhất' : 'Thời lượng ngắn nhất'} maxBarSize={64} radius={[5,5,0,0]} fill="#33857c">
+            <Bar isAnimationActive={false} dataKey="minimum" name={price ? 'Giá vé thấp nhất' : 'Thời lượng ngắn nhất'} maxBarSize={64} radius={[5,5,0,0]} fill="#33857c">
               {data.map(row => <Cell key={`${row.mode}-${row.name}`} fill={color(row)} />)}
               <LabelList dataKey="minimum" position="top" formatter={value => compact(Number(value))} style={{ fontSize: 11, fill: '#334155' }} />
             </Bar>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BarChart3, Cloud, ExternalLink, Info, RotateCcw, Settings2, X } from 'lucide-react'
 import {
@@ -88,7 +88,7 @@ function CommentContext({ term }: { term?: DashboardTerm }) {
   return <aside className="tt-panel tt-comments" aria-label="Bình luận liên quan">
     <div className="tt-panel-heading"><h3>Bình luận liên quan</h3><InfoNote text="Các bình luận mẫu được lưu từ nguồn thu thập, không phải toàn bộ bình luận. Tỷ lệ dùng số bình luận thu thập trong phạm vi đã chọn, khác với bộ đếm bình luận trên video. Chủ đề là gợi ý từ cụm từ, không phải cảm xúc." /></div>
     <div className="tt-comments-scroll">
-      {!term ? <p className="tt-message">Chọn một từ để đọc bình luận.</p> : <>
+      {!term ? <p className="tt-message">Chọn một cụm từ để đọc bình luận.</p> : <>
         <h4>“{term.term}”</h4>
         <div className="tt-context-stats"><span><strong>{exact(term.comment_count)}</strong>Bình luận</span><span><strong>{exact(term.video_count)}</strong>Video đề cập</span>
           <span><strong>{term.comment_share === null ? '—' : `${(term.comment_share * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`}</strong>Tỷ lệ đề cập</span></div>
@@ -105,7 +105,7 @@ export function TikTokDashboard() {
   const [filters, setFilters] = useState({ province: '', keyword: '' })
   const [termName, setTermName] = useState('')
   const [view, setView] = useState<'cloud' | 'ranking'>('cloud')
-  const [options, setOptions] = useState({ limit: 25, minimum: 1, min_videos: 1, topic: 'all' })
+  const [options, setOptions] = useState({ limit: 25, minimum: 1, min_videos: 2, topic: 'all' })
   const params = new URLSearchParams({ ...filters, limit: '1' })
   const termParams = new URLSearchParams({ ...filters, ...Object.fromEntries(Object.entries(options).map(([k, v]) => [k, String(v)])) })
   const data = useQuery({ queryKey: ['tiktok-dashboard', params.toString()], queryFn: ({ signal }) => getTikTokDashboard(params, signal),
@@ -128,7 +128,7 @@ export function TikTokDashboard() {
         <option value="">Toàn quốc</option>{(data.data?.provinces ?? (filters.province ? [filters.province] : [])).map(p => <option key={p}>{p}</option>)}</select></label>
         <label><span className="sr-only">Từ khóa TikTok</span><select aria-label="Từ khóa TikTok" value={filters.keyword} onChange={e => update({ ...filters, keyword: e.target.value })}><option value="">Tất cả từ khóa</option>
           {(data.data?.keywords ?? (filters.keyword ? [filters.keyword] : [])).map(k => <option key={k}>{k}</option>)}</select></label>
-        <button className="tt-icon" aria-label="Đặt lại bộ lọc TikTok" title="Đặt lại bộ lọc" onClick={() => { update({ province: '', keyword: '' }); setOptions({ limit: 25, minimum: 1, min_videos: 1, topic: 'all' }) }}><RotateCcw size={17} /></button>
+        <button className="tt-icon" aria-label="Đặt lại bộ lọc TikTok" title="Đặt lại bộ lọc" onClick={() => { update({ province: '', keyword: '' }); setOptions({ limit: 25, minimum: 1, min_videos: 2, topic: 'all' }) }}><RotateCcw size={17} /></button>
       </div>
     </header>
     {(filters.province || filters.keyword) && <div className="tt-chips">{filters.province && <button onClick={() => update({ province: '', keyword: '' })}>{filters.province}<X size={12} aria-label="Bỏ lọc tỉnh" /></button>}{filters.keyword && <button onClick={() => update({ ...filters, keyword: '' })}>{filters.keyword}<X size={12} aria-label="Bỏ lọc từ khóa" /></button>}</div>}
@@ -136,12 +136,12 @@ export function TikTokDashboard() {
       {data.isPending || data.isPlaceholderData ? <span className="tt-kpi-skeleton" /> : <strong title={exact(kpi.value ?? null)}>{compactCount(kpi.value ?? null)}</strong>}</div>)}</div>
     {data.isPending ? <Skeleton label="Đang tải tương tác TikTok" /> : data.isError ? <Failure retry={() => void data.refetch()} /> : <KeywordInteractionChart groups={data.data.groups} selected={filters.keyword} onSelect={choose} />}
     <div className="tt-word-row">
-      <section className="tt-panel tt-words" aria-label="Chủ đề được nhắc đến"><div className="tt-panel-heading"><h3>Chủ đề được nhắc đến</h3>
-        <div className="tt-tools"><InfoNote text="Cỡ chữ theo số bình luận đề cập. Ưu tiên cụm từ và từ xuất hiện trên nhiều video; bỏ từ dừng và từ đệm. Màu thể hiện chủ đề gợi ý. Từ có thể cùng xuất hiện trong một bình luận." />
+      <section className="tt-panel tt-words" aria-label="Chủ đề được nhắc đến"><div className="tt-panel-heading"><h3>{filters.province ? 'Cụm từ đặc trưng · ' + filters.province : 'Cụm từ phổ biến'}</h3>
+        <div className="tt-tools"><InfoNote text="Chọn tỉnh để ưu tiên cụm từ đặc trưng theo TF-IDF. Cỡ chữ và thanh xếp hạng thể hiện số bình luận. Màu gợi ý chủ đề." />
           <button className="tt-icon" aria-label="Xem Word Cloud" aria-pressed={view === 'cloud'} onClick={() => setView('cloud')}><Cloud size={17} /></button>
           <button className="tt-icon" aria-label="Xem Ranking" aria-pressed={view === 'ranking'} onClick={() => setView('ranking')}><BarChart3 size={17} /></button>
           <details className="tt-settings"><summary className="tt-icon" aria-label="Cài đặt chủ đề" title="Cài đặt"><Settings2 size={17} /></summary><div>
-            <label>Số từ<select value={options.limit} onChange={e => { setOptions({ ...options, limit: Number(e.target.value) }); setTermName('') }}>{[15, 25, 50].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+            <label>Số cụm từ<select value={options.limit} onChange={e => { setOptions({ ...options, limit: Number(e.target.value) }); setTermName('') }}>{[15, 25, 50].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
             <label>Bình luận tối thiểu<select value={options.minimum} onChange={e => { setOptions({ ...options, minimum: Number(e.target.value) }); setTermName('') }}>{[1, 3, 5, 10].map(n => <option key={n}>{n}</option>)}</select></label>
             <label>Video tối thiểu<select value={options.min_videos} onChange={e => { setOptions({ ...options, min_videos: Number(e.target.value) }); setTermName('') }}>{[1, 2, 3, 5].map(n => <option key={n}>{n}</option>)}</select></label>
             <label>Chủ đề<select value={options.topic} onChange={e => { setOptions({ ...options, topic: e.target.value }); setTermName('') }}>{topics.map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>

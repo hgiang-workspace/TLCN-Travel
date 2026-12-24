@@ -66,6 +66,11 @@ def test_transport_values_come_from_offer_fact_with_bound_release():
     assert "LEFT JOIN dim_date" in sql
     assert params[1] == body["gold_build_id"]
     assert params[0] == int(body["gold_snapshot_id"])
+    ref_sql, ref_params = db.calls[1]
+    assert "route_screening_status = 'reference_fare'" in ref_sql
+    assert ref_params[0] == int(body["transport_reference"]["snapshot_id"])
+    assert ref_params[1] != params[1]
+    assert body["reference_count"] == 1
 
 
 def test_foody_context_does_not_supply_the_new_measurements():

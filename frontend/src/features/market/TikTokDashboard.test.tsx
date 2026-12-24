@@ -57,6 +57,8 @@ it('defaults to national scope, has four KPIs, 25 words and no video table', asy
   expect(screen.queryByText('Cảnh quay tại biển')).toBeNull()
   const params = vi.mocked(getTikTokDashboardTerms).mock.calls[0][0]
   expect(params.get('limit')).toBe('25')
+  expect(params.get('min_videos')).toBe('2')
+  expect(screen.getByRole('heading', { name: 'Cụm từ phổ biến' })).toBeTruthy()
   expect(params.get('province')).toBe('')
   expect(params.get('keyword')).toBe('')
   expect(screen.getByLabelText('Xếp hạng từ khóa')).toBeTruthy()
@@ -67,6 +69,7 @@ it('cross-filters province, keyword and term without removing the other bars', a
   show()
   await screen.findByText('15,3K')
   fireEvent.change(screen.getByLabelText('Tỉnh thành TikTok'), { target: { value: 'Huế' } })
+  expect(await screen.findByText('Cụm từ đặc trưng · Huế')).toBeTruthy()
   await waitFor(() => expect(vi.mocked(getTikTokDashboard).mock.calls.at(-1)![0].get('province')).toBe('Huế'))
   await screen.findByLabelText('Xếp hạng từ khóa')
   const choices = screen.getByLabelText('Xếp hạng từ khóa')

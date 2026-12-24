@@ -1,3 +1,4 @@
+﻿import { TourismDashboard } from './TourismDashboard'
 import { FoodyProvinceMap } from './FoodyProvinceMap'
 import { TransportComparison } from './TransportComparison'
 import { useState } from 'react'
@@ -5,9 +6,6 @@ import { ArrowUpRight, ChartNoAxesCombined } from 'lucide-react'
 import { GoogleTrendsChart } from './GoogleTrendChart'
 import { TikTokDashboard } from './TikTokDashboard'
 import { TripAdvisorAspectBars } from './TripAdvisorAspectBars'
-import { TrendsSeasonalityHeatmap } from './TrendsSeasonalityHeatmap'
-import { WeatherChart } from './WeatherChart'
-import { WeatherTrendsChart } from './WeatherTrendsChart'
 
 const tabs = [
   'Xu hướng du lịch',
@@ -15,15 +13,7 @@ const tabs = [
   'Dịch vụ & di chuyển',
 ] as const
 
-function TourismDashboard() {
-  const [trendGroup, setTrendGroup] = useState('')
-  return <div className="mt-5 space-y-5">
-    <GoogleTrendsChart normalizationGroup={trendGroup} onSeriesChange={setTrendGroup} />
-    <TrendsSeasonalityHeatmap normalizationGroup={trendGroup} onSeriesChange={setTrendGroup} />
-    <WeatherChart />
-    <WeatherTrendsChart />
-  </div>
-}
+
 
 function MarketingDashboard() {
   return <div className="mt-5 space-y-5">

@@ -1,3 +1,4 @@
+import { monthlyTrendOptions } from './marketQueries'
 import { getWeatherPoints } from '../../api/weather'
 import { matchingStation } from './weatherComparisons'
 import { SeasonSummary } from './SeasonSummary'
@@ -67,12 +68,13 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
   const pointId = withEvents
     ? matchingStation(stations.data?.items ?? [], current?.geo_name)?.source_point_sk ?? ''
     : ''
-  const monthly = useQuery({
-    queryKey: ['search-analytics', group, withEvents, pointId],
-    enabled: Boolean(group) && (!withEvents || !stations.isPending),
-    queryFn: ({ signal }) => getSearchAnalytics(group, signal, pointId || undefined, withEvents ? 3 : undefined),
+  const analytics = useQuery({
+    queryKey: ['search-analytics', group, true, pointId],
+    enabled: withEvents && Boolean(group) && !stations.isPending,
+    queryFn: ({ signal }) => getSearchAnalytics(group, signal, pointId || undefined, 3),
   })
-
+  const trends = useQuery(monthlyTrendOptions(withEvents ? '' : group))
+  const monthly = withEvents ? analytics : trends
   if (series.isPending) {
     return (
       <article className="rounded-3xl border border-line bg-white p-6">
@@ -92,10 +94,14 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
     )
   }
 
-  const months = monthly.data?.items ?? []
+  const months = withEvents ? analytics.data?.items ?? [] : (trends.data?.items ?? [])
+    .map(point => ({
+      ...point, month: point.period_start.slice(0, 7), events: [] as TourismEvent[], rain_sum_mm: null,
+    }))
+    .sort((a, b) => a.month.localeCompare(b.month))
   const years = [...new Set(months.map(row => row.month.slice(0, 4)))]
   const period = months.filter(row => !year || row.month.startsWith(year))
-  const eventItems = (monthly.data?.events ?? []).filter(event =>
+  const eventItems = (analytics.data?.events ?? []).filter(event =>
     !year || period.some(row => row.events.some(e => e.event_sk === event.event_sk)))
   const points = period.map((row, index) => ({
     ...row, index, interest: row.interest_score,
@@ -259,7 +265,7 @@ export function GoogleTrendsChart({ withEvents = false, normalizationGroup, onSe
                 </ResponsiveContainer>
               </div>
 
-              {withEvents && <SeasonSummary months={period} showRain={!!pointId} />}
+              {withEvents && <SeasonSummary months={(analytics.data?.items ?? []).filter(row => !year || row.month.startsWith(year))} showRain={!!pointId} />}
               {withEvents && points.some(point => point.interest === null) && <p className="mt-3 text-xs text-muted">Thiếu dữ liệu Trends ở một số tháng.</p>}
 
             </>

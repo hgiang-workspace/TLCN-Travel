@@ -8,7 +8,11 @@ from fastapi.testclient import TestClient
 
 from travel_intelligence.api.database import GoldReadinessError
 from travel_intelligence.api.routes.social import router
-from travel_intelligence.api.tiktok_dashboard import aggregate_videos, rank_terms
+from travel_intelligence.api.tiktok_dashboard import (
+    aggregate_videos,
+    rank_terms,
+    select_phrases,
+)
 
 
 def video(key, likes=0, comments=0, shares=0, keyword="biển", province="Huế"):
@@ -120,6 +124,93 @@ def test_terms_filter_fillers_keep_negation_and_use_actual_mention_count():
     assert rank_terms(rows, 100, 11, 1, "food", 25) == []
 
 
+def test_province_phrases_tfidf_before_limit_preserves_counts():
+    rows = [
+        term("đẹp", 100),
+        term("đồ ăn", 50),
+        term("tam cốc", 9),
+        term("ninh binh", 80),
+        term("cảm ơn", 20),
+        term("không đẹp", 4),
+    ]
+    df = {r["term"]: 1 for r in rows}
+    df["đồ ăn"] = 29
+    phrases = select_phrases(rows, "Ninh Bình", df, 31)
+    assert [r["term"] for r in phrases] == ["tam cốc", "không đẹp", "đồ ăn"]
+    top = rank_terms(phrases, 100, 1, 1, "all", 1, presorted=True)[0]
+    assert top["comment_share"] == 0.09
+    assert top["video_count"] == 3
+    assert select_phrases(rows, "", {}, 0)[0]["term"] == "ninh binh"
+    assert select_phrases(rows, "Ninh Bình", {}, 0) == []
+
+
+def test_phrase_quality_across_provinces_preserves_place_names_and_negations():
+    keep = {
+        "Phong Nha",
+        "Nha Trang",
+        "Y Tý",
+        "Lăng Bác",
+        "ô tô",
+        "không mất phí",
+        "không ngon",
+        "không đáng tiền",
+        "Trà Sư",
+        "Sa Đéc",
+    }
+    noise = {
+        "không mn",
+        "KHÔNG CJ",
+        "e hỏi",
+        "không shop",
+        "ngon nha",
+        "đồ ăn ở",
+        "chưa đk",
+        "không nhỉ",
+        "đồ ăn theo",
+        "mặc dù",
+        "and the",
+        "bao h",
+    }
+    rows = [term(value) for value in keep | noise]
+    df = dict.fromkeys(keep | noise, 2)
+    for province in ("", "Đồng Tháp", "Hà Nội", "An Giang"):
+        result = select_phrases(rows, province, df, 31)
+        assert {r["term"] for r in result} == keep
+
+
+def test_sparse_phrases_need_local_context_and_noise_is_excluded():
+    def sparse(text):
+        return {
+            **term(text, 3, 1),
+            "topic_codes": ["unclassified"],
+            "evidence_json": json.dumps(
+                [{"comment_text": "Phường Cao Lãnh là quê tôi"}]
+            ),
+        }
+
+    rows = [
+        sparse("cao lãnh"),
+        sparse("quê tôi"),
+        sparse("co bit"),
+        sparse("nhà gái"),
+        term("cáp quang quang"),
+        term("viễn thông"),
+        term("giá vé", 1, 1),
+        {**term("sa nhiên", 2, 2), "topic_codes": ["unclassified"]},
+    ]
+    selected = select_phrases(rows, "", {}, 0)
+    assert {r["term"] for r in selected} == {"cao lãnh", "sa nhiên", "giá vé"}
+
+
+def test_display_prefers_accented_variant_after_filters_without_merging_counts():
+    rows = [term("trang an", 9, 4), term("tràng an", 6, 2)]
+    shown = rank_terms(rows, 100, 1, 2, "all", 1, presorted=True)
+    assert [(r["term"], r["comment_count"]) for r in shown] == [("tràng an", 6)]
+    assert (
+        rank_terms(rows, 100, 1, 3, "all", 1, presorted=True)[0]["term"] == "trang an"
+    )
+
+
 class Database:
     def __init__(self):
         self.calls = []
@@ -208,6 +299,10 @@ class TermDatabase:
             return [
                 {"group_id": str(i), "n": 50} for i in range(2 if self.multiple else 1)
             ]
+        if "GROUPING SETS" in sql:
+            assert params == [123, "pinned"]
+            assert "scope_type = 'province'" in sql
+            return [{"term": None, "df": 31}, {"term": "cảnh đẹp", "df": 4}]
         return [term("cảnh đẹp")]
 
 
@@ -230,7 +325,9 @@ def test_term_api_pins_filters_and_dedups_per_video_before_sum(province, keyword
     denominator = 50 if province or keyword else 100
     assert response.json()["total_comment_count"] == denominator
     assert response.json()["items"][0]["comment_share"] == 10 / denominator
-    sql, params = app.state.database.calls[-1]
+    sql, params = next(
+        call for call in app.state.database.calls if "WITH candidates" in call[0]
+    )
     assert "PARTITION BY term, video_sk" in sql and "WHERE rn = 1" in sql
     assert params[:2] == [123, "pinned"]
     if province:

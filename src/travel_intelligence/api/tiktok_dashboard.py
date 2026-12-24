@@ -2,6 +2,8 @@
 
 import json
 import math
+import re
+import unicodedata
 from collections import defaultdict
 from statistics import median
 
@@ -158,6 +160,154 @@ def dashboard(
         raise HTTPException(503, "Chưa tải được dữ liệu TikTok") from exc
 
 
+PHRASE_FILLERS = {
+    "người dân",
+    "quê hương",
+    "địa điểm",
+    "địa chỉ",
+    "nhà gái",
+    "nhà trai",
+    "làm gì",
+    "chào em",
+    "chào anh",
+    "chào chị",
+    "cảm thấy vui",
+    "chiều chiều",
+    "chẳng thay",
+    "chưa bước",
+    "dang dở",
+    "viễn thông",
+    "bồi thường",
+    "bảo hiểm",
+    "dây cáp",
+    "nợ nần",
+    "con cái",
+    "b ko dạ",
+    "co bit",
+    "a day",
+    "mà còn",
+    "chút xíu",
+    "cảm thấy",
+    "nhắm mắt",
+    "việt nam",
+    "thế nào rồi",
+    "như thế",
+    "thế này",
+    "thế kia",
+    "như thế nào",
+    "bởi vì",
+    "chúng ta",
+    "tuyệt vời",
+    "cảm ơn",
+    "bao nhiêu",
+    "du lịch",
+    "không biết",
+    "không phải",
+    "có thể",
+    "hôm qua",
+    "hôm nay",
+    "bây giờ",
+    "bao giờ",
+    "như vậy",
+    "thế nào",
+    "hình như",
+    "thật sự",
+    "hiện tại",
+    "chúc mừng",
+    "xin chào",
+    "liên hệ",
+    "thông tin",
+    "vui vẻ",
+    "không b",
+    "nam mô a di đà phật",
+    "a di đà phật",
+    "âm bồ",
+    "mô đại",
+    "mô quán",
+    "quan thế",
+    "thế âm",
+    "di đà",
+    "hi rực rỡ",
+}
+
+
+def _fold(text: str) -> str:
+    return "".join(
+        c
+        for c in unicodedata.normalize("NFD", normalize(text).replace("đ", "d"))
+        if not unicodedata.combining(c)
+    )
+
+
+_CHAT_TOKENS = frozenset("ae ak bn cj đc dc đk mn vs ib rep nx nt nhen nhỉ ní".split())
+_TRAILING_PARTICLES = frozenset(
+    "ạ ơi à hả nhé nhá vậy vãi ko ở của theo mà là với".split()
+)
+_INCOMPLETE_REPLIES = frozenset(
+    "anh chị em bạn bác shop ta dám muốn nên biết thấy đúng".split()
+)
+
+
+def _is_fragment(text: str) -> bool:
+    """Reject broken phrase boundaries without changing the published spelling."""
+    words = text.split()
+    if _CHAT_TOKENS.intersection(words) or words[-1] in _TRAILING_PARTICLES:
+        return True
+    if words[-1] == "nha" and text != "phong nha":
+        return True
+    if words[0] in {"không", "chưa", "ko", "k"} and words[1] in _INCOMPLETE_REPLIES:
+        return len(words) == 2
+    if words[0] in {"and", "nhưng", "mặc", "vậy", "như"} and len(words) == 2:
+        return words[1] in {"the", "mà", "dù", "vầy"}
+    return any(word in {"a", "b", "e", "h", "k"} for word in words)
+
+
+def _supported_phrase(text: str, row: dict) -> bool:
+    """Require a topic or adjacent place cue for a phrase from just one video."""
+    if _is_fragment(text) or text.startswith(("cáp quang", "chào ", "xin chào ")):
+        return False
+    if row["video_count"] >= 2 or text == "thuyết minh viên":
+        return True
+    if set(row["topic_codes"]) - {"unclassified"}:
+        return True
+    # Match the exact phrase, not just any place word in the same comment.
+    phrase = re.escape(text)
+    cue = re.compile(
+        rf"\b(?:phường|xã|quận|huyện|thành phố|sông|cầu|chợ|biển|đảo|núi|"
+        rf"chùa|đền|làng|vịnh|hồ|thác|bến|khu du lịch) {phrase}\b"
+        rf"|\b{phrase} (?:café|cafe|homestay|resort|hotel)\b"
+    )
+    return any(
+        cue.search(normalize(sample.get("comment_text") or ""))
+        for sample in json.loads(row.get("evidence_json") or "[]")
+    )
+
+
+def select_phrases(
+    rows: list[dict], province: str, frequencies: dict[str, int], population: int
+) -> list[dict]:
+    # Each province is one document. Do not infer the origin of commenters.
+    selected = []
+    blocked = {_fold(province), "nam mo a di da phat", "a di da phat"}
+    for row in rows:
+        text = normalize(row["term"])
+        if (
+            not 2 <= len(text.split()) <= 4
+            or text in PHRASE_FILLERS
+            or _fold(text) in blocked
+            or not _supported_phrase(text, row)
+        ):
+            continue
+        df = frequencies.get(row["term"], 0)
+        if province and (not df or df >= population):
+            continue
+        # The group denominator is constant across terms, so raw TF has the same order.
+        idf = math.log((population + 1) / (df + 1)) if province else 1.0
+        selected.append((row["comment_count"] * idf, row))
+    selected.sort(key=lambda pair: (-pair[0], -pair[1]["video_count"], pair[1]["term"]))
+    return [row for _, row in selected]
+
+
 def rank_terms(
     rows: list[dict],
     denominator: int | None,
@@ -165,6 +315,8 @@ def rank_terms(
     min_videos: int,
     topic: str,
     limit: int,
+    *,
+    presorted: bool = False,
 ) -> list[dict]:
     items = []
     for row in rows:
@@ -183,6 +335,15 @@ def rank_terms(
             row["comment_count"] / denominator if denominator else None
         )
         items.append(item)
+    if presorted:
+        # Suppress an ASCII spelling only when its accented counterpart also
+        # passes the filters. Never add counts or evidence across spellings.
+        accented = {_fold(r["term"]) for r in items if not r["term"].isascii()}
+        return [
+            r
+            for r in items
+            if not r["term"].isascii() or normalize(r["term"]) not in accented
+        ][:limit]
     # Prefer meaningful phrases and breadth when choosing the visible vocabulary.
     # Font size always uses the unmodified number of mentioning comments.
     items.sort(
@@ -276,7 +437,7 @@ def terms(
             + base
             + filters
             + """
-                AND cloud_eligible = true
+                AND cloud_eligible = true AND strpos(term, ' ') > 0
             )
             SELECT term, arbitrary(topic_codes) AS topic_codes,
                    sum(comment_count) AS comment_count, count(*) AS video_count,
@@ -289,8 +450,25 @@ def terms(
         """,
             params,
         )
+        frequencies = {}
+        population = 0
+        if province and rows:
+            corpus, pins = service.base()
+            counts = db.fetch_all(
+                "SELECT term, count(DISTINCT target_province_raw) AS df"
+                + corpus
+                + " AND scope_type = 'province' AND cloud_eligible = true"
+                + " AND strpos(term, ' ') > 0 AND target_province_raw <> ''"
+                + " GROUP BY GROUPING SETS ((term), ())",
+                pins,
+            )
+            frequencies = {r["term"]: r["df"] for r in counts}
+            population = frequencies.pop(None, 0)
+        phrases = select_phrases(rows, province, frequencies, population)
         return {
-            "items": rank_terms(rows, denominator, minimum, min_videos, topic, limit),
+            "items": rank_terms(
+                phrases, denominator, minimum, min_videos, topic, limit, presorted=True
+            ),
             "total_comment_count": denominator,
             "province": province,
             "keyword": keyword,

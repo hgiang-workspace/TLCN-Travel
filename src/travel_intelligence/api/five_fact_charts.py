@@ -45,6 +45,16 @@ class FiveFactCharts:
                 raise GoldReadinessError("Invalid five-Fact snapshot")
             if type(raw["expected_rows"][name]) is not int:
                 raise GoldReadinessError("Invalid five-Fact row count")
+        ref = raw.get("transport_reference")
+        if ref is not None and (
+            not isinstance(ref, dict)
+            or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(ref.get("release_id")))
+            or ref["release_id"] == raw["release_id"]
+            or not re.fullmatch(r"[1-9][0-9]{0,18}", str(ref.get("snapshot_id")))
+            or int(ref["snapshot_id"]) >= 2**63
+            or ref.get("expected_rows") != 146
+        ):
+            raise GoldReadinessError("Invalid transport supplement")
         self.manifest = raw
 
     def ctes(self, *names: str) -> tuple[str, list]:
@@ -88,6 +98,27 @@ class FiveFactCharts:
             ORDER BY requested_destination, price_vnd, offer_sk
             """,
             params,
+        )
+
+    def reference_fares(self) -> list[dict]:
+        ref = self.manifest.get("transport_reference")
+        if not ref:
+            return []
+        return self.database.fetch_all(
+            f"""
+            SELECT source_offer_id AS offer_sk,
+                   requested_origin_raw AS requested_origin,
+                   requested_destination_raw AS requested_destination,
+                   operator_name_raw AS operator_name, transport_type,
+                   observed_at_utc AS collected_at_utc, price_vnd, source_url
+            FROM {self.manifest["namespace"]}.fact_transport_offer_snapshot
+            FOR VERSION AS OF ?
+            WHERE release_id = ? AND route_screening_status = 'reference_fare'
+              AND departure_date_sk IS NULL AND duration_min IS NULL
+              AND observed_at_utc IS NOT NULL AND price_vnd > 0
+            ORDER BY requested_destination, price_vnd, offer_sk
+            """,
+            [int(ref["snapshot_id"]), ref["release_id"]],
         )
 
     def foody_map(self, snapshot: str, build: str) -> list[dict]:
@@ -222,6 +253,14 @@ class FiveFactCharts:
             if actual != [{"n": expected}]:
                 raise GoldReadinessError("Five-Fact snapshot count mismatch")
         offers = self.transport()
+        if ref := self.manifest.get("transport_reference"):
+            prices = self.reference_fares()
+            if (
+                len(prices) != ref["expected_rows"]
+                or len({p["offer_sk"] for p in prices}) != len(prices)
+                or len({p["collected_at_utc"] for p in prices}) != 1
+            ):
+                raise GoldReadinessError("Invalid reference fares")
         if len(offers) != 338 or len({r["offer_sk"] for r in offers}) != 338:
             raise GoldReadinessError("Ambiguous transport source grain")
         map_rows = self.foody_map(

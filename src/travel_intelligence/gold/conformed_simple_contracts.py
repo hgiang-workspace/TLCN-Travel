@@ -33,6 +33,8 @@ _parent = {t.name: t for t in PARENT_TABLES}
 
 def simple_contract(table):
     fields = definitions(table)
+    if table.name == "fact_transport_offer_snapshot":
+        fields["duration_min"] = "duration_min INT"
     if table.name == ASPECT_FACT:
         fields.pop("aspect_sk")
         aspect = definitions(_parent["dim_aspect"])

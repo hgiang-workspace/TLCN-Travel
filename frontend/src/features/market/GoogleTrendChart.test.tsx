@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { TrendsSeasonalityHeatmap } from './TrendsSeasonalityHeatmap'
 import { GoogleTrendsChart } from './GoogleTrendChart'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -53,4 +54,26 @@ it('uses the backend calendar and event lists, with local legend toggles only', 
   fireEvent.change(screen.getByRole('combobox', { name: 'Địa danh' }), { target: { value: 'b'.repeat(64) } })
   await screen.findByText('2025-05 · 23 mm')
   expect(screen.queryByText('2025-05 · 0 mm')).toBeNull()
+})
+
+it('shares one monthly request on first load with the heatmap', async () => {
+  const calls: string[] = []
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+    const url = new URL(input)
+    calls.push(url.pathname)
+    const items = url.pathname.endsWith('/series')
+      ? [{ normalization_group: 'a', geo_name: 'An Giang', keyword: 'du lịch An Giang',
+          request_start: '2020-01-01', request_end: '2020-12-31' }]
+      : [{ period_start: '2020-01-01', interest_score: 89 }]
+    return { ok: true, json: async () => ({ items }) }
+  }))
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(<QueryClientProvider client={client}>
+    <GoogleTrendsChart />
+    <TrendsSeasonalityHeatmap normalizationGroup="" onSeriesChange={vi.fn()} />
+  </QueryClientProvider>)
+  await screen.findByRole('img', { name: /du lịch An Giang/ })
+  await screen.findByText('89')
+  expect(calls).toEqual(['/api/v1/trends/series', '/api/v1/trends/monthly'])
 })
